@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kräuter &amp; Duft Einladung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday, warm and calm: I invite you, friend to friend
+   IDEA a watercolour herb card with a gold ring; the WhatsApp message and guest list sit on it like notes
+   PICTURE the supplied watercolour background, the live chat bubble, and a juice glass with herbs in the footer
+   COLOUR warm parchment ground, sage, lavender, gold line, juice orange as the one accent
+   TYPE Marcellus + Nunito Sans
+   LAYOUT laptop: form | phone preview, then guest list full width, footer glass; phone: one column */
+:root{color-scheme:light;--bg:#efe5d3;--ink:#2e3328;--sage:#5f6f4a;--sage2:#7d8a62;--lav:#7a62a3;--gold:#b8923a;--juice:#e27a2a;--card:rgba(255,251,243,.86);--line:#d6c8aa;--muted:#5f6455;--chat:#efe6d6;--bub:#dcf5d1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("hintergrund.webp") center/cover no-repeat}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0;color:#3d4a2e}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 0}
+.head{text-align:center;margin:0 auto clamp(22px,3vw,36px);max-width:36em;background:rgba(247,240,227,.82);border-radius:22px;padding:20px clamp(16px,3vw,32px)}
+.head h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.head p{margin:10px 0 0;color:var(--muted)}
+.ring{display:block;width:120px;height:2px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(20px,3vw,36px);align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.panel h2{font-size:26px;margin-bottom:4px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.full{grid-column:1/-1}
+label,.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fffdf8;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #7a62a355;outline-offset:1px;border-color:var(--lav)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fffdf8;color:var(--ink);border-radius:999px;padding:9px 15px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
+.chip:hover{border-color:var(--sage2)}
+.chip[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.side{position:sticky;top:16px}
+.phone{background:var(--chat) url("hintergrund.webp") center/cover no-repeat;border-radius:22px;padding:0 0 16px;border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 30px -18px #5f6f4a}
+.bar{background:#5f6f4a;color:#fff;padding:12px 16px;font-weight:700}
+.bar small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.bubble{background:rgba(220,245,209,.93);margin:40px 16px 40px 36px;border-radius:12px 2px 12px 12px;padding:10px 12px 6px;white-space:pre-wrap;font-size:15px;line-height:1.45;overflow-wrap:anywhere;box-shadow:0 1px 1px #0002}
+.bubble .t{display:block;text-align:right;font-size:13px;color:var(--muted);margin-top:4px}
+.acts{display:grid;gap:10px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:0}
+.wa{background:#1f8f4e;color:#fff}.wa:hover{background:#177a41}
+.cp{background:#fffdf8;color:var(--ink);border:1.5px solid var(--line)}.cp:hover{border-color:var(--lav)}
+.note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.ok{color:#a8541a;font-weight:700}
+.guests{margin-top:clamp(20px,3vw,36px)}
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 18px}
+.sum div{font-size:14px;color:var(--muted)}
+.sum b{display:block;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;color:var(--ink)}
+.sum .big b{color:var(--juice)}
+.add{display:flex;gap:10px;margin-bottom:12px}
+.add input{flex:1}
+.add button{flex:none;padding:0 18px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+li .nm{font-weight:700;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:#fffdf8;border-radius:999px;min-height:40px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true][data-s="1"],.seg button[aria-pressed=true][data-s="2"]{background:var(--sage);border-color:var(--sage);color:#fff}
+.seg button[aria-pressed=true][data-s="0"]{background:#8a5a4a;border-color:#8a5a4a;color:#fff}
+.seg button[aria-pressed=true][data-s="?"]{background:#e9dcc0;border-color:var(--gold)}
+.del{border:0;background:none;color:var(--muted);font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.del:hover{background:#0000000d}
+.empty{color:var(--muted);padding:12px 0;border-top:1px solid var(--line)}
+.small{font-size:13px;color:var(--muted);margin:12px 0 0}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:8px 0}
+footer{margin-top:clamp(30px,5vw,60px);display:grid;justify-items:center;padding:0 16px 28px;text-align:center}
+footer svg{width:min(560px,94vw);height:auto;display:block}
+.cardsec{margin-top:clamp(20px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(18px,3vw,36px);align-items:center}
+.cardsec img{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px -18px #5f6f4a;background:#efe5d3;aspect-ratio:2/3}
+.steps{margin:0 0 6px;padding-left:20px}
+.steps li{display:list-item;border:0;padding:4px 0}
+@media(max-width:700px){.cardsec{grid-template-columns:minmax(0,1fr)}.cardsec img{max-width:340px;justify-self:center;grid-row:2}}
+footer p{margin:6px 0 0;background:rgba(247,240,227,.85);border-radius:999px;padding:4px 18px;font-family:Marcellus,Georgia,serif;font-size:20px;color:#3d4a2e}
+.bubbles circle{animation:rise 4s ease-in infinite}
+.bubbles circle:nth-child(2){animation-delay:1.3s}.bubbles circle:nth-child(3){animation-delay:2.6s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
+#leaves{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+main,footer{position:relative;z-index:1}
+.lf{position:absolute;top:0;left:var(--x);width:var(--w);animation:fall var(--d) linear var(--dl) infinite;will-change:transform}
+.lf svg{display:block;width:100%;height:auto;animation:sway 6s ease-in-out infinite alternate;opacity:.85}
+@keyframes fall{from{transform:translate(0,-12vh)}to{transform:translate(var(--dx),112vh)}}
+@keyframes sway{from{transform:rotate(-25deg) translateX(-14px)}to{transform:rotate(30deg) translateX(14px)}}
+@media(prefers-reduced-motion:reduce){.bubbles circle{animation:none}#leaves{display:none}}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.bubble{margin-left:18px}li{grid-template-columns:minmax(0,1fr) auto}li .seg{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<div id="leaves" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="head">
+    <h1>Ich lade dich ein</h1>
+    <p>Wähle die Art des Treffens, trage Tag und Ort ein und schick die Einladung per WhatsApp. Wer antwortet, trägst du unten in die Gästeliste ein.</p>
+    <span class="ring"></span>
+  </header>
+
+  <div class="cols">
+    <form class="panel" id="f" autocomplete="off">
+      <h2>Was, wann, wo?</h2>
+      <p class="hint">Trag Tag, Uhrzeit und Ort ein. Sie erscheinen sofort in der Nachricht.</p>
+      <div class="grid">
+        <div class="full"><span class="lbl">Ich lade ein zu … <span style="font-weight:400;color:var(--muted)">(du kannst mehrere anklicken)</span></span><div class="chips" id="kinds"></div></div>
+        <div><label for="date">Tag</label><input id="date" type="date"></div>
+        <div><label for="time">Uhrzeit</label><input id="time" type="time"></div>
+        <div class="full"><label for="place">Wo?</label><input id="place" placeholder="z. B. bei mir im Garten"></div>
+        <div class="full"><label for="extra">Persönliche Zeilen (freiwillig)</label><textarea id="extra" placeholder="z. B. Ich freue mich auf eine schöne Zeit mit dir."></textarea></div>
+      </div>
+    </form>
+
+    <aside class="side">
+      <div class="phone">
+        <div class="bar">Vorschau<small>So kommt die Nachricht in WhatsApp an</small></div>
+        <div class="bubble" id="msg"></div>
+      </div>
+      <div class="acts">
+        <a class="btn wa" id="send" href="#" target="_blank" rel="noopener">In WhatsApp öffnen</a>
+        <button class="btn cp" id="copy" type="button">Text kopieren</button>
+      </div>
+      <p class="note" id="status">In WhatsApp wählst du dann den Kontakt oder die Gruppe aus.</p>
+    </aside>
+  </div>
+
+  <section class="panel cardsec" aria-labelledby="ch">
+    <div class="cardtxt">
+      <h2 id="ch">Einladungskarte als Bild</h2>
+      <p class="hint">Die Karte passt sich automatisch an Art, Tag, Uhrzeit und Ort an. Schick sie in WhatsApp zusammen mit dem Text oder allein.</p>
+      <ol class="steps">
+        <li><b>Am Handy:</b> lange auf die Karte drücken und „Bild speichern“ oder „Teilen“ wählen.</li>
+        <li><b>In WhatsApp:</b> im Chat auf die Büroklammer oder das Plus tippen, „Fotos“ wählen und die Karte schicken.</li>
+        <li><b>Am Computer:</b> „Bild kopieren“ und im WhatsApp-Chat mit Strg + V einfügen.</li>
+      </ol>
+      <div class="acts"><button class="btn cp" id="copyimg" type="button">Bild kopieren</button></div>
+      <p class="note" id="cstatus"></p>
+    </div>
+    <img id="cardimg" alt="Einladungskarte mit Lavendel, Salbei und Goldring" width="1024" height="1536">
+  </section>
+  <section class="panel guests" aria-labelledby="gh">
+    <h2 id="gh">Wer kommt?</h2>
+    <div class="sum" id="sum"></div>
+    <form class="add" id="addf">
+      <label for="gname" class="lbl" style="position:absolute;left:-9999px">Name des Gastes</label>
+      <input id="gname" placeholder="Name des Gastes, z. B. Sabine">
+      <button class="btn cp" type="submit">Hinzufügen</button>
+    </form>
+    <ul id="list"></ul>
+    <p class="small">Die Liste bleibt nur in diesem Browser gespeichert. Die eingetragenen Namen sind Beispiele. <button class="link" id="clear" type="button">Liste leeren</button></p>
+  </section>
+</main>
+
+<footer aria-label="Saftgläser mit Kräutern">
+  <svg viewBox="0 0 640 280" aria-hidden="true">
+    <defs>
+      <linearGradient id="jo" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6a650"/><stop offset="1" stop-color="#d9661f"/></linearGradient>
+      <linearGradient id="jg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b9cf7a"/><stop offset="1" stop-color="#7f9a45"/></linearGradient>
+      <linearGradient id="jb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b48ac9"/><stop offset="1" stop-color="#7a4f93"/></linearGradient>
+      <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#ffffff" stop-opacity=".5"/></linearGradient>
+      <linearGradient id="sg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#b9c4a6"/><stop offset="1" stop-color="#8a9a78"/></linearGradient>
+      <g id="sage"><path d="M0 0 C 14 -22, 52 -26, 86 0 C 52 26, 14 22, 0 0Z" fill="url(#sg)"/><path d="M0 0 C 14 -22, 52 -26, 86 0 Z" fill="#ffffff" opacity=".14"/><path d="M4 0 Q 44 -2 84 0" stroke="#eef2e4" stroke-width="2" fill="none"/><g stroke="#eef2e4" stroke-width="1" fill="none" opacity=".8"><path d="M22 0 L 30 -10 M22 0 L 30 10 M42 0 L 50 -12 M42 0 L 50 12 M62 0 L 69 -9 M62 0 L 69 9"/></g></g>
+      <ellipse id="bd" rx="4" ry="6.5"/>
+      <g id="lav"><path d="M0 0 Q 4 -60 14 -120" stroke="#7d8a62" stroke-width="2" fill="none"/><g fill="#8c72b8"><use href="#bd" x="14" y="-120"/><use href="#bd" x="11" y="-108"/><use href="#bd" x="15" y="-96"/><use href="#bd" x="10" y="-84"/><use href="#bd" x="13" y="-72" fill="#a08ac8"/></g></g>
+      <g id="glass"><path d="M-36 -150 L 36 -150 L 28 0 L -28 0 Z" fill="#fffaf0" opacity=".5"/></g>
+    </defs>
+    <ellipse cx="320" cy="268" rx="300" ry="9" fill="#5f6f4a" opacity=".22"/>
+    <use href="#lav" x="60" y="262"/><use href="#lav" x="82" y="262" transform="rotate(-8 82 262)"/><use href="#lav" x="560" y="262" transform="rotate(10 560 262)"/><use href="#lav" x="585" y="262"/>
+    <use href="#sage" transform="translate(40 250) rotate(-35)"/>
+    <use href="#sage" transform="translate(600 252) rotate(-150)"/>
+    <!-- glass 1: green -->
+    <g transform="translate(200 262)">
+      <use href="#glass"/>
+      <path d="M-33 -110 L 33 -110 L 28 0 L -28 0 Z" fill="url(#jg)"/>
+      <ellipse cy="-110" rx="33" ry="4.5" fill="#d4e39a"/>
+      <g class="bubbles" fill="#f3f8de"><circle cx="-8" cy="-20" r="2.5"/><circle cx="10" cy="-12" r="3"/><circle cx="2" cy="-35" r="2"/></g>
+      <path d="M-36 -150 L 36 -150 L 28 0 L -28 0 Z" fill="url(#gl)" stroke="#b8923a" stroke-width="1.5"/>
+      <ellipse cy="-150" rx="36" ry="4.5" fill="none" stroke="#b8923a" stroke-width="1.5"/>
+      <path d="M14 -112 L 40 -190" stroke="#5f6f4a" stroke-width="5" stroke-linecap="round"/>
+      <use href="#sage" transform="translate(-30 -146) rotate(-60) scale(.55)"/>
+    </g>
+    <!-- glass 2: orange, tallest -->
+    <g transform="translate(320 266)">
+      <path d="M-42 -190 L 42 -190 L 32 0 L -32 0 Z" fill="#fffaf0" opacity=".5"/>
+      <path d="M-39 -150 L 39 -150 L 32 0 L -32 0 Z" fill="url(#jo)"/>
+      <ellipse cy="-150" rx="39" ry="5" fill="#ffc77e"/>
+      <g class="bubbles" fill="#fff2d6"><circle cx="-10" cy="-30" r="3"/><circle cx="12" cy="-20" r="2.5"/><circle cx="0" cy="-45" r="2"/></g>
+      <path d="M-42 -190 L 42 -190 L 32 0 L -32 0 Z" fill="url(#gl)" stroke="#b8923a" stroke-width="1.5"/>
+      <ellipse cy="-190" rx="42" ry="5" fill="none" stroke="#b8923a" stroke-width="1.5"/>
+      <path d="M18 -152 L 52 -258" stroke="#7a62a3" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="36" cy="-190" r="24" fill="#f2a43a"/><circle cx="36" cy="-190" r="18" fill="#ffd27a"/>
+      <g stroke="#f2a43a" stroke-width="2"><path d="M36 -208 V-172 M18 -190 H54 M23 -203 L49 -177 M49 -203 L23 -177"/></g>
+    </g>
+    <!-- glass 3: berry -->
+    <g transform="translate(440 262)">
+      <use href="#glass"/>
+      <path d="M-33 -100 L 33 -100 L 28 0 L -28 0 Z" fill="url(#jb)"/>
+      <ellipse cy="-100" rx="33" ry="4.5" fill="#cfb0de"/>
+      <g class="bubbles" fill="#f1e6f7"><circle cx="9" cy="-18" r="3"/><circle cx="-11" cy="-10" r="2.5"/><circle cx="-2" cy="-30" r="2"/></g>
+      <path d="M-36 -150 L 36 -150 L 28 0 L -28 0 Z" fill="url(#gl)" stroke="#b8923a" stroke-width="1.5"/>
+      <ellipse cy="-150" rx="36" ry="4.5" fill="none" stroke="#b8923a" stroke-width="1.5"/>
+      <g transform="translate(0 -160)"><use href="#bd" x="-6" fill="#8c72b8"/><use href="#bd" x="2" y="-12" fill="#8c72b8"/><use href="#bd" x="-4" y="-24" fill="#a08ac8"/><path d="M0 10 L 0 -30" stroke="#7d8a62" stroke-width="2"/></g>
+    </g>
+    <!-- sage leaves in front -->
+    <use href="#sage" transform="translate(130 270) rotate(-20) scale(1.1)"/>
+    <use href="#sage" transform="translate(150 272) rotate(-55)"/>
+    <use href="#sage" transform="translate(262 274) rotate(-8) scale(.9)"/>
+    <use href="#sage" transform="translate(372 274) rotate(-172) scale(.9)"/>
+    <use href="#sage" transform="translate(500 272) rotate(-125)"/>
+    <use href="#sage" transform="translate(520 270) rotate(-160) scale(1.1)"/>
+  </svg>
+  <p>Auf eine schöne Zeit mit dir</p>
+</footer>
+
+<script>
+{
+const KINDS = [
+  { id: "kreis", label: "Kräuterrunde",
+    intro: "ich lade dich herzlich zu meiner kleinen Kräuterrunde ein! 🌿",
+    body: "Wir riechen, schmecken und erzählen uns von unseren Lieblingskräutern und lassen den Alltag für ein paar Stunden draußen." },
+  { id: "raeuchern", label: "Räucherabend",
+    intro: "ich lade dich herzlich zu meinem Räucherabend ein! 🌿",
+    body: "Ich lasse ausgewählte Kräuter sanft verglimmen, wir genießen ihren Duft und nehmen uns einfach Zeit füreinander. Zum Ankommen, Durchatmen und Wohlfühlen." },
+  { id: "saft", label: "Saft & Kräuter",
+    intro: "ich lade dich herzlich zu meinem Saft- und Kräuternachmittag ein! 🍊",
+    body: "Wir pressen zusammen bunte Säfte, mischen frische Kräuter dazu und probieren uns durch. Natürlich, lecker und mit viel Zeit zum Plaudern." },
+  { id: "aroma", label: "Aroma-Abend",
+    intro: "ich lade dich herzlich zu meinem Aroma-Abend ein! 💜",
+    body: "Wir entdecken zusammen duftende Kräuter und Öle, räuchern ein wenig und genießen frische Säfte. Ein ruhiger Abend nur für uns." },
+  { id: "beides", label: "Duft & Saft",
+    intro: "ich lade dich herzlich zu einem Treffen rund um Kräuter, Düfte und frische Säfte ein! 🌿🍹",
+    body: "Ich räuchere duftende Kräuter, wir pressen zusammen Säfte und genießen die Ruhe. Ein schöner Moment nur für uns." }
+];
+const ST = [["1","Allein"],["2","Zu zweit"],["0","Kommt nicht"],["?","Offen"]];
+const SAMPLE_GUESTS = [{n:"Sabine",s:"2"},{n:"Petra",s:"1"},{n:"Jonas",s:"0"},{n:"Anke",s:"?"}];
+const KEY = "kraeuter-einladung-v3";
+const $ = id => document.getElementById(id);
+const fields = ["date", "time", "place", "extra"];
+const WD = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const MO = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function nextSaturday() {
+  const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function fmtDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); if (!m) return "";
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return WD[d.getDay()] + ", " + d.getDate() + ". " + MO[d.getMonth()];
+}
+function sample() {
+  return { kinds: ["kreis"], date: "", time: "", place: "", extra: "Bring einfach dich selbst und deine gute Laune mit, mehr braucht es nicht. 🌸", guests: SAMPLE_GUESTS.map(g => ({...g})) };
+}
+let state = (() => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.guests)) {
+      if (!Array.isArray(s.kinds)) s.kinds = s.kind ? [s.kind] : ["kreis"]; // alte Speicherung (nur eine Art) übernehmen
+      delete s.kind;
+      return s;
+    }
+  } catch (e) {}
+  return sample();
+})();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+// Alle angeklickten Arten, in der Reihenfolge der Knöpfe
+function chosen() {
+  const c = KINDS.filter(k => state.kinds.includes(k.id));
+  return c.length ? c : [KINDS[0]];
+}
+// ["A","B","C"] wird zu "A, B und C"
+const andList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " und " + a[a.length - 1];
+
+function buildText() {
+  const ks = chosen();
+  const intro = ks.length === 1 ? ks[0].intro
+    : "ich lade dich herzlich zu einem besonderen Treffen ein: " + andList(ks.map(k => k.label)) + "! 🌿";
+  const lines = ["Hallo du,", intro, ""];
+  ks.forEach(k => lines.push(k.body, ""));
+  const when = [fmtDate(state.date), state.time ? state.time + " Uhr" : ""].filter(Boolean).join(" um ");
+  if (when) lines.push("📅 " + when);
+  if (state.place.trim()) lines.push("📍 " + state.place.trim());
+  if (when || state.place.trim()) lines.push("");
+  if (state.extra.trim()) lines.push(state.extra.trim(), "");
+  lines.push("Ich freue mich sehr auf dich! 💛", "",
+    "Magst du mir kurz Bescheid geben, ob du kommst? Antworte einfach mit einer Zahl:",
+    "1️⃣  Ich komme allein",
+    "2️⃣  Wir kommen zu zweit",
+    "0️⃣  Diesmal leider nicht");
+  return lines.join("\n");
+}
+
+function renderMsg() {
+  $("kinds").innerHTML = KINDS.map(k => `<button type="button" class="chip" data-k="${k.id}" aria-pressed="${state.kinds.includes(k.id)}">${k.label}</button>`).join("");
+  const text = buildText();
+  $("msg").textContent = text;
+  const t = document.createElement("span"); t.className = "t"; t.textContent = "jetzt ✓✓"; $("msg").appendChild(t);
+  $("send").href = "https://wa.me/?text=" + encodeURIComponent(text);
+}
+
+function renderGuests() {
+  const g = state.guests;
+  const persons = g.reduce((a, x) => a + (x.s === "1" ? 1 : x.s === "2" ? 2 : 0), 0);
+  const cnt = s => g.filter(x => x.s === s).length;
+  $("sum").innerHTML =
+    `<div class="big"><b>${persons}</b>${persons === 1 ? "Person kommt" : "Personen kommen"}</div>` +
+    `<div><b>${cnt("2")}</b>zu zweit</div><div><b>${cnt("1")}</b>allein</div>` +
+    `<div><b>${cnt("0")}</b>abgesagt</div><div><b>${cnt("?")}</b>noch offen</div>`;
+  $("list").innerHTML = g.length ? g.map((x, i) => `<li><span class="nm">${esc(x.n)}</span>
+      <div class="seg" role="group" aria-label="Antwort von ${esc(x.n)}">${ST.map(([v, l]) => `<button type="button" data-i="${i}" data-s="${v}" aria-pressed="${x.s === v}">${l}</button>`).join("")}</div>
+      <button type="button" class="del" data-del="${i}" aria-label="${esc(x.n)} entfernen">×</button></li>`).join("")
+    : `<li class="empty" style="display:block">Noch keine Gäste eingetragen. Schreib oben einen Namen hinein.</li>`;
+}
+
+function fill() { fields.forEach(f => { $(f).value = state[f] || ""; }); }
+fields.forEach(f => $(f).addEventListener("input", () => { state[f] = $(f).value; save(); renderMsg(); }));
+$("kinds").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const i = state.kinds.indexOf(b.dataset.k);
+  if (i >= 0) { if (state.kinds.length > 1) state.kinds.splice(i, 1); } // an/aus, aber mindestens eine bleibt an
+  else state.kinds.push(b.dataset.k);
+  save(); renderMsg();
+});
+$("f").addEventListener("submit", e => e.preventDefault());
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(buildText()); $("status").innerHTML = '<span class="ok">Kopiert!</span> Jetzt in WhatsApp einfügen und senden.'; }
+  catch (e) { $("status").textContent = "Kopieren wurde vom Browser blockiert. Markiere den Text in der Vorschau und kopiere ihn von Hand."; }
+});
+$("addf").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("gname").value.trim(); if (!n) return;
+  state.guests.push({ n, s: "?" }); $("gname").value = ""; save(); renderGuests();
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.del !== undefined) state.guests.splice(+b.dataset.del, 1);
+  else if (b.dataset.s) state.guests[+b.dataset.i].s = b.dataset.s;
+  save(); renderGuests();
+});
+$("clear").addEventListener("click", () => { state.guests = []; save(); renderGuests(); });
+const CARD = { kreis: "zu meiner Kräuterrunde", raeuchern: "zu meinem Räucherabend", saft: "zu meinem Saft- und Kräuternachmittag", aroma: "zu meinem Aroma-Abend", beides: "zu Kräutern, Düften & frischen Säften" };
+const bg = new Image(); bg.src = "hintergrund.webp";
+const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 1536;
+let cardTimer = 0;
+function wrap(ctx, text, maxW) {
+  const out = []; let line = "";
+  for (const w of text.split(" ")) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+async function drawCard() {
+  try { await Promise.all([document.fonts.load('80px Marcellus'), document.fonts.load('700 40px "Nunito Sans"')]); } catch (e) {}
+  if (!bg.complete || !bg.naturalWidth) return;
+  const c = cv.getContext("2d"), X = 470;
+  c.drawImage(bg, 0, 0, 1024, 1536);
+  c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+  const put = (txt, y, font, color, x = X) => { c.font = font; c.strokeStyle = "rgba(245,236,220,.9)"; c.lineWidth = 10; c.strokeText(txt, x, y); c.fillStyle = color; c.fillText(txt, x, y); };
+  let y = 470;
+  put("Ich lade dich ein", y, '86px Marcellus, Georgia, serif', "#3d4a2e");
+  c.font = '50px Marcellus, Georgia, serif';
+  const ks = chosen();
+  const cardLine = ks.length === 1 ? CARD[ks[0].id] : "zu " + andList(ks.map(k => k.label));
+  for (const l of wrap(c, cardLine, 600)) { y += 66; put(l, y, '50px Marcellus, Georgia, serif', "#6a5294"); }
+  y += 44; c.strokeStyle = "#b8923a"; c.lineWidth = 2; c.beginPath(); c.moveTo(X - 90, y); c.lineTo(X + 90, y); c.stroke();
+  y += 26;
+  const d = fmtDate(state.date);
+  if (d) { y += 60; put(d, y, '700 50px "Nunito Sans", system-ui, sans-serif', "#2e3328"); }
+  if (state.time) { y += 58; put("um " + state.time + " Uhr", y, '600 44px "Nunito Sans", system-ui, sans-serif', "#2e3328"); }
+  if (state.place.trim()) { c.font = '600 40px "Nunito Sans", system-ui, sans-serif'; for (const l of wrap(c, state.place.trim(), 660)) { y += 54; put(l, y, c.font, "#4a5240"); } }
+  y = Math.max(y + 80, 900);
+  put("Gib mir kurz Bescheid:", y, '700 36px "Nunito Sans", system-ui, sans-serif', "#4a5240", 370);
+  for (const l of ["1 = ich komme allein", "2 = wir kommen zu zweit", "0 = leider nicht"]) { y += 48; put(l, y, '600 34px "Nunito Sans", system-ui, sans-serif', "#4a5240", 370); }
+  try { $("cardimg").src = cv.toDataURL("image/jpeg", 0.9); }
+  catch (e) { $("cstatus").textContent = "Die Karte konnte nicht als Bild erzeugt werden."; }
+}
+const queueCard = () => { clearTimeout(cardTimer); cardTimer = setTimeout(drawCard, 250); };
+bg.onload = queueCard;
+$("f").addEventListener("input", queueCard);
+$("kinds").addEventListener("click", queueCard);
+$("copyimg").addEventListener("click", () => {
+  cv.toBlob(async blob => {
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); $("cstatus").innerHTML = '<span class="ok">Bild kopiert!</span> Jetzt im WhatsApp-Chat einfügen.'; }
+    catch (e) { $("cstatus").textContent = "Kopieren wurde vom Browser blockiert. Klicke mit der rechten Maustaste auf die Karte und wähle „Bild kopieren“."; }
+  }, "image/png");
+});
+
+const SAGE = '<svg viewBox="0 0 90 40"><path d="M2 20 C 16 -2, 54 -6, 88 20 C 54 46, 16 42, 2 20Z" fill="#9aa98a"/><path d="M6 20 Q 46 18 86 20" stroke="#eef2e4" stroke-width="2" fill="none"/><path d="M26 20 L 34 10 M26 20 L 34 30 M46 20 L 54 8 M46 20 L 54 32 M64 20 L 71 11 M64 20 L 71 29" stroke="#eef2e4" stroke-width="1" fill="none"/></svg>';
+const LAV = '<svg viewBox="0 0 30 90"><path d="M15 88 Q 13 50 16 6" stroke="#7d8a62" stroke-width="2" fill="none"/><g fill="#8c72b8"><ellipse cx="16" cy="8" rx="4" ry="6"/><ellipse cx="13" cy="20" rx="4" ry="6"/><ellipse cx="18" cy="31" rx="4" ry="6"/><ellipse cx="14" cy="42" rx="4" ry="6" fill="#a08ac8"/></g></svg>';
+const FLY = [[6,40,38,-14,0],[22,26,52,-30,1],[38,34,44,-6,0],[55,22,58,-40,1],[70,36,41,-22,0],[86,28,49,-3,0],[48,30,62,-50,1]];
+$("leaves").innerHTML = FLY.map(([x, w, d, dl, lav]) => `<span class="lf" style="--x:${x}%;--w:${lav ? w * .6 : w}px;--d:${d}s;--dl:${dl}s;--dx:${x > 50 ? -18 : 18}vw">${lav ? LAV : SAGE}</span>`).join("");
+
+fill(); renderMsg(); renderGuests(); queueCard();
+}
+</script>
+</body>
+</html>

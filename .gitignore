@@ -1,0 +1,6 @@
+# Geheime Zugangsdaten (API-Schlüssel, Passwörter) gehören in .env und NIE auf GitHub
+.env
+.env.*
+
+# ZIP-Dateien sind nur Kopien zum Verschicken, die brauchen wir nicht im Archiv
+*.zip

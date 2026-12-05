@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komm vorbei … wenn du dich traust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Dunkle Fantasy-Version der Kräuter-Einladung:
+   schwarzer Nachthimmel mit Mond, Tannenwald-Silhouette, Nebel,
+   ein verletzter Bär mit X-Narbe auf dem Auge, fallende Totenköpfe und Knochen.
+   Funktionen wie beim Original: Arten wählen, WhatsApp-Text, Bildkarte, Gästeliste. */
+:root{color-scheme:dark;--bg:#0a0809;--ink:#ece4d6;--bone:#d9cfb8;--blood:#7a2848;--ember:#e889b0;--moss:#4f6b3a;--card:rgba(18,14,16,.84);--line:#3d2f2e;--muted:#a89d8f;--field:#120e10}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;position:relative}
+/* Nachthimmel mit Mond (oben rechts) und rotem Schimmer */
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(circle at 84% 11%,#f1ead6 0 46px,#d8cfb6 47px,rgba(233,226,207,.28) 50px,rgba(233,226,207,.08) 140px,transparent 260px),
+  radial-gradient(ellipse at 20% 30%,rgba(110,30,90,.28),transparent 55%),
+  linear-gradient(#1a1216,#0c0a0b 55%,#050405)}
+#forest{position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:-1;pointer-events:none}
+#forest svg{width:100%;height:100%;display:block}
+.fog{position:fixed;left:-20%;right:-20%;bottom:0;height:30vh;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 30% 100%,rgba(150,140,155,.18),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(150,140,155,.14),transparent 55%);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.1;margin:0;color:#e8dcc0;letter-spacing:.02em}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,52px) max(5vw,16px) 0}
+.head{text-align:center;margin:0 auto clamp(22px,3vw,36px);max-width:38em;background:rgba(14,10,12,.78);border:1px solid var(--line);border-radius:22px;padding:18px clamp(16px,3vw,32px) 22px;backdrop-filter:blur(3px)}
+.bear{width:clamp(170px,26vw,240px);margin:-4px auto 6px;animation:breathe 5s ease-in-out infinite}
+.bear svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.7))}
+.bear .glow{animation:pulse 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025) translateY(-2px)}}
+@keyframes pulse{50%{opacity:.25}}
+.head h1{font-style:italic;font-size:clamp(38px,6vw,60px);text-wrap:balance;text-shadow:0 0 22px rgba(232,120,170,.45)}
+.head p{margin:10px 0 0;color:var(--muted)}
+.ring{display:block;width:140px;height:2px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--blood),var(--ember),var(--blood),transparent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(20px,3vw,36px);align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);backdrop-filter:blur(3px)}
+.panel h2{font-size:30px;margin-bottom:6px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.full{grid-column:1/-1}
+label,.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input::placeholder,textarea::placeholder{color:#7a6f64}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #e889b055;outline-offset:1px;border-color:var(--ember)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:9px 15px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
+.chip:hover{border-color:var(--ember)}
+.chip[aria-pressed=true]{background:var(--blood);border-color:#b8457a;color:#fff;box-shadow:0 0 14px rgba(232,120,170,.35)}
+.side{position:sticky;top:16px}
+/* Vorschau im Stil von WhatsApp im Dunkelmodus */
+.phone{background:#0b141a radial-gradient(circle at 30% 20%,#12202a,transparent 60%);border-radius:22px;padding:0 0 16px;border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 30px -14px #000}
+.bar{background:#1f2c34;color:#e9edef;padding:12px 16px;font-weight:700}
+.bar small{display:block;font-weight:400;opacity:.75;font-size:13px}
+.bubble{background:#005c4b;color:#e9edef;margin:36px 16px 36px 36px;border-radius:12px 2px 12px 12px;padding:10px 12px 6px;white-space:pre-wrap;font-size:15px;line-height:1.45;overflow-wrap:anywhere;box-shadow:0 1px 1px #0006}
+.bubble .t{display:block;text-align:right;font-size:13px;color:#9fc7bd;margin-top:4px}
+.acts{display:grid;gap:10px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:0}
+.wa{background:#1f8f4e;color:#fff}.wa:hover{background:#25a25a}
+.cp{background:var(--field);color:var(--ink);border:1.5px solid var(--line)}.cp:hover{border-color:var(--ember)}
+.note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.ok{color:var(--ember);font-weight:700}
+.guests{margin-top:clamp(20px,3vw,36px)}
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 18px}
+.sum div{font-size:14px;color:var(--muted)}
+.sum b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:46px;line-height:1;color:var(--ink)}
+.sum .big b{color:var(--ember);text-shadow:0 0 16px rgba(232,137,176,.45)}
+.add{display:flex;gap:10px;margin-bottom:12px}
+.add input{flex:1}
+.add button{flex:none;padding:0 18px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+li .nm{font-weight:700;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--field);border-radius:999px;min-height:40px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true][data-s="1"],.seg button[aria-pressed=true][data-s="2"]{background:var(--moss);border-color:#6d8f52;color:#fff}
+.seg button[aria-pressed=true][data-s="0"]{background:var(--blood);border-color:#b8457a;color:#fff}
+.seg button[aria-pressed=true][data-s="?"]{background:#3b3020;border-color:var(--bone)}
+.del{border:0;background:none;color:var(--muted);font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.del:hover{background:#ffffff12}
+.empty{color:var(--muted);padding:12px 0;border-top:1px solid var(--line)}
+.small{font-size:13px;color:var(--muted);margin:12px 0 0}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:8px 0}
+footer{margin-top:clamp(30px,5vw,60px);display:grid;justify-items:center;padding:0 16px 28px;text-align:center}
+footer svg{width:min(720px,96vw);height:auto;display:block}
+/* Rauch vom Kräuterstumpen und Duft vom Aroma-Fläschchen steigen langsam auf */
+.smoke path{animation:smoke 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.smoke path:nth-child(2){animation-delay:-2.5s}
+@keyframes smoke{0%{opacity:0;transform:translateY(10px) scaleX(.8)}30%{opacity:.55}100%{opacity:0;transform:translateY(-26px) scaleX(1.3)}}
+.ember{animation:ember 1.8s ease-in-out infinite alternate}
+@keyframes ember{to{opacity:.55}}
+.scent path,.scent circle{animation:scent 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.scent :nth-child(2){animation-delay:-1.5s}.scent :nth-child(3){animation-delay:-3s}
+@keyframes scent{0%{opacity:0;transform:translateY(8px)}35%{opacity:.85}100%{opacity:0;transform:translateY(-22px)}}
+.cardsec{margin-top:clamp(20px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(18px,3vw,36px);align-items:center}
+.cardsec img{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px -14px #000;background:#0c0a0b;aspect-ratio:2/3;border:1px solid var(--line)}
+.steps{margin:0 0 6px;padding-left:20px}
+.steps li{display:list-item;border:0;padding:4px 0}
+@media(max-width:700px){.cardsec{grid-template-columns:minmax(0,1fr)}.cardsec img{max-width:340px;justify-self:center;grid-row:2}}
+footer p{margin:6px 0 0;background:rgba(14,10,12,.85);border:1px solid var(--line);border-radius:999px;padding:4px 18px;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;color:#e8dcc0}
+.bubbles circle{animation:rise 4s ease-in infinite}
+.bubbles circle:nth-child(2){animation-delay:1.3s}.bubbles circle:nth-child(3){animation-delay:2.6s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
+/* Fallende Totenköpfe und Knochen (statt Blätter) */
+#bones{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+main,footer{position:relative;z-index:1}
+.lf{position:absolute;top:0;left:var(--x);width:var(--w);animation:fall var(--d) linear var(--dl) infinite;will-change:transform}
+.lf svg{display:block;width:100%;height:auto;animation:spin 7s ease-in-out infinite alternate;opacity:.7;filter:drop-shadow(0 0 6px rgba(0,0,0,.8))}
+@keyframes fall{from{transform:translate(0,-12vh)}to{transform:translate(var(--dx),112vh)}}
+@keyframes spin{from{transform:rotate(-40deg) translateX(-14px)}to{transform:rotate(50deg) translateX(14px)}}
+/* Fledermäuse */
+.bat{position:fixed;top:var(--y);left:0;width:var(--w);z-index:0;pointer-events:none;animation:fly var(--d) linear var(--dl) infinite}
+.bat svg{display:block;width:100%;animation:flap .35s ease-in-out infinite alternate;fill:#050405}
+@keyframes fly{from{transform:translate(-10vw,0)}50%{transform:translate(50vw,6vh)}to{transform:translate(110vw,-2vh)}}
+@keyframes flap{to{transform:scaleY(.35)}}
+@media(prefers-reduced-motion:reduce){.bubbles circle,.bear,.bear .glow,.fog{animation:none}#bones,.bat{display:none}}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.bubble{margin-left:18px}li{grid-template-columns:minmax(0,1fr) auto}li .seg{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<div id="forest" aria-hidden="true"></div>
+<div class="fog" aria-hidden="true"></div>
+<div id="bones" aria-hidden="true"></div>
+<div id="bats" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="head">
+    <div class="bear" id="bear" role="img" aria-label="Ein süßer, verletzter Bär mit genähtem X über dem Auge und einer Träne"></div>
+    <h1>Komm vorbei …<br>wenn du dich traust</h1>
+    <p>Wähle die Art des Treffens, trage Tag und Ort ein und schick die Einladung per WhatsApp. Wer antwortet, trägst du unten in die Gästeliste ein.</p>
+    <span class="ring"></span>
+  </header>
+
+  <div class="cols">
+    <form class="panel" id="f" autocomplete="off">
+      <h2>Was, wann, wo?</h2>
+      <p class="hint">Trag Tag, Uhrzeit und Ort ein. Sie erscheinen sofort in der Nachricht.</p>
+      <div class="grid">
+        <div class="full"><span class="lbl">Ich lade ein zu … <span style="font-weight:400;color:var(--muted)">(du kannst mehrere anklicken)</span></span><div class="chips" id="kinds"></div></div>
+        <div><label for="date">Tag</label><input id="date" type="date"></div>
+        <div><label for="time">Uhrzeit</label><input id="time" type="time"></div>
+        <div class="full"><label for="place">Wo?</label><input id="place" placeholder="z. B. am Feuer im Garten"></div>
+        <div class="full"><label for="extra">Persönliche Zeilen (freiwillig)</label><textarea id="extra" placeholder="z. B. Ich freue mich auf eine magische Zeit mit dir."></textarea></div>
+      </div>
+    </form>
+
+    <aside class="side">
+      <div class="phone">
+        <div class="bar">Vorschau<small>So kommt die Nachricht in WhatsApp an</small></div>
+        <div class="bubble" id="msg"></div>
+      </div>
+      <div class="acts">
+        <a class="btn wa" id="send" href="#" target="_blank" rel="noopener">In WhatsApp öffnen</a>
+        <button class="btn cp" id="copy" type="button">Text kopieren</button>
+      </div>
+      <p class="note" id="status">In WhatsApp wählst du dann den Kontakt oder die Gruppe aus.</p>
+    </aside>
+  </div>
+
+  <section class="panel cardsec" aria-labelledby="ch">
+    <div class="cardtxt">
+      <h2 id="ch">Einladungskarte als Bild</h2>
+      <p class="hint">Die Karte passt sich automatisch an Art, Tag, Uhrzeit und Ort an. Schick sie in WhatsApp zusammen mit dem Text oder allein.</p>
+      <ol class="steps">
+        <li><b>Am Handy:</b> lange auf die Karte drücken und „Bild speichern“ oder „Teilen“ wählen.</li>
+        <li><b>In WhatsApp:</b> im Chat auf die Büroklammer oder das Plus tippen, „Fotos“ wählen und die Karte schicken.</li>
+        <li><b>Am Computer:</b> „Bild kopieren“ und im WhatsApp-Chat mit Strg + V einfügen.</li>
+      </ol>
+      <div class="acts"><button class="btn cp" id="copyimg" type="button">Bild kopieren</button></div>
+      <p class="note" id="cstatus"></p>
+    </div>
+    <img id="cardimg" alt="Dunkle Einladungskarte mit Mond, Tannenwald und einem verletzten Bären" width="1024" height="1536">
+  </section>
+  <section class="panel guests" aria-labelledby="gh">
+    <h2 id="gh">Wer kommt?</h2>
+    <div class="sum" id="sum"></div>
+    <form class="add" id="addf">
+      <label for="gname" class="lbl" style="position:absolute;left:-9999px">Name des Gastes</label>
+      <input id="gname" placeholder="Name des Gastes, z. B. Sabine">
+      <button class="btn cp" type="submit">Hinzufügen</button>
+    </form>
+    <ul id="list"></ul>
+    <p class="small">Die Liste bleibt nur in diesem Browser gespeichert. Die eingetragenen Namen sind Beispiele. <button class="link" id="clear" type="button">Liste leeren</button></p>
+  </section>
+</main>
+
+<footer aria-label="Giftgrüner Saft, ein halb gerauchter Kräuterstumpen und ein Aroma-Fläschchen">
+  <svg viewBox="0 -10 640 290" aria-hidden="true">
+    <defs>
+      <linearGradient id="jg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b8ff5a"/><stop offset=".5" stop-color="#5fd62a"/><stop offset="1" stop-color="#1f6a12"/></linearGradient>
+      <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".25"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".04"/><stop offset="1" stop-color="#ffffff" stop-opacity=".18"/></linearGradient>
+      <linearGradient id="sg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#6b7a5a"/><stop offset="1" stop-color="#3a4630"/></linearGradient>
+      <linearGradient id="stb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6e5a36"/><stop offset=".5" stop-color="#4a3b22"/><stop offset="1" stop-color="#2a2114"/></linearGradient>
+      <linearGradient id="ash" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8a8580"/><stop offset="1" stop-color="#4a4643"/></linearGradient>
+      <linearGradient id="aro" x1="0" x2="1"><stop offset="0" stop-color="#3a1a5a"/><stop offset=".45" stop-color="#8a5ac0"/><stop offset="1" stop-color="#2a1040"/></linearGradient>
+      <radialGradient id="emb"><stop offset="0" stop-color="#fff1a8"/><stop offset=".4" stop-color="#ff6a2a"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="tox"><stop offset="0" stop-color="#9cff6a" stop-opacity=".3"/><stop offset="1" stop-color="#9cff6a" stop-opacity="0"/></radialGradient>
+      <g id="sage"><path d="M0 0 C 14 -22, 52 -26, 86 0 C 52 26, 14 22, 0 0Z" fill="url(#sg)"/><path d="M4 0 Q 44 -2 84 0" stroke="#8a9a78" stroke-width="2" fill="none"/><g stroke="#8a9a78" stroke-width="1" fill="none" opacity=".7"><path d="M22 0 L 30 -10 M22 0 L 30 10 M42 0 L 50 -12 M42 0 L 50 12 M62 0 L 69 -9 M62 0 L 69 9"/></g></g>
+      <ellipse id="bd" rx="4" ry="6.5"/>
+      <g id="lav"><path d="M0 0 Q 4 -60 14 -120" stroke="#4f5a3e" stroke-width="2" fill="none"/><g fill="#7a5aa8"><use href="#bd" x="14" y="-120"/><use href="#bd" x="11" y="-108"/><use href="#bd" x="15" y="-96"/><use href="#bd" x="10" y="-84"/><use href="#bd" x="13" y="-72" fill="#9a7cc8"/></g></g>
+      <path id="skull" d="M0 -18 C-11 -18 -17 -10 -17 -1 C-17 6 -13 10 -9 12 L-9 18 L9 18 L9 12 C13 10 17 6 17 -1 C17 -10 11 -18 0 -18 Z"/>
+    </defs>
+    <ellipse cx="320" cy="268" rx="300" ry="9" fill="#000" opacity=".6"/>
+    <use href="#lav" x="40" y="262"/><use href="#lav" x="62" y="262" transform="rotate(-8 62 262)"/><use href="#lav" x="580" y="262" transform="rotate(10 580 262)"/><use href="#lav" x="602" y="262"/>
+    <use href="#sage" transform="translate(24 252) rotate(-35)"/>
+    <use href="#sage" transform="translate(620 254) rotate(-150)"/>
+
+    <!-- Mitte: großes Glas mit giftgrünem Saft -->
+    <circle cx="320" cy="170" r="120" fill="url(#tox)"/>
+    <g transform="translate(320 266)">
+      <path d="M-46 -200 L 46 -200 L 34 0 L -34 0 Z" fill="#ffffff" opacity=".06"/>
+      <path d="M-43 -160 L 43 -160 L 34 0 L -34 0 Z" fill="url(#jg)" style="filter:drop-shadow(0 0 16px #8cff4a99)"/>
+      <ellipse cy="-160" rx="43" ry="5.5" fill="#d6ff9e"/>
+      <g class="bubbles" fill="#eaffd8"><circle cx="-12" cy="-30" r="3.5"/><circle cx="14" cy="-20" r="3"/><circle cx="0" cy="-55" r="2.5"/></g>
+      <g transform="translate(0 -92) scale(.9)" opacity=".75"><use href="#skull" fill="#123d0a"/><ellipse cx="-6" cy="0" rx="4.5" ry="5.5" fill="#9cff6a"/><ellipse cx="6" cy="0" rx="4.5" ry="5.5" fill="#9cff6a"/><path d="M0 5 L -3 10 L 3 10 Z" fill="#9cff6a"/></g>
+      <path d="M-46 -200 L 46 -200 L 34 0 L -34 0 Z" fill="url(#gl)" stroke="#c9b48a" stroke-width="1.5"/>
+      <ellipse cy="-200" rx="46" ry="5.5" fill="none" stroke="#c9b48a" stroke-width="1.5"/>
+      <path d="M-44 -166 Q-46 -150 -42 -136 Q-38 -128 -41 -122" stroke="#8cff4a" stroke-width="4" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #8cff4a)"/>
+      <path d="M22 -162 L 58 -268" stroke="#7a2848" stroke-width="6" stroke-linecap="round"/>
+      <use href="#sage" transform="translate(-36 -196) rotate(-62) scale(.6)"/>
+      <use href="#sage" transform="translate(-26 -200) rotate(-100) scale(.5)"/>
+    </g>
+
+    <!-- links: dicker, halb gerauchter Kräuterstumpen mit Glut und Rauch -->
+    <ellipse cx="170" cy="272" rx="80" ry="6" fill="#000" opacity=".6"/>
+    <g transform="translate(104 262) rotate(-7)">
+      <rect x="0" y="-15" width="104" height="30" rx="7" fill="url(#stb)"/>
+      <g stroke="#7d8a5a" stroke-width="1.3" fill="none" opacity=".55"><path d="M42 -10 q8 6 16 0 M60 4 q8 -6 16 0 M80 -8 q6 5 12 0 M44 8 q6 -4 12 0"/></g>
+      <rect x="0" y="-15" width="16" height="30" rx="5" fill="#c9a86a"/>
+      <rect x="22" y="-15.5" width="13" height="31" fill="#7a2848"/>
+      <rect x="24" y="-15.5" width="9" height="31" fill="none" stroke="#e8c6d0" stroke-width="1"/>
+      <path d="M100 -15 L124 -13 Q130 0 124 13 L100 15 Z" fill="url(#ash)"/>
+      <path d="M108 -12 l3 8 -2 6 4 7 M116 -11 l-2 9 3 10" stroke="#3a3633" stroke-width="1.2" fill="none"/>
+      <rect class="ember" x="97" y="-15" width="6" height="30" rx="2" fill="#ff5a2a" style="filter:drop-shadow(0 0 6px #ff5a2a)"/>
+      <circle class="ember" cx="100" cy="0" r="22" fill="url(#emb)" opacity=".7"/>
+    </g>
+    <g class="smoke" stroke="#c8bccf" stroke-linecap="round" fill="none" stroke-width="7">
+      <path d="M232 232 C 246 206 218 186 236 158 C 250 136 226 118 242 92"/>
+      <path d="M238 236 C 256 210 232 192 250 166 C 264 146 242 128 258 104" stroke-width="5"/>
+    </g>
+
+    <!-- rechts: Aroma-Fläschchen mit Pipette und Duftschwaden -->
+    <ellipse cx="470" cy="270" rx="46" ry="6" fill="#000" opacity=".6"/>
+    <g transform="translate(470 268)">
+      <rect x="-30" y="-92" width="60" height="92" rx="10" fill="url(#aro)" style="filter:drop-shadow(0 0 12px #b07ae077)"/>
+      <rect x="-24" y="-86" width="8" height="74" rx="4" fill="#fff" opacity=".18"/>
+      <rect x="-10" y="-108" width="20" height="18" fill="#2a1040"/>
+      <path d="M-13 -108 L-13 -130 Q-13 -146 0 -146 Q13 -146 13 -130 L13 -108 Z" fill="#120e10" stroke="#3d2f2e"/>
+      <rect x="-15" y="-112" width="30" height="7" rx="2" fill="#c9b48a"/>
+      <rect x="-24" y="-68" width="48" height="40" rx="3" fill="#ecdcd8"/>
+      <text x="0" y="-38" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="12" fill="#5a1a38">Aroma</text>
+      <path d="M0 -50 C -3 -56 -10 -56 -10 -51 C -10 -47 -4 -44 0 -41 C 4 -44 10 -47 10 -51 C 10 -56 3 -56 0 -50 Z" fill="#a8325e"/>
+    </g>
+    <g class="scent" fill="none" stroke="#d6b0f0" stroke-width="2.5" stroke-linecap="round">
+      <path d="M460 112 C 448 92 474 80 460 58 C 450 42 468 30 462 14"/>
+      <path d="M480 116 C 494 96 470 84 486 62 C 496 46 480 34 488 18"/>
+      <circle cx="448" cy="78" r="3" fill="#f0dcff" stroke="none"/>
+    </g>
+    <g fill="#f0dcff"><path d="M500 60 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z" opacity=".8"/><path d="M438 40 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5Z" opacity=".6"/></g>
+
+    <use href="#sage" transform="translate(262 274) rotate(-8) scale(.9)"/>
+    <use href="#sage" transform="translate(380 274) rotate(-172) scale(.9)"/>
+    <use href="#sage" transform="translate(540 272) rotate(-150) scale(.8)"/>
+  </svg>
+  <p>Auf eine magische Zeit mit dir</p>
+</footer>
+
+<script>
+{
+// ---------- Inhalte der Einladung ----------
+const KINDS = [
+  { id: "kreis", label: "Kräuterrunde",
+    intro: "rate mal, wen ich unbedingt bei meiner Kräuterrunde haben will? Genau, dich! 🌿",
+    body: "Wir schnuppern uns durch meine Kräuterschätze, probieren, was die Natur so hergibt, und quatschen über Gott und die Welt. Den Alltag schicken wir für ein paar Augenblicke vor die Tür, der kann ruhig mal draußen warten. 😏" },
+  { id: "raeuchern", label: "Räucherabend",
+    intro: "ich zünde Kräuter an, und du darfst auf keinen Fall fehlen! 🌿",
+    body: "Bei meinem Räucherabend lasse ich ausgewählte Kräuter sanft verglimmen, und wir hüllen uns in Duft, bis sogar mein Bär entspannt. Hexerei ist nicht dabei. Na ja, fast nicht. 😉" },
+  { id: "rauchen", label: "Gemeinsam Kräuter rauchen",
+    intro: "Zeit für eine Rauchpause der besonderen Art: Wir rauchen zusammen Kräuter! 🌿",
+    body: "Wir machen es uns gemütlich, lassen einen dicken Kräuterstumpen kreisen und schauen den Rauchkringeln beim Tanzen zu. Wer zuerst hustet, verliert. 😄" },
+  { id: "saft", label: "Saft & Kräuter",
+    intro: "ich werfe die Saftpresse an, und du kommst vorbei! 🍊",
+    body: "Wir pressen bunte Säfte, mischen frische Kräuter rein und brauen Zaubertränke, die garantiert nicht giftig sind. Meistens jedenfalls. 🧪" },
+  { id: "aroma", label: "Aroma-Abend",
+    intro: "Aroma-Abend bei mir, und du bist mein Ehrengast! 💜",
+    body: "Wir schnuppern uns durch duftende Kräuter und Öle, räuchern ein bisschen und schlürfen frische Säfte. Danach duftest du garantiert besser als vorher. 😜" },
+  { id: "beides", label: "Duft & Saft",
+    intro: "Kräuter, Düfte, frische Säfte und ich. Klingt nach einem Plan, oder? 🌿🍹",
+    body: "Ich räuchere duftende Kräuter, wir pressen Säfte und genießen die Ruhe. Handy aus, Alltag raus. 🖤" }
+];
+const CARD = { kreis: "zu meiner Kräuterrunde", raeuchern: "zu meinem Räucherabend", rauchen: "zum gemeinsamen Kräuterrauchen", saft: "zu meinem Saft- und Kräuternachmittag", aroma: "zu meinem Aroma-Abend", beides: "zu Kräutern, Düften & frischen Säften" };
+const ST = [["1","Allein"],["2","Zu zweit"],["0","Kommt nicht"],["?","Offen"]];
+const SAMPLE_GUESTS = [{n:"Sabine",s:"2"},{n:"Petra",s:"1"},{n:"Jonas",s:"0"},{n:"Anke",s:"?"}]; // erfundene Beispielnamen
+const KEY = "dunkle-einladung-v1"; // eigener Speicher, getrennt von der hellen Version
+const $ = id => document.getElementById(id);
+const fields = ["date", "time", "place", "extra"];
+const WD = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const MO = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- Der Bär (SVG): grimmig, X-Narbe über dem linken Auge, rot glühendes rechtes Auge ----------
+const BEAR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 380" width="800" height="760">
+<defs>
+<radialGradient id="bf" cx=".5" cy=".38" r=".66"><stop offset="0" stop-color="#5e4654"/><stop offset=".65" stop-color="#3a2a34"/><stop offset="1" stop-color="#1e151b"/></radialGradient>
+<radialGradient id="bm" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#ecd2cc"/><stop offset="1" stop-color="#b8928e"/></radialGradient>
+<radialGradient id="be" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4a3060"/><stop offset=".6" stop-color="#1a0f24"/><stop offset="1" stop-color="#07040a"/></radialGradient>
+<radialGradient id="bc"><stop offset="0" stop-color="#ff8fb4" stop-opacity=".55"/><stop offset="1" stop-color="#ff8fb4" stop-opacity="0"/></radialGradient>
+<radialGradient id="ba"><stop offset=".55" stop-color="#b07ae0" stop-opacity=".28"/><stop offset="1" stop-color="#b07ae0" stop-opacity="0"/></radialGradient>
+<filter id="bgl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<circle cx="200" cy="205" r="196" fill="url(#ba)"/>
+<circle cx="102" cy="108" r="50" fill="#33252e"/><circle cx="102" cy="112" r="28" fill="#c98aa0"/>
+<circle cx="298" cy="108" r="50" fill="#33252e"/><circle cx="298" cy="112" r="28" fill="#c98aa0"/>
+<g transform="rotate(38 300 104)"><rect x="272" y="94" width="56" height="20" rx="9" fill="#efe0d4"/><rect x="292" y="94" width="16" height="20" fill="#e2cbbb"/><g fill="#c8ad9a"><circle cx="282" cy="100" r="1.4"/><circle cx="282" cy="108" r="1.4"/><circle cx="318" cy="100" r="1.4"/><circle cx="318" cy="108" r="1.4"/></g></g>
+<g fill="#8e2f58"><path d="M96 62 C78 44 56 54 66 72 C72 82 88 78 96 70 Z"/><path d="M104 62 C122 44 146 52 136 72 C130 82 114 78 104 70 Z"/><circle cx="100" cy="66" r="9" fill="#b8457a"/></g>
+<path d="M200 74 C298 74 352 140 352 215 C352 298 286 350 200 350 C114 350 48 298 48 215 C48 140 102 74 200 74 Z" fill="url(#bf)"/>
+<path d="M126 104 Q200 66 274 104" stroke="#8a6c7c" stroke-width="3" fill="none" opacity=".45"/>
+<path d="M232 112 Q252 126 266 150" stroke="#d48aa8" stroke-width="2.5" fill="none" stroke-dasharray="1 0"/>
+<path d="M236 108 l-6 10 M246 116 l-7 9 M255 126 l-8 8 M262 138 l-9 6" stroke="#e8a6c0" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="140" cy="205" r="34" fill="#4c3846"/>
+<circle cx="140" cy="205" r="30" fill="none" stroke="#d48aa8" stroke-width="2.5" stroke-dasharray="5 5"/>
+<path d="M124 189 L156 221 M156 189 L124 221" stroke="#c4507e" stroke-width="7" stroke-linecap="round"/>
+<path d="M125 190 L155 220 M155 190 L125 220" stroke="#f0a8c4" stroke-width="2" stroke-linecap="round"/>
+<circle class="glow" cx="260" cy="205" r="34" fill="#b07ae0" opacity=".5" filter="url(#bgl)"/>
+<circle cx="260" cy="205" r="31" fill="url(#be)"/>
+<circle cx="271" cy="193" r="10" fill="#fff"/>
+<circle cx="250" cy="217" r="4.5" fill="#fff" opacity=".85"/>
+<circle cx="276" cy="214" r="2.5" fill="#fff" opacity=".6"/>
+<path d="M238 180 q-8 -8 -12 -16 M250 174 q-4 -10 -4 -18 M264 172 q2 -10 6 -17" stroke="#1a1217" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M244 240 C238 252 236 262 244 266 C252 262 250 252 244 240 Z" fill="#bfe4ff" opacity=".9"/>
+<circle cx="242" cy="259" r="2" fill="#fff"/>
+<ellipse cx="112" cy="262" rx="26" ry="15" fill="url(#bc)"/>
+<ellipse cx="288" cy="262" rx="26" ry="15" fill="url(#bc)"/>
+<ellipse cx="200" cy="276" rx="62" ry="46" fill="url(#bm)"/>
+<path d="M183 255 Q200 246 217 255 Q215 269 200 275 Q185 269 183 255 Z" fill="#2a1820"/>
+<ellipse cx="193" cy="256" rx="6" ry="2.6" fill="#fff" opacity=".35"/>
+<path d="M200 275 L200 284 M200 284 Q190 296 179 288 M200 284 Q210 296 221 288" stroke="#2a1820" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M206 289 L210 299 L214 289 Z" fill="#fff"/>
+<path d="M150 318 l8 6 M160 312 l2 10" stroke="#d48aa8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+</svg>`;
+$("bear").innerHTML = BEAR;
+
+// ---------- Totenkopf und Knochen (fallen statt Blätter) ----------
+const SKULL = '<svg viewBox="0 0 40 44"><path d="M20 2 C9 2 3 10 3 19 C3 26 7 30 11 32 L11 40 L29 40 L29 32 C33 30 37 26 37 19 C37 10 31 2 20 2 Z" fill="#d9cfb8"/><ellipse cx="13" cy="20" rx="5" ry="6" fill="#120e10"/><ellipse cx="27" cy="20" rx="5" ry="6" fill="#120e10"/><path d="M20 25 L17 30 L23 30 Z" fill="#120e10"/><path d="M15 35 V40 M20 35 V40 M25 35 V40" stroke="#120e10" stroke-width="1.6"/></svg>';
+const BONE = '<svg viewBox="0 0 60 20"><g fill="#d9cfb8"><rect x="9" y="7" width="42" height="6" rx="2"/><circle cx="9" cy="6" r="5"/><circle cx="9" cy="14" r="5"/><circle cx="51" cy="6" r="5"/><circle cx="51" cy="14" r="5"/></g></svg>';
+const HEART = '<svg viewBox="0 0 40 36"><path d="M20 34 C8 25 2 18 2 11 C2 5 7 1 12 1 C16 1 18.5 3 20 6 C21.5 3 24 1 28 1 C33 1 38 5 38 11 C38 18 32 25 20 34 Z" fill="#a8325e"/><path d="M9 9 Q11 5 15 5" stroke="#f0a6c4" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const SHAPES = [SKULL, BONE, HEART]; // 0 = Totenkopf, 1 = Knochen, 2 = Herz
+const FLY = [[6,30,38,-14,0],[12,22,46,-26,2],[18,40,52,-30,1],[32,26,44,-6,0],[40,20,50,-12,2],[47,44,58,-40,1],[61,32,41,-22,0],[68,22,55,-34,2],[74,38,49,-3,1],[88,28,62,-50,0],[54,22,47,-18,0],[94,20,44,-8,2]];
+$("bones").innerHTML = FLY.map(([x, w, d, dl, kind]) => `<span class="lf" style="--x:${x}%;--w:${w}px;--d:${d}s;--dl:${dl}s;--dx:${x > 50 ? -18 : 18}vw">${SHAPES[kind]}</span>`).join("");
+const BAT = '<svg viewBox="0 0 100 40"><path d="M50 14 C46 10 44 6 45 3 L48 8 L52 8 L55 3 C56 6 54 10 50 14 C60 6 76 2 98 6 C88 10 86 18 88 26 C80 20 72 22 66 30 C62 22 56 20 50 24 C44 20 38 22 34 30 C28 22 20 20 12 26 C14 18 12 10 2 6 C24 2 40 6 50 14 Z"/></svg>';
+$("bats").innerHTML = [[14,46,26,-4],[26,32,38,-20]].map(([y, w, d, dl]) => `<span class="bat" style="--y:${y}vh;--w:${w}px;--d:${d}s;--dl:${dl}s">${BAT}</span>`).join("");
+
+// ---------- Tannenwald-Silhouette (wird per Zufall mit festem Startwert erzeugt) ----------
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function pines(seed, width, base, minH, maxH, n) {
+  const r = rng(seed); let d = "";
+  for (let k = 0; k < n; k++) {
+    const x = (k + r() * .8) * width / n, h = minH + r() * (maxH - minH), w = h * (.32 + r() * .12), top = base - h;
+    const L = [], R = []; let yi = top;
+    for (let i = 1; i <= 4; i++) {
+      yi = top + h * i / 4.8; const wi = w * i / 8;
+      L.push([x - wi * .4, yi - h * .08], [x - wi, yi]); R.unshift([x + wi, yi], [x + wi * .4, yi - h * .08]);
+    }
+    const t = w * .05, pts = [[x, top], ...L, [x - t, yi], [x - t, base], [x + t, base], [x + t, yi], ...R];
+    d += "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + "Z ";
+  }
+  return d;
+}
+$("forest").innerHTML = `<svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice"><path d="${pines(7, 1600, 400, 160, 300, 34)}" fill="#161217"/><path d="${pines(42, 1600, 400, 90, 210, 26)}" fill="#070607"/><rect y="388" width="1600" height="12" fill="#070607"/></svg>`;
+
+// ---------- Ab hier dieselben Funktionen wie in der Kräuter-Einladung ----------
+function fmtDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); if (!m) return "";
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return WD[d.getDay()] + ", " + d.getDate() + ". " + MO[d.getMonth()];
+}
+function sample() {
+  return { kinds: ["kreis"], date: "", time: "", place: "", extra: "Bring einfach dich selbst und deine gute Laune mit, mehr braucht es nicht. 🌙", guests: SAMPLE_GUESTS.map(g => ({...g})) };
+}
+let state = (() => {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.guests) && Array.isArray(s.kinds)) return s; } catch (e) {}
+  return sample();
+})();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+function chosen() {
+  const c = KINDS.filter(k => state.kinds.includes(k.id));
+  return c.length ? c : [KINDS[0]];
+}
+const andList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " und " + a[a.length - 1];
+
+function buildText() {
+  const ks = chosen();
+  const intro = ks.length === 1 ? ks[0].intro
+    : "ich hab was vor, und du bist dabei: " + andList(ks.map(k => k.label)) + "! 🌿";
+  const lines = ["Hey du,", intro, ""];
+  ks.forEach(k => lines.push(k.body, ""));
+  const when = [fmtDate(state.date), state.time ? state.time + " Uhr" : ""].filter(Boolean).join(" um ");
+  if (when) lines.push("📅 " + when);
+  if (state.place.trim()) lines.push("📍 " + state.place.trim());
+  if (when || state.place.trim()) lines.push("");
+  if (state.extra.trim()) lines.push(state.extra.trim(), "");
+  lines.push("Ich freu mich riesig auf dich! 🖤", "",
+    "Sag mir kurz, ob du dich traust! Antworte einfach mit einer Zahl:",
+    "1️⃣  Ich komme allein",
+    "2️⃣  Wir kommen zu zweit",
+    "0️⃣  Diesmal leider nicht");
+  return lines.join("\n");
+}
+
+function renderMsg() {
+  $("kinds").innerHTML = KINDS.map(k => `<button type="button" class="chip" data-k="${k.id}" aria-pressed="${state.kinds.includes(k.id)}">${k.label}</button>`).join("");
+  const text = buildText();
+  $("msg").textContent = text;
+  const t = document.createElement("span"); t.className = "t"; t.textContent = "jetzt ✓✓"; $("msg").appendChild(t);
+  $("send").href = "https://wa.me/?text=" + encodeURIComponent(text);
+}
+
+function renderGuests() {
+  const g = state.guests;
+  const persons = g.reduce((a, x) => a + (x.s === "1" ? 1 : x.s === "2" ? 2 : 0), 0);
+  const cnt = s => g.filter(x => x.s === s).length;
+  $("sum").innerHTML =
+    `<div class="big"><b>${persons}</b>${persons === 1 ? "Person kommt" : "Personen kommen"}</div>` +
+    `<div><b>${cnt("2")}</b>zu zweit</div><div><b>${cnt("1")}</b>allein</div>` +
+    `<div><b>${cnt("0")}</b>abgesagt</div><div><b>${cnt("?")}</b>noch offen</div>`;
+  $("list").innerHTML = g.length ? g.map((x, i) => `<li><span class="nm">${esc(x.n)}</span>
+      <div class="seg" role="group" aria-label="Antwort von ${esc(x.n)}">${ST.map(([v, l]) => `<button type="button" data-i="${i}" data-s="${v}" aria-pressed="${x.s === v}">${l}</button>`).join("")}</div>
+      <button type="button" class="del" data-del="${i}" aria-label="${esc(x.n)} entfernen">×</button></li>`).join("")
+    : `<li class="empty" style="display:block">Noch keine Gäste eingetragen. Schreib oben einen Namen hinein.</li>`;
+}
+
+function fill() { fields.forEach(f => { $(f).value = state[f] || ""; }); }
+fields.forEach(f => $(f).addEventListener("input", () => { state[f] = $(f).value; save(); renderMsg(); }));
+$("kinds").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const i = state.kinds.indexOf(b.dataset.k);
+  if (i >= 0) { if (state.kinds.length > 1) state.kinds.splice(i, 1); }
+  else state.kinds.push(b.dataset.k);
+  save(); renderMsg();
+});
+$("f").addEventListener("submit", e => e.preventDefault());
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(buildText()); $("status").innerHTML = '<span class="ok">Kopiert!</span> Jetzt in WhatsApp einfügen und senden.'; }
+  catch (e) { $("status").textContent = "Kopieren wurde vom Browser blockiert. Markiere den Text in der Vorschau und kopiere ihn von Hand."; }
+});
+$("addf").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("gname").value.trim(); if (!n) return;
+  state.guests.push({ n, s: "?" }); $("gname").value = ""; save(); renderGuests();
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.del !== undefined) state.guests.splice(+b.dataset.del, 1);
+  else if (b.dataset.s) state.guests[+b.dataset.i].s = b.dataset.s;
+  save(); renderGuests();
+});
+$("clear").addEventListener("click", () => { state.guests = []; save(); renderGuests(); });
+
+// ---------- Einladungskarte als Bild (wird auf einer Leinwand gezeichnet) ----------
+const bearImg = new Image();
+bearImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(BEAR);
+const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 1536;
+const backPines = new Path2D(pines(11, 1024, 1536, 220, 400, 16));
+const frontPines = new Path2D(pines(23, 1024, 1536, 120, 260, 13));
+let cardTimer = 0;
+function wrap(ctx, text, maxW) {
+  const out = []; let line = "";
+  for (const w of text.split(" ")) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+function drawBackground(c) {
+  let g = c.createLinearGradient(0, 0, 0, 1536); g.addColorStop(0, "#1a1216"); g.addColorStop(.55, "#0c0a0b"); g.addColorStop(1, "#050405");
+  c.fillStyle = g; c.fillRect(0, 0, 1024, 1536);
+  g = c.createRadialGradient(512, 360, 0, 512, 360, 420); g.addColorStop(0, "rgba(110,40,120,.4)"); g.addColorStop(1, "rgba(110,40,120,0)");
+  c.fillStyle = g; c.fillRect(0, 0, 1024, 1536);
+  // Mond
+  g = c.createRadialGradient(840, 150, 60, 840, 150, 280); g.addColorStop(0, "rgba(233,226,207,.3)"); g.addColorStop(1, "rgba(233,226,207,0)");
+  c.fillStyle = g; c.fillRect(500, 0, 524, 500);
+  c.fillStyle = "#efe8d4"; c.beginPath(); c.arc(840, 150, 64, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "rgba(160,150,130,.35)";
+  for (const [x, y, r] of [[820, 130, 12], [862, 168, 9], [832, 180, 6], [866, 128, 5]]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+  // Wald und Nebel
+  c.fillStyle = "#161217"; c.fill(backPines);
+  g = c.createLinearGradient(0, 1250, 0, 1536); g.addColorStop(0, "rgba(140,130,145,0)"); g.addColorStop(1, "rgba(140,130,145,.2)");
+  c.fillStyle = g; c.fillRect(0, 1250, 1024, 286);
+  c.fillStyle = "#070607"; c.fill(frontPines);
+  // dunkler Rand
+  g = c.createRadialGradient(512, 700, 300, 512, 768, 900); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.65)");
+  c.fillStyle = g; c.fillRect(0, 0, 1024, 1536);
+}
+async function drawCard() {
+  try { await Promise.all([document.fonts.load('italic 700 84px "Cormorant Garamond"'), document.fonts.load('italic 600 54px "Cormorant Garamond"'), document.fonts.load('700 40px "Nunito Sans"')]); } catch (e) {}
+  if (!bearImg.complete || !bearImg.naturalWidth) return;
+  const c = cv.getContext("2d"), X = 512;
+  drawBackground(c);
+  c.drawImage(bearImg, X - 270, 70, 540, 513);
+  c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+  const put = (txt, y, font, color, glow) => {
+    c.font = font; c.strokeStyle = "rgba(8,6,7,.85)"; c.lineWidth = 10; c.strokeText(txt, X, y);
+    if (glow) { c.shadowColor = "rgba(232,120,170,.65)"; c.shadowBlur = 26; }
+    c.fillStyle = color; c.fillText(txt, X, y); c.shadowBlur = 0;
+  };
+  let y = 670;
+  put("Komm vorbei …", y, 'italic 700 84px "Cormorant Garamond", Georgia, serif', "#e8dcc0", true);
+  y += 76; put("wenn du dich traust", y, 'italic 700 72px "Cormorant Garamond", Georgia, serif', "#e8dcc0", true);
+  c.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
+  const ks = chosen();
+  const cardLine = ks.length === 1 ? CARD[ks[0].id] : "zu " + andList(ks.map(k => k.label));
+  for (const l of wrap(c, cardLine, 820)) { y += 62; put(l, y, 'italic 600 54px "Cormorant Garamond", Georgia, serif', "#f0a6c4"); }
+  y += 40; c.strokeStyle = "#b8457a"; c.lineWidth = 2; c.beginPath(); c.moveTo(X - 110, y); c.lineTo(X + 110, y); c.stroke();
+  y += 20;
+  const d = fmtDate(state.date);
+  if (d) { y += 60; put(d, y, '700 50px "Nunito Sans", system-ui, sans-serif', "#ece4d6"); }
+  if (state.time) { y += 58; put("um " + state.time + " Uhr", y, '600 44px "Nunito Sans", system-ui, sans-serif', "#ece4d6"); }
+  if (state.place.trim()) { c.font = '600 40px "Nunito Sans", system-ui, sans-serif'; for (const l of wrap(c, state.place.trim(), 800)) { y += 54; put(l, y, c.font, "#cbbfae"); } }
+  y = Math.max(y + 80, 1180);
+  put("Gib mir kurz Bescheid:", y, '700 36px "Nunito Sans", system-ui, sans-serif', "#cbbfae");
+  for (const l of ["1 = ich komme allein", "2 = wir kommen zu zweit", "0 = leider nicht"]) { y += 48; put(l, y, '600 34px "Nunito Sans", system-ui, sans-serif', "#cbbfae"); }
+  try { $("cardimg").src = cv.toDataURL("image/jpeg", 0.9); }
+  catch (e) { $("cstatus").textContent = "Die Karte konnte nicht als Bild erzeugt werden."; }
+}
+const queueCard = () => { clearTimeout(cardTimer); cardTimer = setTimeout(drawCard, 250); };
+bearImg.onload = queueCard;
+$("f").addEventListener("input", queueCard);
+$("kinds").addEventListener("click", queueCard);
+$("copyimg").addEventListener("click", () => {
+  cv.toBlob(async blob => {
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); $("cstatus").innerHTML = '<span class="ok">Bild kopiert!</span> Jetzt im WhatsApp-Chat einfügen.'; }
+    catch (e) { $("cstatus").textContent = "Kopieren wurde vom Browser blockiert. Klicke mit der rechten Maustaste auf die Karte und wähle „Bild kopieren“."; }
+  }, "image/png");
+});
+
+fill(); renderMsg(); renderGuests(); queueCard();
+}
+</script>
+</body>
+</html>
