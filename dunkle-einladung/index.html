@@ -119,6 +119,11 @@ main,footer{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.bubbles circle,.bear,.bear .glow,.fog{animation:none}#bones,.bat{display:none}}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.bubble{margin-left:18px}li{grid-template-columns:minmax(0,1fr) auto}li .seg{grid-column:1/-1;grid-row:2}}
+/* Nachricht in der Vorschau zum Selbst-Ändern */
+[hidden]{display:none!important}
+.sr{position:absolute;left:-9999px}
+.bubble textarea{display:block;width:100%;min-height:0;background:transparent;border:0;border-radius:6px;padding:0;margin:0;color:inherit;font:inherit;line-height:inherit;resize:none;overflow:hidden;cursor:text}
+.bubble textarea:focus{outline:2px dashed currentColor;outline-offset:5px;border:0}
 </style>
 </head>
 <body>
@@ -149,12 +154,14 @@ main,footer{position:relative;z-index:1}
 
     <aside class="side">
       <div class="phone">
-        <div class="bar">Vorschau<small>So kommt die Nachricht in WhatsApp an</small></div>
-        <div class="bubble" id="msg"></div>
+        <div class="bar">Vorschau<small>✏️ Zum Ändern einfach in die Nachricht klicken</small></div>
+        <div class="bubble"><label for="msg" class="sr">Nachricht, zum Ändern hineinklicken</label><textarea id="msg" rows="8" spellcheck="true"></textarea><span class="t">jetzt ✓✓</span></div>
       </div>
+      <p class="note" id="edited" hidden>Du hast die Nachricht selbst geändert. Neue Angaben oben (Art, Tag, Ort) kommen erst wieder hinein, wenn du auf „Zurück zum Vorschlag“ klickst.</p>
       <div class="acts">
         <a class="btn wa" id="send" href="#" target="_blank" rel="noopener">In WhatsApp öffnen</a>
         <button class="btn cp" id="copy" type="button">Text kopieren</button>
+        <button class="btn cp" id="reset" type="button" hidden>Zurück zum Vorschlag</button>
       </div>
       <p class="note" id="status">In WhatsApp wählst du dann den Kontakt oder die Gruppe aus.</p>
     </aside>
@@ -413,11 +420,21 @@ function buildText() {
 
 function renderMsg() {
   $("kinds").innerHTML = KINDS.map(k => `<button type="button" class="chip" data-k="${k.id}" aria-pressed="${state.kinds.includes(k.id)}">${k.label}</button>`).join("");
-  const text = buildText();
-  $("msg").textContent = text;
-  const t = document.createElement("span"); t.className = "t"; t.textContent = "jetzt ✓✓"; $("msg").appendChild(t);
-  $("send").href = "https://wa.me/?text=" + encodeURIComponent(text);
+  const text = current();
+  if ($("msg").value !== text) $("msg").value = text;
+  grow(); showEdited();
 }
+// Die Nachricht kann man in der Vorschau selbst ändern. Der geänderte Text wird gespeichert (state.custom).
+function current() { return state.custom != null ? state.custom : buildText(); }
+function grow() { const m = $("msg"); m.style.height = "auto"; m.style.height = m.scrollHeight + "px"; }
+function showEdited() {
+  const own = state.custom != null;
+  $("reset").hidden = !own; $("edited").hidden = !own;
+  $("send").href = "https://wa.me/?text=" + encodeURIComponent(current());
+}
+$("msg").addEventListener("input", () => { state.custom = $("msg").value; save(); grow(); showEdited(); });
+$("reset").addEventListener("click", () => { state.custom = null; save(); renderMsg(); });
+window.addEventListener("resize", grow);
 
 function renderGuests() {
   const g = state.guests;
@@ -444,7 +461,7 @@ $("kinds").addEventListener("click", e => {
 });
 $("f").addEventListener("submit", e => e.preventDefault());
 $("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(buildText()); $("status").innerHTML = '<span class="ok">Kopiert!</span> Jetzt in WhatsApp einfügen und senden.'; }
+  try { await navigator.clipboard.writeText(current()); $("status").innerHTML = '<span class="ok">Kopiert!</span> Jetzt in WhatsApp einfügen und senden.'; }
   catch (e) { $("status").textContent = "Kopieren wurde vom Browser blockiert. Markiere den Text in der Vorschau und kopiere ihn von Hand."; }
 });
 $("addf").addEventListener("submit", e => {
