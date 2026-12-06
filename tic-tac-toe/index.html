@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kiki.bros.bot – Tic-Tac-Toe</title>
+<style>
+  /* ---------- Farben & Grundlayout ---------- */
+  :root {
+    --lila: #6a3fd8;
+    --blau: #2563eb;
+    --hellblau: #e8efff;
+    --tinte: #1b1640;
+    --gruen: #3fae5a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--tinte);
+    background: linear-gradient(160deg, #f3efff 0%, #e6f0ff 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+  }
+  h1 { margin: 0 0 4px; font-size: 2rem; color: var(--lila); }
+  .untertitel { margin: 0 0 20px; opacity: .75; }
+
+  /* ---------- Figuren-Auswahl ---------- */
+  .auswahl { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+  .spieler-box {
+    background: white; border-radius: 18px; padding: 12px 16px;
+    box-shadow: 0 4px 14px rgba(60, 40, 140, .12);
+    text-align: center; min-width: 250px;
+  }
+  .spieler-box h2 { margin: 0 0 8px; font-size: 1rem; }
+  .figuren { display: flex; gap: 8px; justify-content: center; }
+  .figur-btn {
+    border: 3px solid transparent; border-radius: 50%; padding: 0;
+    background: none; cursor: pointer; width: 54px; height: 54px;
+    transition: transform .15s, border-color .15s;
+  }
+  .figur-btn img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+  .figur-btn:hover:not(:disabled) { transform: scale(1.1); }
+  .figur-btn.aktiv { border-color: var(--lila); transform: scale(1.12); }
+  .figur-btn:disabled { opacity: .25; cursor: not-allowed; }
+  .figur-name { font-size: .85rem; margin-top: 6px; font-weight: 600; }
+
+  .modus { margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+  .modus label { cursor: pointer; }
+
+  /* ---------- Level-Auswahl (nur gegen den Computer) ---------- */
+  .level { display: none; gap: 8px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; justify-content: center; }
+  .level.sichtbar { display: flex; }
+  .level span { font-weight: 600; }
+  .level button {
+    border: 2px solid var(--lila); background: white; color: var(--lila);
+    border-radius: 999px; padding: 6px 14px; font-size: .95rem; font-weight: 600; cursor: pointer;
+  }
+  .level button.aktiv { background: var(--lila); color: white; }
+
+  /* ---------- Statuszeile ---------- */
+  .status {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.15rem; font-weight: 600; min-height: 48px; margin-bottom: 12px;
+  }
+  .status img { width: 42px; height: 42px; border-radius: 50%; }
+
+  /* ---------- Spielfeld ---------- */
+  .brett {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 10px;
+    width: min(90vw, 380px); aspect-ratio: 1;
+    background: var(--lila); padding: 10px; border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(60, 40, 140, .25);
+  }
+  .feld {
+    background: var(--hellblau); border: none; border-radius: 14px;
+    cursor: pointer; padding: 8px; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .feld:hover:not(:disabled) { background: white; }
+  .feld:disabled { cursor: default; }
+  .feld img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+    box-shadow: 0 3px 8px rgba(0,0,0,.2);
+  }
+  .feld img.neu { animation: plopp .25s ease-out; }
+  .feld.gewinn { background: #fff4b8; }
+  .feld.gewinn img { animation: huepf .6s ease-in-out infinite alternate; }
+  @keyframes plopp { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes huepf { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+  /* ---------- Punktestand & Knöpfe ---------- */
+  .punkte { display: flex; gap: 22px; margin: 18px 0 12px; align-items: center; font-weight: 600; }
+  .punkte img { width: 32px; height: 32px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+  .knoepfe { display: flex; gap: 10px; }
+  .knoepfe button {
+    border: none; border-radius: 999px; padding: 10px 20px; font-size: 1rem;
+    font-weight: 600; cursor: pointer; color: white; background: var(--blau);
+  }
+  .knoepfe button.zweit { background: white; color: var(--blau); border: 2px solid var(--blau); }
+</style>
+</head>
+<body>
+
+  <h1>kiki.bros.bot</h1>
+  <p class="untertitel">Tic-Tac-Toe mit Kiki, Mick, Joti und Biskoti</p>
+
+  <!-- Spielmodus: zu zweit oder gegen den Computer -->
+  <div class="modus">
+    <label><input type="radio" name="modus" value="zwei" checked> Zu zweit</label>
+    <label><input type="radio" name="modus" value="computer"> Gegen den Computer</label>
+  </div>
+
+  <!-- Level: wie gut der Computer spielt -->
+  <div class="level" id="level">
+    <span>Level:</span>
+    <button data-level="1">1 · Leicht 🌱</button>
+    <button data-level="2">2 · Mittel 🌿</button>
+    <button data-level="3">3 · Schwer 🌳</button>
+  </div>
+
+  <!-- Jeder Spieler wählt seine Figur -->
+  <div class="auswahl">
+    <div class="spieler-box">
+      <h2>Spieler 1</h2>
+      <div class="figuren" id="auswahl-0"></div>
+      <div class="figur-name" id="name-0"></div>
+    </div>
+    <div class="spieler-box">
+      <h2 id="titel-1">Spieler 2</h2>
+      <div class="figuren" id="auswahl-1"></div>
+      <div class="figur-name" id="name-1"></div>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="brett" id="brett"></div>
+
+  <div class="punkte" id="punkte"></div>
+  <div class="knoepfe">
+    <button id="neu">Neue Runde</button>
+    <button id="reset" class="zweit">Punkte zurücksetzen</button>
+  </div>
+
+<script>
+  // ---------- 1. Die vier Figuren ----------
+  const FIGUREN = [
+    { id: "kiki",    name: "Kiki",    bild: "figuren/kiki.png" },
+    { id: "mick",    name: "Mick",    bild: "figuren/mick.png" },
+    { id: "joti",    name: "Joti",    bild: "figuren/joti.png" },
+    { id: "boskoti", name: "Biskoti", bild: "figuren/boskoti.png" },
+  ];
+
+  // ---------- 2. Spielzustand ----------
+  let wahl = ["kiki", "mick"];       // gewählte Figur je Spieler
+  let felder = Array(9).fill(null);  // null, 0 oder 1 (welcher Spieler)
+  let amZug = 0;                     // 0 = Spieler 1, 1 = Spieler 2
+  let vorbei = false;
+  let punkte = [0, 0, 0];            // Siege Spieler 1, Siege Spieler 2, Unentschieden
+  let starter = 0;                   // wer die Runde beginnt (wechselt jede Runde)
+  let letzterZug = null;             // nur die neueste Figur bekommt die Plopp-Animation
+
+  // Alle 8 Gewinn-Reihen: 3 waagrecht, 3 senkrecht, 2 diagonal
+  const REIHEN = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  const figur = (spieler) => FIGUREN.find(f => f.id === wahl[spieler]);
+  const gegenComputer = () => document.querySelector('input[name="modus"]:checked').value === "computer";
+
+  // ---------- 3. Figuren-Auswahl anzeigen ----------
+  function zeigeAuswahl() {
+    for (const s of [0, 1]) {
+      const box = document.getElementById("auswahl-" + s);
+      box.innerHTML = "";
+      for (const f of FIGUREN) {
+        const btn = document.createElement("button");
+        btn.className = "figur-btn" + (wahl[s] === f.id ? " aktiv" : "");
+        btn.title = f.name;
+        btn.disabled = wahl[1 - s] === f.id;   // gleiche Figur wie der Gegner geht nicht
+        btn.innerHTML = `<img src="${f.bild}" alt="${f.name}">`;
+        btn.onclick = () => { wahl[s] = f.id; zeigeAuswahl(); neueRunde(); };
+        box.appendChild(btn);
+      }
+      document.getElementById("name-" + s).textContent = figur(s).name;
+    }
+    document.getElementById("titel-1").textContent = gegenComputer() ? "Computer · Level " + level : "Spieler 2";
+    zeigeLevel();
+    zeigePunkte();
+  }
+
+  // ---------- 4. Spielfeld zeichnen ----------
+  function zeichneBrett(gewinnReihe = []) {
+    const brett = document.getElementById("brett");
+    brett.innerHTML = "";
+    felder.forEach((wert, i) => {
+      const feld = document.createElement("button");
+      feld.className = "feld" + (gewinnReihe.includes(i) ? " gewinn" : "");
+      feld.setAttribute("aria-label", wert === null ? "Feld " + (i + 1) + " frei" : figur(wert).name);
+      feld.disabled = wert !== null || vorbei;
+      if (wert !== null) feld.innerHTML = `<img class="${i === letzterZug ? 'neu' : ''}" src="${figur(wert).bild}" alt="${figur(wert).name}">`;
+      feld.onclick = () => klick(i);
+      brett.appendChild(feld);
+    });
+  }
+
+  function setzeStatus(text, spieler = null) {
+    const bild = spieler !== null ? `<img src="${figur(spieler).bild}" alt="">` : "";
+    document.getElementById("status").innerHTML = bild + text;
+  }
+
+  function zeigePunkte() {
+    document.getElementById("punkte").innerHTML =
+      `<span><img src="${figur(0).bild}" alt="">${punkte[0]}</span>` +
+      `<span>Unentschieden: ${punkte[2]}</span>` +
+      `<span><img src="${figur(1).bild}" alt="">${punkte[1]}</span>`;
+  }
+
+  // ---------- 5. Ein Zug ----------
+  function klick(i) {
+    if (vorbei || felder[i] !== null) return;
+    if (gegenComputer() && amZug === 1) return; // Computer ist dran
+    setzen(i);
+  }
+
+  function setzen(i) {
+    felder[i] = amZug;
+    letzterZug = i;
+    const reihe = gewinner(felder, amZug);
+    if (reihe) {
+      vorbei = true;
+      punkte[amZug]++;
+      zeichneBrett(reihe);
+      setzeStatus(figur(amZug).name + " gewinnt! 🎉", amZug);
+    } else if (felder.every(f => f !== null)) {
+      vorbei = true;
+      punkte[2]++;
+      zeichneBrett();
+      setzeStatus("Unentschieden – nochmal!");
+    } else {
+      amZug = 1 - amZug;
+      zeichneBrett();
+      setzeStatus(figur(amZug).name + " ist dran", amZug);
+      if (gegenComputer() && amZug === 1) setTimeout(computerZug, 550);
+    }
+    zeigePunkte();
+  }
+
+  // Gibt die Gewinn-Reihe zurück, wenn "spieler" drei in einer Reihe hat
+  function gewinner(f, spieler) {
+    return REIHEN.find(r => r.every(i => f[i] === spieler)) || null;
+  }
+
+  // ---------- 6. Computer-Gegner mit 3 Leveln ----------
+  // Der Computer stellt sich nie absichtlich dumm. Er macht "menschliche" Fehler:
+  // Manchmal übersieht er etwas – je höher das Level, desto seltener.
+  // Die Zahlen sind Wahrscheinlichkeiten (0 = nie, 1 = immer).
+  const LEVEL = {
+    // Leicht: sieht seine eigene Gewinnchance oft, übersieht aber meistens, wenn das Kind gleich gewinnt.
+    1: { gewinnSehen: 0.7, blockSehen: 0.35, vorausDenken: 0 },
+    // Mittel: gewinnt und blockt fast immer, denkt aber nicht voraus – mit einer Zwickmühle kann man ihn schlagen.
+    2: { gewinnSehen: 1,   blockSehen: 0.8,  vorausDenken: 0 },
+    // Schwer: denkt meistens alles durch. Nur ab und zu übersieht er eine Zwickmühle.
+    3: { gewinnSehen: 1,   blockSehen: 1,    vorausDenken: 0.6 },
+  };
+  let level = 2; // Start-Level
+
+  const freieFelder = (f) => f.map((w, i) => w === null ? i : null).filter(i => i !== null);
+
+  function computerZug() {
+    if (vorbei) return;
+    const frei = freieFelder(felder);
+    const L = LEVEL[level];
+    // Feld, mit dem "spieler" sofort drei in einer Reihe hätte
+    const gewinnFeld = (spieler) => frei.find(i => { const t = [...felder]; t[i] = spieler; return gewinner(t, spieler); });
+
+    let zug;
+    if (Math.random() < L.gewinnSehen) zug = gewinnFeld(1);                         // 1) selbst gewinnen
+    if (zug === undefined && Math.random() < L.blockSehen) zug = gewinnFeld(0);     // 2) Kind blockieren
+    if (zug === undefined && Math.random() < L.vorausDenken) zug = besterZug(frei); // 3) alles durchdenken
+    if (zug === undefined) zug = plausiblerZug(frei);                               // 4) "normaler" Zug
+    setzen(zug);
+  }
+
+  // Ein Zug, wie ihn ein Mensch ohne langes Nachdenken macht:
+  // Mitte und Ecken sind beliebter, und Reihen, in denen schon eigene Figuren stehen, auch.
+  function plausiblerZug(frei) {
+    const gewichte = frei.map(i => {
+      let g = i === 4 ? 3 : [0, 2, 6, 8].includes(i) ? 2 : 1;
+      g += REIHEN.filter(r => r.includes(i) && r.some(j => felder[j] === 1) && !r.some(j => felder[j] === 0)).length;
+      return g;
+    });
+    let r = Math.random() * gewichte.reduce((a, b) => a + b, 0);
+    for (let k = 0; k < frei.length; k++) { r -= gewichte[k]; if (r < 0) return frei[k]; }
+    return frei[frei.length - 1];
+  }
+
+  // Perfekter Zug: probiert im Kopf alle möglichen Spielverläufe durch ("Minimax").
+  // Gibt es mehrere gleich gute Züge, wird zufällig einer gewählt – so spielt er nicht immer gleich.
+  function besterZug(frei) {
+    const t = [...felder];
+    const bewertet = frei.map(i => { t[i] = 1; const w = minimax(t, 0); t[i] = null; return { i, w }; });
+    const max = Math.max(...bewertet.map(b => b.w));
+    const beste = bewertet.filter(b => b.w === max);
+    return beste[Math.floor(Math.random() * beste.length)].i;
+  }
+
+  // Bewertung aus Sicht des Computers: +1 = er gewinnt, 0 = unentschieden, -1 = er verliert
+  function minimax(f, spieler) {
+    if (gewinner(f, 1)) return 1;
+    if (gewinner(f, 0)) return -1;
+    const frei = freieFelder(f);
+    if (!frei.length) return 0;
+    const werte = frei.map(i => { f[i] = spieler; const w = minimax(f, 1 - spieler); f[i] = null; return w; });
+    return spieler === 1 ? Math.max(...werte) : Math.min(...werte);
+  }
+
+  // Level-Knöpfe nur zeigen, wenn gegen den Computer gespielt wird
+  function zeigeLevel() {
+    const box = document.getElementById("level");
+    box.classList.toggle("sichtbar", gegenComputer());
+    box.querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", Number(b.dataset.level) === level));
+  }
+  document.querySelectorAll("#level button").forEach(b => b.onclick = () => {
+    level = Number(b.dataset.level);
+    zeigeAuswahl();
+    neueRunde();
+  });
+
+  // ---------- 7. Neue Runde / Reset ----------
+  function neueRunde() {
+    felder = Array(9).fill(null);
+    letzterZug = null;
+    vorbei = false;
+    amZug = starter;
+    zeichneBrett();
+    setzeStatus(figur(amZug).name + " beginnt", amZug);
+    if (gegenComputer() && amZug === 1) setTimeout(computerZug, 550);
+  }
+
+  document.getElementById("neu").onclick = () => { starter = 1 - starter; neueRunde(); };
+  document.getElementById("reset").onclick = () => { punkte = [0, 0, 0]; starter = 0; zeigePunkte(); neueRunde(); };
+  document.querySelectorAll('input[name="modus"]').forEach(r => r.onchange = () => {
+    punkte = [0, 0, 0]; starter = 0; zeigeAuswahl(); neueRunde();
+  });
+
+  // Start
+  zeigeAuswahl();
+  neueRunde();
+</script>
+</body>
+</html>
