@@ -50,13 +50,13 @@
       </span>
       kiki.bros.bot Wetter
     </div>
-    <button class="modus-btn" id="kinder-btn" aria-pressed="false">Kinder-Modus</button>
+   <button class="modus-btn" id="sprache-btn" lang="el">🇬🇷 Ελληνικά</button>    <button class="modus-btn" id="kinder-btn" aria-pressed="false">Kinder-Modus</button>
     <!-- Wird nur angezeigt, wenn man die App installieren kann (siehe js/installieren.js) -->
-    <button class="modus-btn install-btn" id="install-btn" hidden>📲 App installieren</button>
+    <button class="modus-btn install-btn" id="install-btn" hidden data-el="📲 Εγκατάσταση">📲 App installieren</button>
     <div class="suche">
-      <input id="such-feld" type="search" placeholder="Ort oder Postleitzahl" autocomplete="off" aria-label="Ort oder Postleitzahl suchen">
-      <button class="rund-btn" id="standort-btn" title="Mein Standort" aria-label="Mein Standort">📍</button>
-      <button class="rund-btn" id="vorlese-btn" title="Vorlesen" aria-label="Vorlesen">🔊</button>
+      <input id="such-feld" type="search" placeholder="Ort oder Postleitzahl" autocomplete="off" aria-label="Ort oder Postleitzahl suchen" data-el-placeholder="Πόλη ή ταχ. κώδικας">
+      <button class="rund-btn" id="standort-btn" title="Mein Standort" aria-label="Mein Standort" data-el-title="Η τοποθεσία μου">📍</button>
+      <button class="rund-btn" id="vorlese-btn" title="Vorlesen" aria-label="Vorlesen" data-el-title="Ανάγνωση">🔊</button>
       <ul class="vorschlaege" id="vorschlaege"></ul>
     </div>
   </header>
@@ -66,15 +66,15 @@
 
   <!-- Reiter: jeder Knopf zeigt einen Bereich (section) weiter unten -->
   <nav class="reiter" id="reiter">
-    <button data-tab="jetzt" class="aktiv">Jetzt</button>
-    <button data-tab="morgen">Morgen</button>
-    <button data-tab="fuerdich">Aktivitäten</button>
-    <button data-tab="luft">Luft &amp; Pollen</button>
-    <button data-tab="astro">Astro</button>
-    <button data-tab="radar">Radar</button>
+    <button data-tab="jetzt" class="aktiv" data-el="Τώρα">Jetzt</button>
+    <button data-tab="morgen" data-el="Αύριο">Morgen</button>
+    <button data-tab="fuerdich" data-el="Δραστηριότητες">Aktivitäten</button>
+    <button data-tab="luft" data-el="Αέρας &amp; γύρη">Luft &amp; Pollen</button>
+    <button data-tab="astro" data-el="Αστρονομία">Astro</button>
+    <button data-tab="radar" data-el="Ραντάρ">Radar</button>
     <button data-tab="warnungen">Warnungen</button>
-    <button data-tab="historie">Historie</button>
-    <button data-tab="tagebuch">Tagebuch</button>
+    <button data-tab="historie" data-el="Ιστορικό">Historie</button>
+    <button data-tab="tagebuch" data-el="Ημερολόγιο">Tagebuch</button>
   </nav>
 
   <main>
@@ -98,7 +98,7 @@
           <path d="M30 52 Q26 64 30 74 Q34 84 30 92" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
           <rect x="25" y="90" width="10" height="7" rx="1.5" fill="#f26b1d"/>
         </svg>
-        <p>Wetterballon unterwegs – Daten werden geladen …</p>
+        <p data-el="Το μετεωρολογικό μπαλόνι ανεβαίνει – φόρτωση δεδομένων …">Wetterballon unterwegs – Daten werden geladen …</p>
       </div>
     </section>
     <section class="tab" id="tab-morgen"></section>
@@ -108,16 +108,16 @@
     <section class="tab" id="tab-radar">
       <div class="raster gleich">
         <div class="karte breit">
-          <h2>Echtzeit-Radar &amp; Satellit</h2>
+          <h2 data-el="Ραντάρ σε πραγματικό χρόνο &amp; δορυφόρος">Echtzeit-Radar &amp; Satellit</h2>
           <div id="karte"></div>
           <div class="karten-steuerung">
-            <button class="knopf" id="radar-play">▶︎ Abspielen</button>
+            <button class="knopf" id="radar-play" data-el="▶︎ Αναπαραγωγή">▶︎ Abspielen</button>
             <input type="range" id="radar-regler" min="0" max="0" value="0" aria-label="Zeitpunkt">
             <span id="radar-zeit">–</span>
           </div>
           <div class="karten-steuerung">
-            <button class="knopf aktiv" data-ebene="radar">Niederschlag</button>
-            <button class="knopf" data-ebene="satellit">Satellit</button>
+            <button class="knopf aktiv" data-ebene="radar" data-el="Βροχόπτωση">Niederschlag</button>
+            <button class="knopf" data-ebene="satellit" data-el="Δορυφόρος">Satellit</button>
           </div>
           <p class="klein" id="radar-info"></p>
         </div>
@@ -129,11 +129,11 @@
     <section class="tab" id="tab-tagebuch"></section>
     <!-- Kinder-Modus: eine einfache Seite (wird nur im Kinder-Modus angezeigt) -->
     <section class="kinder-seite" id="tab-kinder">
-      <div class="karte hinweis"><p>Das Wetter wird geladen …</p></div>
+      <div class="karte hinweis"><p data-el="Ο καιρός φορτώνει …">Das Wetter wird geladen …</p></div>
     </section>
   </main>
 
-  <footer>
+ <footer data-el="Καιρός, αέρας &amp; γύρη: &lt;a href=&quot;https://open-meteo.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Open-Meteo.com&lt;/a&gt; · Προειδοποιήσεις (μόνο Γερμανία): &lt;a href=&quot;https://www.dwd.de/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;DWD&lt;/a&gt; · Ραντάρ: &lt;a href=&quot;https://www.rainviewer.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;RainViewer&lt;/a&gt; · Δορυφόρος: &lt;a href=&quot;https://earthdata.nasa.gov/gibs&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;NASA GIBS&lt;/a&gt; · Αναζήτηση: Open-Meteo &amp;amp; &lt;a href=&quot;https://photon.komoot.io/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Photon&lt;/a&gt; · Χάρτης: © &lt;a href=&quot;https://www.openstreetmap.org/copyright&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;OpenStreetMap&lt;/a&gt;&lt;br&gt;Ένα έργο του kiki.bros.bot">
     Wetter, Luft &amp; Pollen: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> ·
     Warnungen: <a href="https://www.dwd.de/" target="_blank" rel="noopener">DWD</a> über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a> ·
     Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> ·
@@ -147,13 +147,13 @@
 <!-- Fenster mit der Installations-Anleitung (Inhalt kommt aus js/installieren.js) -->
 <dialog id="install-dialog" aria-labelledby="install-titel">
   <div id="install-inhalt"></div>
-  <button class="knopf voll" id="install-schliessen">Verstanden</button>
+  <button class="knopf voll" id="install-schliessen" data-el="Εντάξει">Verstanden</button>
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <!-- Unsere eigenen Programmteile – Reihenfolge ist wichtig! -->
-<script src="js/grundlagen.js"></script>  <!-- Figuren, Wetter-Codes, Hilfsfunktionen -->
+<script src="js/sprache.js"></script> <!-- Deutsch / Griechisch --> <script src="js/grundlagen.js"></script>  <!-- Figuren, Wetter-Codes, Hilfsfunktionen -->
 <script src="js/astro.js"></script>       <!-- Sonne & Mond berechnen -->
 <script src="js/ansichten.js"></script>   <!-- Inhalt der Reiter zeichnen -->
 <script src="js/karte.js"></script>       <!-- Radar- und Satellitenkarte -->

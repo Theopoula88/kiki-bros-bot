@@ -111,14 +111,14 @@ const ASTRO = (() => {
   }
 
   function phasenName(p) {
-    if (p < 0.03 || p > 0.97) return ["Neumond", "🌑"];
-    if (p < 0.22) return ["Zunehmende Sichel", "🌒"];
-    if (p < 0.28) return ["Erstes Viertel", "🌓"];
-    if (p < 0.47) return ["Zunehmender Mond", "🌔"];
-    if (p < 0.53) return ["Vollmond", "🌕"];
-    if (p < 0.72) return ["Abnehmender Mond", "🌖"];
-    if (p < 0.78) return ["Letztes Viertel", "🌗"];
-    return ["Abnehmende Sichel", "🌘"];
+    if (p < 0.03 || p > 0.97) return [T("Neumond", "Νέα σελήνη"), "🌑"];
+    if (p < 0.22) return [T("Zunehmende Sichel", "Αύξων μηνίσκος"), "🌒"];
+    if (p < 0.28) return [T("Erstes Viertel", "Πρώτο τέταρτο"), "🌓"];
+    if (p < 0.47) return [T("Zunehmender Mond", "Αύξουσα σελήνη"), "🌔"];
+    if (p < 0.53) return [T("Vollmond", "Πανσέληνος"), "🌕"];
+    if (p < 0.72) return [T("Abnehmender Mond", "Φθίνουσα σελήνη"), "🌖"];
+    if (p < 0.78) return [T("Letztes Viertel", "Τελευταίο τέταρτο"), "🌗"];
+    return [T("Abnehmende Sichel", "Φθίνων μηνίσκος"), "🌘"];
   }
 
   return { sonne, mond, mondPhase, sonnenZeiten, mondZeiten, naechstePhase, phasenName, TAG_MS };

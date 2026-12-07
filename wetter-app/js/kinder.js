@@ -13,7 +13,7 @@ function setzeKinderModus(an) {
   else delete document.documentElement.dataset.modus;
   speicher.schreiben("wetter-kinder-modus", an);
   const knopf = $("kinder-btn");
-  knopf.textContent = an ? "Normale Ansicht" : "Kinder-Modus";
+  knopf.textContent = an ? T("Normale Ansicht", "Κανονική προβολή") : T("Kinder-Modus", "Για παιδιά");
   knopf.setAttribute("aria-pressed", an);
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   scrollTo(0, 0);
@@ -21,35 +21,35 @@ function setzeKinderModus(an) {
 
 // ---------- 2. Wetter in Kinder-Wörtern ----------
 function temperaturWort(t) {
-  if (t < 0)  return "eiskalt";
-  if (t < 8)  return "kalt";
-  if (t < 15) return "kühl";
-  if (t < 22) return "angenehm";
-  if (t < 28) return "warm";
-  return "heiß";
+ if (t < 0)  return T("eiskalt", "παγωνιά");
+ if (t < 8)  return T("kalt", "κρύο");
+ if (t < 15) return T("kühl", "δροσιά");
+ if (t < 22) return T("angenehm", "ωραία");
+ if (t < 28) return T("warm", "ζέστη");
+ return T("heiß", "πολλή ζέστη");
 }
 function wetterSatz(stimmung, istTag) {
   return {
-    sonnig:   istTag ? "Die Sonne scheint." : "Der Himmel ist klar. Vielleicht siehst du Sterne.",
-    wolkig:   "Am Himmel sind viele Wolken.",
-    nebel:    "Es ist neblig. Man sieht nicht weit.",
-    regen:    "Es regnet.",
-    schnee:   "Es schneit!",
-    gewitter: "Es gibt ein Gewitter. Bleib lieber drinnen.",
+   sonnig:   istTag ? T("Die Sonne scheint.", "Λάμπει ο ήλιος.") : T("Der Himmel ist klar. Vielleicht siehst du Sterne.", "Ο ουρανός είναι καθαρός. Ίσως δεις αστέρια."),
+   wolkig:   T("Am Himmel sind viele Wolken.", "Ο ουρανός έχει πολλά σύννεφα."),
+   nebel:    T("Es ist neblig. Man sieht nicht weit.", "Έχει ομίχλη. Δεν βλέπουμε μακριά."),
+   regen:    T("Es regnet.", "Βρέχει."),
+   schnee:   T("Es schneit!", "Χιονίζει!"),
+   gewitter: T("Es gibt ein Gewitter. Bleib lieber drinnen.", "Έχει καταιγίδα. Καλύτερα μείνε μέσα."),
   }[stimmung];
 }
 // Dasselbe für morgen (Zukunft)
 function wetterSatzMorgen(stimmung) {
   return {
-    sonnig: "Die Sonne wird scheinen.", wolkig: "Es wird bewölkt.", nebel: "Es wird neblig.",
-    regen: "Es wird regnen.", schnee: "Es wird schneien!", gewitter: "Es kann Gewitter geben.",
+   sonnig: T("Die Sonne wird scheinen.", "Θα έχει ήλιο."), wolkig: T("Es wird bewölkt.", "Θα έχει σύννεφα."), nebel: T("Es wird neblig.", "Θα έχει ομίχλη."),
+   regen: T("Es wird regnen.", "Θα βρέξει."), schnee: T("Es wird schneien!", "Θα χιονίσει!"), gewitter: T("Es kann Gewitter geben.", "Μπορεί να έχει καταιγίδα."),
   }[stimmung];
 }
 function windWort(kmh) {
-  if (kmh < 6)  return "Es ist fast windstill.";
-  if (kmh < 20) return "Der Wind weht ein bisschen.";
-  if (kmh < 40) return "Es ist windig. Gut zum Drachen steigen!";
-  return "Es ist sehr stürmisch. Pass gut auf!";
+ if (kmh < 6)  return T("Es ist fast windstill.", "Δεν φυσάει σχεδόν καθόλου.");
+ if (kmh < 20) return T("Der Wind weht ein bisschen.", "Φυσάει λίγο.");
+ if (kmh < 40) return T("Es ist windig. Gut zum Drachen steigen!", "Φυσάει. Ωραία για χαρταετό!");
+ return T("Es ist sehr stürmisch. Pass gut auf!", "Έχει πολύ δυνατό αέρα. Πρόσεχε!");
 }
 
 // Wer erklärt das Wetter? Jede Figur hat "ihr" Wetter.
@@ -61,7 +61,7 @@ function kinderFigur(stimmung, istTag) {
 }
 
 // Ein Wissens-Satz passend zum Wetter
-const WUSSTEST_DU = {
+const WUSSTEST_DU = IST_EL ? { sonnig: "Το φως του ήλιου χρειάζεται περίπου 8 λεπτά για να φτάσει σε εμάς στη Γη.", nacht: "Η Σελήνη δεν λάμπει μόνη της. Τη φωτίζει ο ήλιος.", wolkig: "Τα σύννεφα είναι φτιαγμένα από πολύ μικρές σταγόνες νερού. Μερικά και από πάγο.", nebel: "Η ομίχλη είναι στην ουσία ένα σύννεφο που βρίσκεται κάτω στο έδαφος.", regen: "Οι μικρές σταγόνες της βροχής είναι σχεδόν στρογγυλές – όχι μυτερές όπως στις ζωγραφιές.", schnee: "Οι νιφάδες του χιονιού έχουν σχεδόν πάντα έξι άκρες. Κοίτα τες με έναν μεγεθυντικό φακό!", gewitter: "Μέτρα τα δευτερόλεπτα ανάμεσα στην αστραπή και τη βροντή και διαίρεσέ τα με το 3. Τόσα χιλιόμετρα μακριά είναι η καταιγίδα." } : {
   sonnig:   "Das Licht der Sonne braucht ungefähr 8 Minuten, bis es bei uns auf der Erde ist.",
   nacht:    "Der Mond leuchtet nicht selbst. Er wird von der Sonne angestrahlt.",
   wolkig:   "Wolken bestehen aus ganz winzigen Wassertröpfchen. Manche auch aus Eis.",
@@ -74,16 +74,16 @@ const WUSSTEST_DU = {
 // ---------- 3. Was ziehe ich an? (Bildkarten) ----------
 function kleidungKarten(gefuehlt, regenProzent, stimmung, uv, istTag) {
   const k = [];
-  if (gefuehlt < 5)       k.push(["🧥", "Winterjacke"], ["🧣", "Schal und Mütze"]);
-  else if (gefuehlt < 12) k.push(["🧥", "Jacke"]);
-  else if (gefuehlt < 18) k.push(["👕", "Pulli"]);
-  else if (gefuehlt < 25) k.push(["👕", "T-Shirt"]);
-  else                    k.push(["🩳", "Kurze Hose"], ["🧢", "Kappe"]);
-  if (gefuehlt < 2)       k.push(["🧤", "Handschuhe"]);
-  if (stimmung === "schnee") k.push(["🥾", "Winterstiefel"]);
-  if (regenProzent >= 50 || stimmung === "regen") k.push(["☂️", "Regenjacke oder Schirm"], ["🥾", "Gummistiefel"]);
-  if (istTag && uv >= 5)  k.push(["🕶️", "Sonnenbrille"], ["🧴", "Sonnencreme"]);
-  if (gefuehlt >= 25)     k.push(["💧", "Viel trinken"]);
+  if (gefuehlt < 5)       k.push(["🧥", T("Winterjacke", "Χειμωνιάτικο μπουφάν")], ["🧣", T("Schal und Mütze", "Κασκόλ και σκούφος")]);
+  else if (gefuehlt < 12) k.push(["🧥", T("Jacke", "Μπουφάν")]);
+  else if (gefuehlt < 18) k.push(["👕", T("Pulli", "Πουλόβερ")]);
+  else if (gefuehlt < 25) k.push(["👕", T("T-Shirt", "Μπλουζάκι")]);
+  else                    k.push(["🩳", T("Kurze Hose", "Σορτσάκι")], ["🧢", T("Kappe", "Καπελάκι")]);
+  if (gefuehlt < 2)       k.push(["🧤", T("Handschuhe", "Γάντια")]);
+  if (stimmung === "schnee") k.push(["🥾", T("Winterstiefel", "Χειμωνιάτικες μπότες")]);
+  if (regenProzent >= 50 || stimmung === "regen") k.push(["☂️", T("Regenjacke oder Schirm", "Αδιάβροχο ή ομπρέλα")], ["🥾", T("Gummistiefel", "Γαλότσες")]);
+  if (istTag && uv >= 5)  k.push(["🕶️", T("Sonnenbrille", "Γυαλιά ηλίου")], ["🧴", T("Sonnencreme", "Αντηλιακό")]);
+  if (gefuehlt >= 25)     k.push(["💧", T("Viel trinken", "Πολύ νερό")]);
   return k;
 }
 
@@ -93,15 +93,15 @@ function draussenSpielen() {
   const info = wetterInfo(c.weather_code);
   const schlimmeWarnung = (S.warn?.alerts || []).some((a) => ["severe", "extreme"].includes(a.severity));
   if (info.stimmung === "gewitter" || schlimmeWarnung || c.wind_gusts_10m >= 70)
-    return ["stufe-4", "Lieber nicht", "Heute ist es draußen gefährlich. Bleib drinnen."];
+    return ["stufe-4", T("Lieber nicht", "Καλύτερα όχι"), T("Heute ist es draußen gefährlich. Bleib drinnen.", "Σήμερα είναι επικίνδυνα έξω. Μείνε μέσα.")];
   if (c.is_day !== 1)
-    return ["stufe-2", "Es ist dunkel", "Draußen ist es dunkel. Morgen kannst du wieder spielen."];
+    return ["stufe-2", T("Es ist dunkel", "Είναι σκοτάδι"), T("Draußen ist es dunkel. Morgen kannst du wieder spielen.", "Έξω είναι σκοτάδι. Αύριο μπορείς να παίξεις ξανά.")];
   const note = sportNote(S.jetztStd);
   if (note >= 3 && c.apparent_temperature < 0)
-    return ["stufe-1", "Ja, aber warm anziehen!", "Es ist eiskalt. Mit Mütze und Handschuhen macht Spielen trotzdem Spaß."];
-  if (note >= 6) return ["stufe-0", "Ja!", "Super Wetter zum Spielen. Viel Spaß!"];
-  if (note >= 3) return ["stufe-2", "Ja, mit passender Kleidung", "Zieh dich gut an, dann geht es."];
-  return ["stufe-3", "Eher drinnen", "Heute ist es draußen ungemütlich. Wie wäre es mit Basteln oder Lesen?"];
+    return ["stufe-1", T("Ja, aber warm anziehen!", "Ναι, αλλά ντύσου ζεστά!"), T("Es ist eiskalt. Mit Mütze und Handschuhen macht Spielen trotzdem Spaß.", "Κάνει παγωνιά. Με σκούφο και γάντια το παιχνίδι είναι πάλι διασκεδαστικό.")];
+  if (note >= 6) return ["stufe-0", T("Ja!", "Ναι!"), T("Super Wetter zum Spielen. Viel Spaß!", "Τέλειος καιρός για παιχνίδι. Καλή διασκέδαση!")];
+  if (note >= 3) return ["stufe-2", T("Ja, mit passender Kleidung", "Ναι, με τα κατάλληλα ρούχα"), T("Zieh dich gut an, dann geht es.", "Ντύσου καλά και θα είναι εντάξει.")];
+  return ["stufe-3", T("Eher drinnen", "Μάλλον μέσα"), T("Heute ist es draußen ungemütlich. Wie wäre es mit Basteln oder Lesen?", "Σήμερα έξω δεν είναι ευχάριστα. Τι λες για χειροτεχνία ή διάβασμα;")];
 }
 
 // ---------- 5. Die Kinder-Seite zeichnen ----------
@@ -109,12 +109,12 @@ function kinderDaten() {
   const c = S.w.current, d = S.w.daily, t0 = S.heute, istTag = c.is_day === 1;
   const info = wetterInfo(c.weather_code, istTag);
   const stunde = +c.time.slice(11, 13);
-  const gruss = stunde < 11 ? "Guten Morgen!" : stunde < 17 ? "Hallo!" : stunde < 22 ? "Guten Abend!" : "Gute Nacht!";
-  const satz = `${wetterSatz(info.stimmung, istTag)} Draußen ist es ${temperaturWort(c.apparent_temperature)}.`;
+ const gruss = stunde < 11 ? T("Guten Morgen!", "Καλημέρα!") : stunde < 17 ? T("Hallo!", "Γεια σου!") : stunde < 22 ? T("Guten Abend!", "Καλησπέρα!") : T("Gute Nacht!", "Καληνύχτα!");
+ const satz = `${wetterSatz(info.stimmung, istTag)} ${T("Draußen ist es", "Έξω κάνει")} ${temperaturWort(c.apparent_temperature)}.`;
   // Morgen im Vergleich zu heute
   const m = t0 + 1, diff = d.temperature_2m_max[m] - d.temperature_2m_max[t0];
   const morgenInfo = wetterInfo(d.weather_code[m]);
-  const morgenSatz = `Morgen wird es ${Math.abs(diff) < 2 ? "ungefähr so warm wie heute" : diff > 0 ? "wärmer als heute" : "kälter als heute"}. ${wetterSatzMorgen(morgenInfo.stimmung)}`;
+ const morgenSatz = `${T("Morgen wird es", "Αύριο θα κάνει")} ${Math.abs(diff) < 2 ? T("ungefähr so warm wie heute", "περίπου την ίδια ζέστη με σήμερα") : diff > 0 ? T("wärmer als heute", "πιο ζέστη από σήμερα") : T("kälter als heute", "πιο κρύο από σήμερα")}. ${wetterSatzMorgen(morgenInfo.stimmung)}`;
   return { c, d, t0, istTag, info, gruss, satz, morgenInfo, morgenSatz, ampel: draussenSpielen() };
 }
 
@@ -126,7 +126,7 @@ function zeigeKinder() {
   const kleidung = kleidungKarten(c.apparent_temperature, d.precipitation_probability_max[t0] ?? 0, info.stimmung, d.uv_index_max[t0] ?? 0, istTag);
 
   // Der Tag in vier Bildern (heute 8, 12, 16 und 20 Uhr)
-  const tagesBilder = [["Morgens", 8], ["Mittags", 12], ["Nachmittags", 16], ["Abends", 20]].map(([name, std]) => {
+  const tagesBilder = [[T("Morgens", "Πρωί"), 8], [T("Mittags", "Μεσημέρι"), 12], [T("Nachmittags", "Απόγευμα"), 16], [T("Abends", "Βράδυ"), 20]].map(([name, std]) => {
     const i = S.w.hourly.time.indexOf(d.time[t0] + "T" + String(std).padStart(2, "0") + ":00");
     if (i < 0) return "";
     const wi = wetterInfo(S.w.hourly.weather_code[i], S.w.hourly.is_day[i] === 1);
@@ -134,25 +134,25 @@ function zeigeKinder() {
   }).join("");
 
   const warnung = (S.warn?.alerts || []).length
-    ? `<div class="karte kind-warnung">⚠️ <strong>Achtung:</strong> Es gibt heute eine Wetter-Warnung. Frag einen Erwachsenen, was das bedeutet.</div>` : "";
+    ? `<div class="karte kind-warnung">⚠️ <strong>${T("Achtung", "Προσοχή")}:</strong> ${T("Es gibt heute eine Wetter-Warnung. Frag einen Erwachsenen, was das bedeutet.", "Σήμερα υπάρχει προειδοποίηση για τον καιρό. Ρώτα έναν μεγάλο τι σημαίνει.")}</div>` : "";
 
   $("tab-kinder").innerHTML = `
     ${warnung}
     <div class="raster gleich">
       <section class="karte kind-haupt breit">
-        <div class="kind-gruss">${k.gruss} Das Wetter in <span id="kind-ort"></span>:</div>
+        <div class="kind-gruss">${k.gruss} ${T("Das Wetter in", "Ο καιρός σε")} <span id="kind-ort"></span>:</div>
         <div class="kind-gross">
           <div class="kind-wettericon">${info.icon}</div>
           <div><div class="kind-temp">${runde(c.temperature_2m)}°</div><div class="kind-wort">${temperaturWort(c.apparent_temperature)}</div></div>
         </div>
         <div class="figur-bereich">
           <img class="figur" src="${figur.bild}" alt="${figur.name}">
-          <div class="sprechblase"><b>${figur.name} sagt:</b>${k.satz}</div>
+          <div class="sprechblase"><b>${figur.name} ${T("sagt", "λέει")}:</b>${k.satz}</div>
         </div>
       </section>
 
       <section class="karte">
-        <h2>Kann ich draußen spielen?</h2>
+        <h2>${T("Kann ich draußen spielen?", "Μπορώ να παίξω έξω;")}</h2>
         <div class="kind-ampel">
           <div class="note-kreis ${k.ampel[0]}"></div>
           <div><strong>${k.ampel[1]}</strong><p>${k.ampel[2]}</p></div>
@@ -162,19 +162,19 @@ function zeigeKinder() {
       </section>
 
       <section class="karte">
-        <h2>Was ziehe ich an?</h2>
+        <h2>${T("Was ziehe ich an?", "Τι να φορέσω;")}</h2>
         <div class="kind-kleidung">
           ${kleidung.map(([bild, name]) => `<div><span>${bild}</span>${name}</div>`).join("")}
         </div>
       </section>
 
       <section class="karte">
-        <h2>So wird dein Tag</h2>
+        <h2>${T("So wird dein Tag", "Έτσι θα είναι η μέρα σου")}</h2>
         <div class="kind-tag">${tagesBilder}</div>
       </section>
 
       <section class="karte">
-        <h2>Und morgen?</h2>
+        <h2>${T("Und morgen?", "Και αύριο;")}</h2>
         <div class="kind-gross klein-gross">
           <div class="kind-wettericon">${k.morgenInfo.icon}</div>
           <p class="kind-text">${k.morgenSatz}</p>
@@ -182,7 +182,7 @@ function zeigeKinder() {
       </section>
 
       <section class="karte breit kind-wissen">
-        <h2>Wusstest du?</h2>
+        <h2>${T("Wusstest du?", "Το ήξερες;")}</h2>
         <p class="kind-text">💡 ${wissen}</p>
       </section>
     </div>`;
@@ -194,11 +194,11 @@ function textKinder() {
   const k = kinderDaten();
   const kleidung = kleidungKarten(k.c.apparent_temperature, k.d.precipitation_probability_max[k.t0] ?? 0, k.info.stimmung, k.d.uv_index_max[k.t0] ?? 0, k.istTag).map((x) => x[1]);
   return [
-    `${k.gruss} Das Wetter in ${S.ort.name}.`,
-    k.satz, `Es sind ${runde(k.c.temperature_2m)} Grad.`,
+   `${k.gruss} ${T("Das Wetter in", "Ο καιρός σε")} ${S.ort.name}.`,
+   k.satz, T(`Es sind ${runde(k.c.temperature_2m)} Grad.`, `Έχει ${runde(k.c.temperature_2m)} βαθμούς.`),
     windWort(k.c.wind_speed_10m),
-    `Kann ich draußen spielen? ${k.ampel[1]}${/[!?.]$/.test(k.ampel[1]) ? "" : "."} ${k.ampel[2]}`,
-    `Das ziehst du an: ${kleidung.join(", ")}.`,
+   `${T("Kann ich draußen spielen?", "Μπορώ να παίξω έξω;")} ${k.ampel[1]}${/[!?.]$/.test(k.ampel[1]) ? "" : "."} ${k.ampel[2]}`,
+   `${T("Das ziehst du an", "Φόρεσε")}: ${kleidung.join(", ")}.`,
     k.morgenSatz,
   ].join(" ");
 }

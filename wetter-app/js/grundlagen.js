@@ -17,63 +17,63 @@ function wetterInfo(code, istTag = true) {
   const sonne = istTag ? "☀️" : "🌙";
   const halb  = istTag ? "🌤️" : "☁️";
   const tabelle = {
-    0:  ["Klar",                 sonne, "sonnig"],
-    1:  ["Überwiegend klar",     halb,  "sonnig"],
-    2:  ["Teils bewölkt",        "⛅",  "wolkig"],
-    3:  ["Bedeckt",              "☁️",  "wolkig"],
-    45: ["Nebel",                "🌫️", "nebel"],
-    48: ["Reifnebel",            "🌫️", "nebel"],
-    51: ["Leichter Niesel",      "🌦️", "regen"],
-    53: ["Nieselregen",          "🌦️", "regen"],
-    55: ["Starker Niesel",       "🌧️", "regen"],
-    56: ["Gefrierender Niesel",  "🌧️", "regen"],
-    57: ["Gefrierender Niesel",  "🌧️", "regen"],
-    61: ["Leichter Regen",       "🌦️", "regen"],
-    63: ["Regen",                "🌧️", "regen"],
-    65: ["Starker Regen",        "🌧️", "regen"],
-    66: ["Eisregen",             "🌧️", "regen"],
-    67: ["Starker Eisregen",     "🌧️", "regen"],
-    71: ["Leichter Schneefall",  "🌨️", "schnee"],
-    73: ["Schneefall",           "🌨️", "schnee"],
-    75: ["Starker Schneefall",   "❄️",  "schnee"],
-    77: ["Schneegriesel",        "🌨️", "schnee"],
-    80: ["Regenschauer",         "🌦️", "regen"],
-    81: ["Regenschauer",         "🌧️", "regen"],
-    82: ["Heftige Schauer",      "⛈️",  "regen"],
-    85: ["Schneeschauer",        "🌨️", "schnee"],
-    86: ["Starke Schneeschauer", "❄️",  "schnee"],
-    95: ["Gewitter",             "⛈️",  "gewitter"],
-    96: ["Gewitter mit Hagel",   "⛈️",  "gewitter"],
-    99: ["Schweres Gewitter",    "⛈️",  "gewitter"],
+   0:  [T("Klar", "Αίθριος"),                sonne, "sonnig"],
+   1:  [T("Überwiegend klar", "Κυρίως αίθριος"),    halb,  "sonnig"],
+   2:  [T("Teils bewölkt", "Λίγα σύννεφα"),       "⛅",  "wolkig"],
+   3:  [T("Bedeckt", "Συννεφιά"),             "☁️",  "wolkig"],
+   45: [T("Nebel", "Ομίχλη"),               "🌫️", "nebel"],
+   48: [T("Reifnebel", "Παγωμένη ομίχλη"),           "🌫️", "nebel"],
+   51: [T("Leichter Niesel", "Ασθενές ψιχάλισμα"),     "🌦️", "regen"],
+   53: [T("Nieselregen", "Ψιχάλισμα"),         "🌦️", "regen"],
+   55: [T("Starker Niesel", "Έντονο ψιχάλισμα"),      "🌧️", "regen"],
+   56: [T("Gefrierender Niesel", "Παγωμένο ψιχάλισμα"), "🌧️", "regen"],
+   57: [T("Gefrierender Niesel", "Παγωμένο ψιχάλισμα"), "🌧️", "regen"],
+   61: [T("Leichter Regen", "Ασθενής βροχή"),      "🌦️", "regen"],
+   63: [T("Regen", "Βροχή"),               "🌧️", "regen"],
+   65: [T("Starker Regen", "Ισχυρή βροχή"),       "🌧️", "regen"],
+   66: [T("Eisregen", "Παγωμένη βροχή"),            "🌧️", "regen"],
+   67: [T("Starker Eisregen", "Ισχυρή παγωμένη βροχή"),    "🌧️", "regen"],
+   71: [T("Leichter Schneefall", "Ασθενής χιονόπτωση"), "🌨️", "schnee"],
+   73: [T("Schneefall", "Χιονόπτωση"),          "🌨️", "schnee"],
+   75: [T("Starker Schneefall", "Ισχυρή χιονόπτωση"),  "❄️",  "schnee"],
+   77: [T("Schneegriesel", "Χιονόκοκκοι"),       "🌨️", "schnee"],
+   80: [T("Regenschauer", "Μπόρες"),        "🌦️", "regen"],
+   81: [T("Regenschauer", "Μπόρες"),        "🌧️", "regen"],
+   82: [T("Heftige Schauer", "Ισχυρές μπόρες"),     "⛈️",  "regen"],
+   85: [T("Schneeschauer", "Χιονοπτώσεις"),       "🌨️", "schnee"],
+   86: [T("Starke Schneeschauer", "Ισχυρές χιονοπτώσεις"),"❄️",  "schnee"],
+   95: [T("Gewitter", "Καταιγίδα"),            "⛈️",  "gewitter"],
+   96: [T("Gewitter mit Hagel", "Καταιγίδα με χαλάζι"),  "⛈️",  "gewitter"],
+   99: [T("Schweres Gewitter", "Ισχυρή καταιγίδα"),   "⛈️",  "gewitter"],
   };
-  const [text, icon, stimmung] = tabelle[code] || ["Unbekannt", "❔", "wolkig"];
+  const [text, icon, stimmung] = tabelle[code] || [T("Unbekannt", "Άγνωστο"), "❔", "wolkig"];
   return { text, icon, stimmung };
 }
 
 // ---------- 3. Kurzer, sachlicher Hinweis zum Wetter ----------
 function wetterHinweis(stimmung, temp, istTag, regenWahrsch, uv) {
-  if (stimmung === "gewitter") return "Gewitter: Aufenthalt im Freien möglichst vermeiden.";
-  if (stimmung === "schnee")   return "Schneefall: Mit glatten Straßen und Gehwegen rechnen.";
-  if (stimmung === "regen")    return "Niederschlag: Regenschutz empfohlen.";
-  if (stimmung === "nebel")    return "Nebel: Eingeschränkte Sicht im Straßenverkehr.";
-  if (temp >= 28)              return "Hohe Temperaturen: Ausreichend trinken, direkte Mittagssonne meiden.";
-  if (istTag && uv >= 6)       return "Hohe UV-Belastung: Sonnenschutz empfohlen.";
-  if (regenWahrsch >= 50)      return "Im Tagesverlauf ist Niederschlag wahrscheinlich.";
-  if (temp < 0)                return "Frost: Glättegefahr auf ungeschützten Flächen.";
-  if (temp < 3)                return "Kalt: Warme Kleidung empfohlen.";
-  return "Keine besonderen Wetterereignisse erwartet.";
+  if (stimmung === "gewitter") return T("Gewitter: Aufenthalt im Freien möglichst vermeiden.", "Καταιγίδα: Αποφύγετε όσο γίνεται την παραμονή σε εξωτερικούς χώρους.");
+  if (stimmung === "schnee")   return T("Schneefall: Mit glatten Straßen und Gehwegen rechnen.", "Χιονόπτωση: Αναμένεται ολισθηρότητα σε δρόμους και πεζοδρόμια.");
+  if (stimmung === "regen")    return T("Niederschlag: Regenschutz empfohlen.", "Βροχόπτωση: Συνιστάται ομπρέλα ή αδιάβροχο.");
+  if (stimmung === "nebel")    return T("Nebel: Eingeschränkte Sicht im Straßenverkehr.", "Ομίχλη: Περιορισμένη ορατότητα στους δρόμους.");
+  if (temp >= 28)              return T("Hohe Temperaturen: Ausreichend trinken, direkte Mittagssonne meiden.", "Υψηλές θερμοκρασίες: Πίνετε αρκετό νερό, αποφύγετε τον μεσημεριανό ήλιο.");
+  if (istTag && uv >= 6)       return T("Hohe UV-Belastung: Sonnenschutz empfohlen.", "Υψηλή υπεριώδης ακτινοβολία: Συνιστάται αντηλιακή προστασία.");
+  if (regenWahrsch >= 50)      return T("Im Tagesverlauf ist Niederschlag wahrscheinlich.", "Πιθανή βροχόπτωση κατά τη διάρκεια της ημέρας.");
+  if (temp < 0)                return T("Frost: Glättegefahr auf ungeschützten Flächen.", "Παγετός: Κίνδυνος ολισθηρότητας σε εκτεθειμένες επιφάνειες.");
+  if (temp < 3)                return T("Kalt: Warme Kleidung empfohlen.", "Κρύο: Συνιστάται ζεστός ρουχισμός.");
+  return T("Keine besonderen Wetterereignisse erwartet.", "Δεν αναμένονται ιδιαίτερα καιρικά φαινόμενα.");
 }
 
 // Kleidungsempfehlung (nach gefühlter Temperatur)
 function kleidungTipp(gefuehlt, regen) {
   let t;
-  if (gefuehlt < -5)      t = "Winterkleidung mit Mütze, Schal und Handschuhen";
-  else if (gefuehlt < 5)  t = "Winterjacke und Mütze";
-  else if (gefuehlt < 12) t = "Warme Jacke oder Pullover mit Übergangsjacke";
-  else if (gefuehlt < 18) t = "Leichte Jacke";
-  else if (gefuehlt < 25) t = "Leichte Kleidung, eventuell eine dünne Schicht zum Überziehen";
-  else                    t = "Leichte Kleidung, Kopfbedeckung und Sonnenbrille";
-  if (regen >= 50) t += ", dazu Regenschutz";
+  if (gefuehlt < -5)      t = T("Winterkleidung mit Mütze, Schal und Handschuhen", "Χειμωνιάτικα ρούχα με σκούφο, κασκόλ και γάντια");
+  else if (gefuehlt < 5)  t = T("Winterjacke und Mütze", "Χειμωνιάτικο μπουφάν και σκούφος");
+  else if (gefuehlt < 12) t = T("Warme Jacke oder Pullover mit Übergangsjacke", "Ζεστό μπουφάν ή πουλόβερ με ελαφρύ μπουφάν");
+  else if (gefuehlt < 18) t = T("Leichte Jacke", "Ελαφρύ μπουφάν");
+  else if (gefuehlt < 25) t = T("Leichte Kleidung, eventuell eine dünne Schicht zum Überziehen", "Ελαφριά ρούχα, ίσως και μια λεπτή ζακέτα");
+  else                    t = T("Leichte Kleidung, Kopfbedeckung und Sonnenbrille", "Ελαφριά ρούχα, καπέλο και γυαλιά ηλίου");
+  if (regen >= 50) t += T(", dazu Regenschutz", ", και ομπρέλα");
   return t + ".";
 }
 
@@ -86,10 +86,10 @@ function notizHTML(text, titel) {
 // Jede Figur ist "zuständig" für bestimmte Themen. Wir schauen auf den Text der
 // Überschrift und setzen das passende kleine Bild davor.
 const FIGUREN_THEMEN = [
-  ["biskoti", /warn|gewitter|blitz|bio|wind|sturm/i],
-  ["mick",    /regen|niederschlag|luft|pollen|allerg|radar|satellit|anziehen/i],
-  ["joti",    /astro|mond|stern|beobacht|foto|histori|vergangen|tagebuch|eintr|wusstest|werte|letzten/i],
-  ["kiki",    /sonne|sport|morgen|spielen|tag|stunden|vorhersage|wissen/i],
+ ["biskoti", /warn|gewitter|blitz|bio|wind|sturm|προειδοπ|κεραυν|καταιγ|βιοκαιρ|άνεμ/i],
+ ["mick",    /regen|niederschlag|luft|pollen|allerg|radar|satellit|anziehen|βροχ|αέρα|ποιότητα|γύρη|αλλεργ|ραντάρ|δορυφ|φορέσω/i],
+ ["joti",    /astro|mond|stern|beobacht|foto|histori|vergangen|tagebuch|eintr|wusstest|werte|letzten|σελήν|παρατήρ|φωτογρ|παρελθ|ημερολόγ|καταχωρ|ήξερες|τιμές|τελευταίες/i],
+ ["kiki",    /sonne|sport|morgen|spielen|tag|stunden|vorhersage|wissen|ήλι|αθλ|αύριο|παίξω|μέρα|ώρες|πρόγνωση|καλό να/i],
 ];
 function figurenInUeberschriften(bereich = document) {
   const reihenfolge = ["kiki", "mick", "joti", "biskoti"];
@@ -108,8 +108,8 @@ function figurenInUeberschriften(bereich = document) {
 
 // ---------- 4. Kleine Hilfsfunktionen ----------
 const $ = (id) => document.getElementById(id);
-const WOCHENTAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-const WOCHENTAGE_LANG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const WOCHENTAGE = IST_EL ? ["Κυρ", "Δευ", "Τρί", "Τετ", "Πέμ", "Παρ", "Σάβ"] : ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const WOCHENTAGE_LANG = IST_EL ? ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"] : ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 // Runden mit deutschem Komma. "-0" (z. B. bei -0,3 °C) wird zu "0".
 const runde = (x, stellen = 0) => (x == null || isNaN(x)) ? "–"
   : Number(x).toFixed(stellen).replace(/^-(0(\.0+)?)$/, "$1").replace(".", ",");
@@ -125,7 +125,7 @@ function esc(text) {
 }
 
 function windRichtung(grad) {
-  return ["N", "NO", "O", "SO", "S", "SW", "W", "NW"][Math.round(grad / 45) % 8];
+ return (IST_EL ? ["Β", "ΒΑ", "Α", "ΝΑ", "Ν", "ΝΔ", "Δ", "ΒΔ"] : ["N", "NO", "O", "SO", "S", "SW", "W", "NW"])[Math.round(grad / 45) % 8];
 }
 function wochentag(datum, lang = false) {
   const tag = new Date(datum + "T12:00:00").getDay();

@@ -60,9 +60,9 @@ async function ladeWetter(ort) {
     const cache = speicher.lesen("wetter-cache", null);
     if (cache) {
       uebernehmeDaten(cache);
-      zeigeFehler("Keine Verbindung – du siehst die zuletzt geladenen Daten.");
+      zeigeFehler(T("Keine Verbindung – du siehst die zuletzt geladenen Daten.", "Χωρίς σύνδεση – βλέπεις τα τελευταία αποθηκευμένα δεδομένα."));
     } else {
-      zeigeFehler("Wetter konnte nicht geladen werden. Bist du online?");
+      zeigeFehler(T("Wetter konnte nicht geladen werden. Bist du online?", "Ο καιρός δεν φόρτωσε. Είσαι συνδεδεμένος στο ίντερνετ;"));
     }
   }
 }
@@ -91,7 +91,7 @@ function uebernehmeDaten({ ort, w, luft, warn }) {
 
   // Roter Punkt am Warnungen-Reiter, wenn der DWD etwas meldet
   const warnKnopf = document.querySelector('[data-tab="warnungen"]');
-  warnKnopf.innerHTML = "Warnungen" + (S.warn?.alerts?.length ? '<span class="punkt"></span>' : "");
+  warnKnopf.innerHTML = T("Warnungen", "Προειδοποιήσεις") + (S.warn?.alerts?.length ? '<span class="punkt"></span>' : "");
 
   if (aktiverReiter === "radar") initKarte();
 }
@@ -145,11 +145,11 @@ const ORTS_ARTEN = ["city", "town", "village", "hamlet", "suburb", "municipality
   "postcode", "locality", "borough", "quarter", "neighbourhood", "isolated_dwelling"];
 
 async function sucheOpenMeteo(text) {
-  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=6&language=de`);
+  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=6&language=${SPRACHE}`);
   return (await r.json()).results || [];
 }
 async function suchePhoton(text) {
-  const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(text)}&lang=de&limit=10`);
+  const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(text)}&lang=${IST_EL ? "default" : "de"}&limit=10`);
   const d = await r.json();
   return (d.features || [])
     .filter((f) => ORTS_ARTEN.includes(f.properties.osm_value))   // nur Orte, keine Straßen oder Tankstellen
@@ -157,7 +157,7 @@ async function suchePhoton(text) {
       const p = f.properties;
       const istPLZ = p.osm_value === "postcode";
       return {
-        name: istPLZ ? `PLZ ${p.name}` : p.name,
+        name: istPLZ ? `${T("PLZ", "Τ.Κ.")} ${p.name}` : p.name,
         admin1: [p.county, p.state].filter(Boolean).join(", "),
         country: p.country,
         latitude: +f.geometry.coordinates[1].toFixed(4),    // GeoJSON speichert [Länge, Breite]
@@ -168,7 +168,7 @@ async function suchePhoton(text) {
 
 async function sucheStadt(text) {
   const [a, b] = await Promise.allSettled([sucheOpenMeteo(text), suchePhoton(text)]);
-  if (a.status === "rejected" && b.status === "rejected") return zeigeFehler("Suche gerade nicht möglich.");
+  if (a.status === "rejected" && b.status === "rejected") return zeigeFehler(T("Suche gerade nicht möglich.", "Η αναζήτηση δεν είναι δυνατή αυτή τη στιγμή."));
   const liste = [...(a.value || [])];
   // Photon-Treffer nur dazunehmen, wenn derselbe Ort nicht schon in der Liste ist (gleicher Name, < ~5 km entfernt)
   for (const t of b.value || []) {
@@ -185,7 +185,7 @@ function zeigeVorschlaege() {
   liste.innerHTML = "";
   if (!treffer.length) {
     const li = document.createElement("li");
-    li.textContent = "Nichts gefunden 🤔";
+    li.textContent = T("Nichts gefunden 🤔", "Δεν βρέθηκε τίποτα 🤔");
     liste.appendChild(li);
   }
   treffer.forEach((t, i) => {
@@ -210,16 +210,16 @@ function waehleTreffer(t) {
 
 // ---------- 6. "Mein Standort" – der Browser fragt um Erlaubnis ----------
 $("standort-btn").onclick = () => {
-  if (!navigator.geolocation) return zeigeFehler("Dein Browser kann den Standort nicht bestimmen.");
+  if (!navigator.geolocation) return zeigeFehler(T("Dein Browser kann den Standort nicht bestimmen.", "Ο browser σου δεν μπορεί να βρει την τοποθεσία."));
   $("standort-btn").textContent = "⏳";
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       $("standort-btn").textContent = "📍";
-      ladeWetter({ name: "Mein Standort", lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) });
+      ladeWetter({ name: T("Mein Standort", "Η τοποθεσία μου"), lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3) });
     },
     () => {
       $("standort-btn").textContent = "📍";
-      zeigeFehler("Standort nicht freigegeben – such einfach oben nach deiner Stadt.");
+      zeigeFehler(T("Standort nicht freigegeben – such einfach oben nach deiner Stadt.", "Δεν δόθηκε άδεια τοποθεσίας – αναζήτησε την πόλη σου επάνω."));
     },
     { timeout: 10000 }
   );
@@ -277,7 +277,7 @@ function zeichne(einmal) {
 zeigeChips();
 zeigeTagebuch();                               // Tagebuch geht auch ohne Wetterdaten
 oeffneReiter(location.hash.slice(1) || "jetzt");
-ladeWetter(speicher.lesen("wetter-letzter-ort", null) || { name: "Berlin", lat: 52.52, lon: 13.405 });
+ladeWetter(speicher.lesen("wetter-letzter-ort", null) || (IST_EL ? { name: "Αθήνα", lat: 37.98, lon: 23.728 } : { name: "Berlin", lat: 52.52, lon: 13.405 }));
 
 // Service Worker = App startet schneller, geht offline auf und ist installierbar.
 // (Klappt nur über http(s), nicht beim Doppelklick auf die Datei – das ist normal.)

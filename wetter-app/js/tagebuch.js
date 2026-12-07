@@ -16,12 +16,12 @@ function zeigeTagebuch() {
       <div class="eintrag">
         <div class="eintrag-kopf">
           <strong>${e.stimmung} ${esc(e.datum)}</strong>
-          <button class="loeschen" title="Eintrag löschen" onclick="loescheEintrag(${e.id})">🗑️</button>
+          <button class="loeschen" title="${T("Eintrag löschen", "Διαγραφή καταχώρισης")}" onclick="loescheEintrag(${e.id})">🗑️</button>
         </div>
         <span class="klein">${e.icon || ""} ${esc(e.wetter || "")} · ${esc(e.ort || "")}</span>
         ${e.text ? `<p>${esc(e.text)}</p>` : ""}
       </div>`).join("")
-    : "<p>Noch keine Einträge vorhanden.</p>";
+    : `<p>${T("Noch keine Einträge vorhanden.", "Δεν υπάρχουν ακόμη καταχωρίσεις.")}</p>`;
 
   // Kleine Statistik: häufigste Stimmung
   const zaehler = {};
@@ -31,20 +31,20 @@ function zeigeTagebuch() {
   $("tab-tagebuch").innerHTML = `
     <div class="raster gleich">
       <section class="karte tagebuch-form">
-        <h2>Neuer Eintrag</h2>
+        <h2>${T("Neuer Eintrag", "Νέα καταχώριση")}</h2>
         <p class="klein" id="tb-wetter"></p>
-        <textarea id="tb-text" maxlength="1000" placeholder="Notiz zum heutigen Wetter …"></textarea>
+        <textarea id="tb-text" maxlength="1000" placeholder="${T("Notiz zum heutigen Wetter …", "Σημείωση για τον σημερινό καιρό …")}"></textarea>
         <div class="stimmungen" id="tb-stimmungen">
           ${STIMMUNGEN.map((s) => `<button type="button" class="${s === gewaehlteStimmung ? "aktiv" : ""}" data-s="${s}">${s}</button>`).join("")}
         </div>
-        <button class="knopf voll" id="tb-speichern">Speichern</button>
-        <p class="klein">Die Einträge werden ausschließlich auf diesem Gerät gespeichert.</p>
+        <button class="knopf voll" id="tb-speichern">${T("Speichern", "Αποθήκευση")}</button>
+        <p class="klein">${T("Die Einträge werden ausschließlich auf diesem Gerät gespeichert.", "Οι καταχωρίσεις αποθηκεύονται μόνο σε αυτή τη συσκευή.")}</p>
       </section>
       <section class="karte">
-        <h2>Meine Einträge (${eintraege.length})</h2>
-        ${lieblings ? `<p class="klein">Häufigste Stimmung: ${lieblings[0]} (${lieblings[1]}×)</p>` : ""}
+        <h2>${T("Meine Einträge", "Οι καταχωρίσεις μου")} (${eintraege.length})</h2>
+        ${lieblings ? `<p class="klein">${T("Häufigste Stimmung", "Συχνότερη διάθεση")}: ${lieblings[0]} (${lieblings[1]}×)</p>` : ""}
         ${liste}
-        ${eintraege.length ? `<p><button class="knopf" id="tb-export">Als Textdatei exportieren</button></p>` : ""}
+        ${eintraege.length ? `<p><button class="knopf" id="tb-export">${T("Als Textdatei exportieren", "Εξαγωγή ως αρχείο κειμένου")}</button></p>` : ""}
       </section>
     </div>`;
 
@@ -53,7 +53,7 @@ function zeigeTagebuch() {
   // Das aktuelle Wetter wird automatisch zum Eintrag gemerkt
   if (S.w) {
     const info = wetterInfo(S.w.current.weather_code, S.w.current.is_day === 1);
-    $("tb-wetter").textContent = `Wird automatisch gespeichert: ${info.icon} ${info.text}, ${runde(S.w.current.temperature_2m)} °C in ${S.ort.name}`;
+    $("tb-wetter").textContent = `${T("Wird automatisch gespeichert", "Αποθηκεύεται αυτόματα")}: ${info.icon} ${info.text}, ${runde(S.w.current.temperature_2m)} °C ${T("in", "σε")} ${S.ort.name}`;
   }
 
   $("tb-stimmungen").onclick = (e) => {
@@ -71,7 +71,7 @@ function speichereEintrag() {
   const jetzt = new Date();
   const eintrag = {
     id: jetzt.getTime(),
-    datum: jetzt.toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    datum: jetzt.toLocaleString(LOCALE, { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
     stimmung: gewaehlteStimmung,
     text,
   };
@@ -86,7 +86,7 @@ function speichereEintrag() {
 }
 
 function loescheEintrag(id) {
-  if (!confirm("Diesen Eintrag wirklich löschen?")) return;
+  if (!confirm(T("Diesen Eintrag wirklich löschen?", "Να διαγραφεί σίγουρα αυτή η καταχώριση;"))) return;
   speicher.schreiben("wetter-tagebuch", ladeTagebuch().filter((e) => e.id !== id));
   zeigeTagebuch();
 }

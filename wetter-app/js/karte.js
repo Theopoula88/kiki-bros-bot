@@ -11,13 +11,13 @@ let satEbene = null, zeigeRadar = true, zeigeSat = false;
 
 async function initKarte() {
   if (typeof L === "undefined") {
-    $("radar-info").textContent = "Die Kartenbibliothek konnte nicht geladen werden – bist du online?";
+    $("radar-info").textContent = T("Die Kartenbibliothek konnte nicht geladen werden – bist du online?", "Ο χάρτης δεν φόρτωσε – είσαι συνδεδεμένος;");
     return;
   }
   if (!karte) {
     karte = L.map("karte").setView([S.ort.lat, S.ort.lon], 7);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 12, attribution: "© OpenStreetMap-Mitwirkende",
+      maxZoom: 12, attribution: T("© OpenStreetMap-Mitwirkende", "© συντελεστές OpenStreetMap"),
     }).addTo(karte);
     knoepfeVerbinden();
   } else {
@@ -51,9 +51,9 @@ async function ladeRadar() {
     $("radar-regler").max = radarBilder.length - 1;
     zeigeRadarBild(radarBilder.length - 1);   // neuestes Bild
     radarGeladen = Date.now();
-    $("radar-info").textContent = "Blau = leichter Regen, Gelb/Rot = starker Regen. Bilder der letzten 2 Stunden.";
+    $("radar-info").textContent = T("Blau = leichter Regen, Gelb/Rot = starker Regen. Bilder der letzten 2 Stunden.", "Μπλε = ασθενής βροχή, κίτρινο/κόκκινο = ισχυρή βροχή. Εικόνες των τελευταίων 2 ωρών.");
   } catch {
-    $("radar-info").textContent = "Radar gerade nicht erreichbar.";
+    $("radar-info").textContent = T("Radar gerade nicht erreichbar.", "Το ραντάρ δεν είναι διαθέσιμο αυτή τη στιγμή.");
   }
 }
 
@@ -64,7 +64,7 @@ function zeigeRadarBild(pos) {
   radarEbenen[radarPos].setOpacity(zeigeRadar ? 0.75 : 0);
   $("radar-regler").value = pos;
   const zeit = new Date(radarBilder[pos].time * 1000);
-  $("radar-zeit").textContent = zeit.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+  $("radar-zeit").textContent = zeit.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }) + T(" Uhr", "");
 }
 
 function knoepfeVerbinden() {
@@ -72,10 +72,10 @@ function knoepfeVerbinden() {
   $("radar-play").onclick = () => {
     if (radarTimer) {               // läuft schon -> anhalten
       clearInterval(radarTimer); radarTimer = null;
-      $("radar-play").textContent = "▶︎ Abspielen";
+      $("radar-play").textContent = T("▶︎ Abspielen", "▶︎ Αναπαραγωγή");
     } else {                        // Film abspielen: alle 600 ms ein Bild weiter
       radarTimer = setInterval(() => zeigeRadarBild((radarPos + 1) % radarEbenen.length), 600);
-      $("radar-play").textContent = "⏸ Pause";
+      $("radar-play").textContent = T("⏸ Pause", "⏸ Παύση");
     }
   };
   document.querySelectorAll("[data-ebene]").forEach((knopf) => {

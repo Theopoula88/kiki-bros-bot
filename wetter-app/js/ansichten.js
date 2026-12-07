@@ -38,7 +38,7 @@ function windsackHTML(speed, boeen, richtung) {
       </g>`;
   }
   const sack = `<svg class="windsack" viewBox="0 0 150 120" role="img"
-      aria-label="Windsack: ${runde(speed)} km/h aus ${windRichtung(richtung)}"
+      aria-label="${T("Windsack", "Ανεμούριο")}: ${runde(speed)} km/h ${T("aus", "από")} ${windRichtung(richtung)}"
       style="--a:${ausschlag.toFixed(1)}deg; --d:${dauer.toFixed(2)}s">
       <g ${nachRechts ? "" : 'transform="translate(150,0) scale(-1,1)"'}>
         <line x1="18" y1="14" x2="18" y2="116" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
@@ -48,10 +48,10 @@ function windsackHTML(speed, boeen, richtung) {
     </svg>`;
 
   // Kompass: Der Pfeil zeigt, wohin der Wind weht
-  const kompass = `<svg class="kompass" viewBox="0 0 80 80" role="img" aria-label="Windrichtung">
+  const kompass = `<svg class="kompass" viewBox="0 0 80 80" role="img" aria-label="${T("Windrichtung", "Διεύθυνση ανέμου")}">
       <circle cx="40" cy="40" r="34" fill="rgba(255,255,255,.12)" stroke="currentColor" stroke-opacity=".5"/>
-      <text x="40" y="14" text-anchor="middle">N</text><text x="70" y="44" text-anchor="middle">O</text>
-      <text x="40" y="74" text-anchor="middle">S</text><text x="10" y="44" text-anchor="middle">W</text>
+      <text x="40" y="14" text-anchor="middle">${T("N", "Β")}</text><text x="70" y="44" text-anchor="middle">${T("O", "Α")}</text>
+      <text x="40" y="74" text-anchor="middle">${T("S", "Ν")}</text><text x="10" y="44" text-anchor="middle">${T("W", "Δ")}</text>
       <g transform="rotate(${wohin} 40 40)">
         <g class="kompass-pfeil">
           <polygon points="40,16 46,40 40,36 34,40" fill="#f26b1d"/>
@@ -60,15 +60,15 @@ function windsackHTML(speed, boeen, richtung) {
       </g>
     </svg>`;
 
-  const beschreibung = speed < 2 ? "Windstill" : speed < 12 ? "Schwacher Wind" : speed < 29 ? "Mäßiger Wind"
-    : speed < 50 ? "Frischer bis starker Wind" : speed < 75 ? "Stürmischer Wind" : "Sturm";
+ const beschreibung = speed < 2 ? T("Windstill", "Άπνοια") : speed < 12 ? T("Schwacher Wind", "Ασθενής άνεμος") : speed < 29 ? T("Mäßiger Wind", "Μέτριος άνεμος")
+   : speed < 50 ? T("Frischer bis starker Wind", "Ισχυρός άνεμος") : speed < 75 ? T("Stürmischer Wind", "Θυελλώδης άνεμος") : T("Sturm", "Θύελλα");
 
   return `<div class="wind-anzeige">
       ${sack}
       <div class="wind-text">
-        <span>Wind</span>
+       <span>${T("Wind", "Άνεμος")}</span>
         <strong>${runde(speed)} km/h</strong>
-        <em>${beschreibung}<br>aus ${windRichtung(richtung)} · Böen ${runde(boeen)} km/h</em>
+        <em>${beschreibung}<br>${T("aus", "από")} ${windRichtung(richtung)} · ${T("Böen", "Ριπές")} ${runde(boeen)} km/h</em>
       </div>
       ${kompass}
     </div>`;
@@ -86,13 +86,13 @@ function zeigeJetzt() {
   // Luftdruck-Tendenz: Vergleich mit vor 3 Stunden
   const druckVorher = h.surface_pressure[S.jetztStd - 3];
   const tendenz = druckVorher == null ? "" :
-    c.surface_pressure - druckVorher > 1 ? "↗ steigt" : c.surface_pressure - druckVorher < -1 ? "↘ fällt" : "→ gleichbleibend";
+    c.surface_pressure - druckVorher > 1 ? T("↗ steigt", "↗ ανεβαίνει") : c.surface_pressure - druckVorher < -1 ? T("↘ fällt", "↘ πέφτει") : T("→ gleichbleibend", "→ σταθερή");
 
   // Warnungs-Hinweis ganz oben, falls der DWD etwas meldet
   const warnungen = S.warn?.alerts || [];
   const schlimm = warnungen.some((a) => ["severe", "extreme"].includes(a.severity));
   const banner = warnungen.length
-    ? `<button class="warn-banner ${schlimm ? "severe" : ""}" onclick="oeffneReiter('warnungen')">${warnungen.length} amtliche Warnung${warnungen.length > 1 ? "en" : ""}: ${esc(warnungen[0].event_de || warnungen[0].headline_de)} – Details anzeigen</button>`
+    ? `<button class="warn-banner ${schlimm ? "severe" : ""}" onclick="oeffneReiter('warnungen')">${warnungen.length} ${T("amtliche Warnung" + (warnungen.length > 1 ? "en" : ""), "επίσημ" + (warnungen.length > 1 ? "ες προειδοποιήσεις" : "η προειδοποίηση"))}: ${esc(warnungen[0][T("event_de", "event_en")] || warnungen[0].event_de || warnungen[0].headline_de)} – ${T("Details anzeigen", "λεπτομέρειες")}</button>`
     : "";
 
   // Nächste 24 Stunden
@@ -102,7 +102,7 @@ function zeigeJetzt() {
     const p = h.precipitation_probability[i];
     stundenHTML += `
       <div class="stunde ${i === S.jetztStd ? "jetzt-std" : ""}">
-        <div>${i === S.jetztStd ? "Jetzt" : h.time[i].slice(11, 13) + " Uhr"}</div>
+        <div>${i === S.jetztStd ? T("Jetzt", "Τώρα") : h.time[i].slice(11, 13) + T(" Uhr", ":00")}</div>
         <div class="icon">${hi.icon}</div>
         <div class="regen-p">${p >= 20 ? p + " %" : ""}</div>
         <div><strong>${runde(h.temperature_2m[i])}°</strong></div>
@@ -119,10 +119,10 @@ function zeigeJetzt() {
     const ti = wetterInfo(d.weather_code[i]);
     const lo = d.temperature_2m_min[i], hi = d.temperature_2m_max[i];
     const p = d.precipitation_probability_max[i];
-    const name = i === t0 ? "Heute" : i === t0 + 1 ? "Morgen" : wochentag(d.time[i]);
+   const name = i === t0 ? T("Heute", "Σήμερα") : i === t0 + 1 ? T("Morgen", "Αύριο") : wochentag(d.time[i]);
     return `
       <div class="tag">
-        <div><strong>${name}</strong><small>${p >= 20 ? p + " % Regen" : ti.text}</small></div>
+        <div><strong>${name}</strong><small>${p >= 20 ? p + T(" % Regen", " % βροχή") : ti.text}</small></div>
         <div class="icon" title="${ti.text}">${ti.icon}</div>
         <div class="balken-zeile">
           <span class="min">${runde(lo)}°</span>
@@ -138,33 +138,33 @@ function zeigeJetzt() {
     <div class="raster">
       <section class="karte jetzt links">
         <p class="ort">${esc(S.ort.name)}</p>
-        <div class="zeit">${wochentag(zeit.slice(0, 10), true)}, ${zeit.slice(11, 16)} Uhr (Ortszeit)</div>
+        <div class="zeit">${wochentag(zeit.slice(0, 10), true)}, ${zeit.slice(11, 16)} ${T("Uhr (Ortszeit)", "(τοπική ώρα)")}</div>
         <p class="temp">${runde(c.temperature_2m)}°</p>
         <div class="beschreibung">${info.icon} ${info.text}</div>
-        <div class="minmax">↑ ${runde(d.temperature_2m_max[t0])}° &nbsp; ↓ ${runde(d.temperature_2m_min[t0])}° · gefühlt ${runde(c.apparent_temperature)}°</div>
+        <div class="minmax">↑ ${runde(d.temperature_2m_max[t0])}° &nbsp; ↓ ${runde(d.temperature_2m_min[t0])}° · ${T("gefühlt", "αίσθηση")} ${runde(c.apparent_temperature)}°</div>
 
         ${notizHTML(tipp)}
         ${windsackHTML(c.wind_speed_10m, c.wind_gusts_10m, c.wind_direction_10m)}
 
         <div class="details">
-          ${detail("Luftfeuchte", c.relative_humidity_2m + " %")}
-          ${detail("Taupunkt", runde(c.dew_point_2m, 1) + " °C", c.dew_point_2m >= 16 ? "schwül" : c.temperature_2m - c.dew_point_2m < 2 ? "Nebel möglich" : "")}
-          ${detail("Luftdruck", runde(c.surface_pressure) + " hPa", tendenz)}
-          ${detail("UV-Index", runde(c.uv_index, 1), "Max. heute " + runde(d.uv_index_max[t0], 1))}
-          ${detail("Sicht", runde(c.visibility / 1000, 1) + " km")}
-          ${detail("Bewölkung", c.cloud_cover + " %")}
-          ${detail("Aufgang", d.sunrise[t0].slice(11, 16))}
-          ${detail("Untergang", d.sunset[t0].slice(11, 16))}
+          ${detail(T("Luftfeuchte", "Υγρασία"), c.relative_humidity_2m + " %")}
+          ${detail(T("Taupunkt", "Σημείο δρόσου"), runde(c.dew_point_2m, 1) + " °C", c.dew_point_2m >= 16 ? T("schwül", "αποπνικτικά") : c.temperature_2m - c.dew_point_2m < 2 ? T("Nebel möglich", "πιθανή ομίχλη") : "")}
+          ${detail(T("Luftdruck", "Ατμ. πίεση"), runde(c.surface_pressure) + " hPa", tendenz)}
+          ${detail(T("UV-Index", "Δείκτης UV"), runde(c.uv_index, 1), T("Max. heute ", "Μέγ. σήμερα ") + runde(d.uv_index_max[t0], 1))}
+          ${detail(T("Sicht", "Ορατότητα"), runde(c.visibility / 1000, 1) + " km")}
+          ${detail(T("Bewölkung", "Νεφοκάλυψη"), c.cloud_cover + " %")}
+          ${detail(T("Aufgang", "Ανατολή"), d.sunrise[t0].slice(11, 16))}
+          ${detail(T("Untergang", "Δύση"), d.sunset[t0].slice(11, 16))}
         </div>
       </section>
 
       <section class="karte">
-        <h2>Nächste 24 Stunden</h2>
+        <h2>${T("Nächste 24 Stunden", "Επόμενες 24 ώρες")}</h2>
         <div class="stunden">${stundenHTML}</div>
       </section>
 
       <section class="karte">
-        <h2>7-Tage-Vorhersage</h2>
+        <h2>${T("7-Tage-Vorhersage", "Πρόγνωση 7 ημερών")}</h2>
         ${tageHTML}
       </section>
     </div>`;
@@ -179,18 +179,18 @@ function zeigeMorgen() {
   const stunden = stundenVonTag(datum);
   const info = wetterInfo(d.weather_code[i]);
   const unterschied = d.temperature_2m_max[i] - d.temperature_2m_max[S.heute];
-  const vergleich = Math.abs(unterschied) < 1 ? "ähnlich warm wie heute"
-    : `${runde(Math.abs(unterschied))}° ${unterschied > 0 ? "wärmer" : "kälter"} als heute`;
+ const vergleich = Math.abs(unterschied) < 1 ? T("ähnlich warm wie heute", "παρόμοια θερμοκρασία με σήμερα")
+   : `${runde(Math.abs(unterschied))}° ${unterschied > 0 ? T("wärmer", "θερμότερα") : T("kälter", "ψυχρότερα")} ${T("als heute", "από σήμερα")}`;
   const tipp = wetterHinweis(info.stimmung, d.temperature_2m_max[i], true, d.precipitation_probability_max[i], d.uv_index_max[i]);
 
   // Tag in vier Abschnitte teilen
-  const abschnitte = [["Nachts", 0, 6], ["Morgens", 6, 12], ["Mittags", 12, 18], ["Abends", 18, 24]].map(([name, von, bis]) => {
+  const abschnitte = [[T("Nachts", "Νύχτα"), 0, 6], [T("Morgens", "Πρωί"), 6, 12], [T("Mittags", "Μεσημέρι"), 12, 18], [T("Abends", "Βράδυ"), 18, 24]].map(([name, von, bis]) => {
     const idx = stunden.filter((k) => { const std = +h.time[k].slice(11, 13); return std >= von && std < bis; });
     const temp = mittel(idx.map((k) => h.temperature_2m[k]));
     const code = Math.max(...idx.map((k) => h.weather_code[k]));   // "schlimmstes" Wetter im Abschnitt
     const regen = Math.max(...idx.map((k) => h.precipitation_probability[k] || 0));
     const wi = wetterInfo(code, von >= 6 && von < 18);
-    return `<div class="abschnitt"><div>${name}</div><div class="icon">${wi.icon}</div><strong>${runde(temp)}°</strong><small>${wi.text}${regen >= 20 ? " · " + regen + " % Regen" : ""}</small></div>`;
+    return `<div class="abschnitt"><div>${name}</div><div class="icon">${wi.icon}</div><strong>${runde(temp)}°</strong><small>${wi.text}${regen >= 20 ? " · " + regen + T(" % Regen", " % βροχή") : ""}</small></div>`;
   }).join("");
 
   // Beste Stunden für draußen morgen
@@ -200,7 +200,7 @@ function zeigeMorgen() {
   $("tab-morgen").innerHTML = `
     <div class="raster gleich">
       <section class="karte breit">
-        <h2>Der Blick auf morgen · ${wochentag(datum, true)}, ${datumDE(datum)}</h2>
+        <h2>${T("Der Blick auf morgen", "Ματιά στο αύριο")} · ${wochentag(datum, true)}, ${datumDE(datum)}</h2>
         <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap">
           <div style="font-size:4rem">${info.icon}</div>
           <div>
@@ -213,21 +213,21 @@ function zeigeMorgen() {
       </section>
 
       <section class="karte">
-        <h2>Die Werte</h2>
+        <h2>${T("Die Werte", "Οι τιμές")}</h2>
         <div class="details">
-          ${detail("Gefühlt", `${runde(d.apparent_temperature_min[i])}° bis ${runde(d.apparent_temperature_max[i])}°`)}
-          ${detail("Regen", runde(d.precipitation_sum[i], 1) + " mm", d.precipitation_probability_max[i] + " % Wahrscheinlichkeit")}
-          ${detail("Wind", "bis " + runde(d.wind_speed_10m_max[i]) + " km/h", "Böen bis " + runde(d.wind_gusts_10m_max[i]))}
-          ${detail("Sonne", runde(d.sunshine_duration[i] / 3600, 1) + " Std.", "von " + runde(d.daylight_duration[i] / 3600, 1) + " Std. Tageslicht")}
-          ${detail("UV max.", runde(d.uv_index_max[i], 1))}
-          ${detail("Sonnenauf- / -untergang", d.sunrise[i].slice(11, 16) + " – " + d.sunset[i].slice(11, 16))}
+          ${detail(T("Gefühlt", "Αίσθηση"), `${runde(d.apparent_temperature_min[i])}° ${T("bis", "έως")} ${runde(d.apparent_temperature_max[i])}°`)}
+          ${detail(T("Regen", "Βροχή"), runde(d.precipitation_sum[i], 1) + " mm", d.precipitation_probability_max[i] + T(" % Wahrscheinlichkeit", " % πιθανότητα"))}
+          ${detail(T("Wind", "Άνεμος"), T("bis ", "έως ") + runde(d.wind_speed_10m_max[i]) + " km/h", T("Böen bis ", "Ριπές έως ") + runde(d.wind_gusts_10m_max[i]))}
+          ${detail(T("Sonne", "Ηλιοφάνεια"), runde(d.sunshine_duration[i] / 3600, 1) + T(" Std.", " ώρ."), T("von ", "από ") + runde(d.daylight_duration[i] / 3600, 1) + T(" Std. Tageslicht", " ώρ. φωτός"))}
+          ${detail(T("UV max.", "Μέγ. UV"), runde(d.uv_index_max[i], 1))}
+          ${detail(T("Sonnenauf- / -untergang", "Ανατολή – δύση ηλίου"), d.sunrise[i].slice(11, 16) + " – " + d.sunset[i].slice(11, 16))}
         </div>
       </section>
 
       <section class="karte">
-        <h2>Gut zu wissen</h2>
-        ${notizHTML(kleidungTipp(mittel([d.apparent_temperature_max[i], d.apparent_temperature_min[i]]), d.precipitation_probability_max[i]), "Kleidung")}
-        ${beste ? notizHTML(`<strong>${h.time[beste.start].slice(11, 16)} – ${String(+h.time[beste.start].slice(11, 13) + 2).padStart(2, "0")}:00 Uhr</strong> (Note ${runde(beste.note, 1)}/10)`, "Günstigstes Zeitfenster im Freien") : ""}
+        <h2>${T("Gut zu wissen", "Καλό να ξέρετε")}</h2>
+        ${notizHTML(kleidungTipp(mittel([d.apparent_temperature_max[i], d.apparent_temperature_min[i]]), d.precipitation_probability_max[i]), T("Kleidung", "Ρουχισμός"))}
+        ${beste ? notizHTML(`<strong>${h.time[beste.start].slice(11, 16)} – ${String(+h.time[beste.start].slice(11, 13) + 2).padStart(2, "0")}:00${T(" Uhr", "")}</strong> (${T("Note", "βαθμός")} ${runde(beste.note, 1)}/10)`, T("Günstigstes Zeitfenster im Freien", "Καλύτερο διάστημα για έξω")) : ""}
       </section>
     </div>`;
 }
@@ -264,14 +264,14 @@ function besteZeitfenster(stunden, dauer) {
 }
 
 const POLLEN = [
-  { key: "alder_pollen",   name: "Erle",     grenzen: [1, 20, 100] },
-  { key: "birch_pollen",   name: "Birke",    grenzen: [1, 20, 100] },
-  { key: "grass_pollen",   name: "Gräser",   grenzen: [1, 10, 50] },
-  { key: "mugwort_pollen", name: "Beifuß",   grenzen: [1, 5, 25] },
-  { key: "ragweed_pollen", name: "Ambrosia", grenzen: [1, 5, 25] },
-  { key: "olive_pollen",   name: "Olive",    grenzen: [1, 20, 100] },
+ { key: "alder_pollen",   name: T("Erle", "Σκλήθρα"),     grenzen: [1, 20, 100] },
+ { key: "birch_pollen",   name: T("Birke", "Σημύδα"),    grenzen: [1, 20, 100] },
+ { key: "grass_pollen",   name: T("Gräser", "Αγρωστώδη"),   grenzen: [1, 10, 50] },
+ { key: "mugwort_pollen", name: T("Beifuß", "Αρτεμισία"),   grenzen: [1, 5, 25] },
+ { key: "ragweed_pollen", name: T("Ambrosia", "Αμβροσία"), grenzen: [1, 5, 25] },
+ { key: "olive_pollen",   name: T("Olive", "Ελιά"),    grenzen: [1, 20, 100] },
 ];
-const POLLEN_STUFEN = [["keine", 0], ["gering", 1], ["mittel", 2], ["hoch", 4]]; // [Name, Farbklasse]
+const POLLEN_STUFEN = [[T("keine", "καθόλου"), 0], [T("gering", "χαμηλή"), 1], [T("mittel", "μέτρια"), 2], [T("hoch", "υψηλή"), 4]]; // [Name, Farbklasse]
 function pollenStufe(wert, grenzen) {
   if (wert == null || wert < grenzen[0]) return 0;
   if (wert < grenzen[1]) return 1;
@@ -294,15 +294,15 @@ function zeigeFuerDich() {
   const beste = besteZeitfenster(naechste.filter((k) => h.is_day[k] === 1), 2);
   const streifen = naechste.map((k) => {
     const n = sportNote(k);
-    return `<div title="${h.time[k].slice(11, 16)} Uhr: ${runde(n, 1)}/10" style="height:${10 + n * 9}%; background:${notenFarbe(n)}"></div>`;
+    return `<div title="${h.time[k].slice(11, 16)}${T(" Uhr", "")}: ${runde(n, 1)}/10" style="height:${10 + n * 9}%; background:${notenFarbe(n)}"></div>`;
   }).join("");
-  const sportText = noteJetzt >= 7 ? "Gute Bedingungen für Sport im Freien." : noteJetzt >= 4 ? "Eingeschränkt geeignete Bedingungen." : "Ungünstige Bedingungen für Sport im Freien.";
+ const sportText = noteJetzt >= 7 ? T("Gute Bedingungen für Sport im Freien.", "Καλές συνθήκες για άθληση σε εξωτερικό χώρο.") : noteJetzt >= 4 ? T("Eingeschränkt geeignete Bedingungen.", "Συνθήκες με περιορισμούς.") : T("Ungünstige Bedingungen für Sport im Freien.", "Δυσμενείς συνθήκες για άθληση σε εξωτερικό χώρο.");
 
   // ---- Allergie ----
   let allergieHTML;
   const li = luftJetzt();
   if (li < 0 || S.luft.hourly.birch_pollen == null) {
-    allergieHTML = `<p>Pollen-Daten gibt es leider nur für Europa – hier nicht verfügbar.</p>`;
+    allergieHTML = `<p>${T("Pollen-Daten gibt es leider nur für Europa – hier nicht verfügbar.", "Δεδομένα γύρης υπάρχουν μόνο για την Ευρώπη – δεν είναι διαθέσιμα εδώ.")}</p>`;
   } else {
     const werte = POLLEN.map((p) => {
       const reihe = S.luft.hourly[p.key] || [];
@@ -313,8 +313,8 @@ function zeigeFuerDich() {
     const regenBald = d.precipitation_probability_max[t0] >= 60;
     allergieHTML = aktiv.length
       ? aktiv.map((p) => `<div class="liste-zeile"><span>${p.name}</span><span class="pille stufe-${POLLEN_STUFEN[p.stufe][1]}">${POLLEN_STUFEN[p.stufe][0]}</span></div>`).join("")
-        + `<p class="klein">${regenBald ? "Erwarteter Regen senkt die Pollenkonzentration. " : ""}Lüften: in der Stadt eher morgens, auf dem Land eher abends.</p>`
-      : `<p>Derzeit keine nennenswerte Pollenbelastung.</p>`;
+        + `<p class="klein">${regenBald ? T("Erwarteter Regen senkt die Pollenkonzentration. ", "Η αναμενόμενη βροχή μειώνει τη γύρη. ") : ""}${T("Lüften: in der Stadt eher morgens, auf dem Land eher abends.", "Αερισμός: στην πόλη καλύτερα το πρωί, στην εξοχή καλύτερα το βράδυ.")}</p>`
+      : `<p>${T("Derzeit keine nennenswerte Pollenbelastung.", "Αυτή τη στιγμή δεν υπάρχει αξιόλογη επιβάρυνση από γύρη.")}</p>`;
   }
 
   // ---- Foto ----
@@ -323,12 +323,12 @@ function zeigeFuerDich() {
   const stdUntergang = h.time.indexOf(d.sunset[t0].slice(0, 13) + ":00");
   const wolkenAbend = h.cloud_cover[stdUntergang] ?? c.cloud_cover;
   const tiefeWolken = h.cloud_cover_low[stdUntergang] ?? 0;
-  const abendrot = wolkenAbend >= 25 && wolkenAbend <= 75 && tiefeWolken < 40 ? ["gut", 0]
-    : wolkenAbend < 25 ? ["klar, eher schlicht", 2] : ["eher grau", 4];
+  const abendrot = wolkenAbend >= 25 && wolkenAbend <= 75 && tiefeWolken < 40 ? [T("gut", "καλή"), 0]
+   : wolkenAbend < 25 ? [T("klar, eher schlicht", "καθαρός, μάλλον απλός"), 2] : [T("eher grau", "μάλλον γκρίζος"), 4];
   const nebelChance = c.temperature_2m - c.dew_point_2m < 2 && c.wind_speed_10m < 10;
-  const fotoText = nebelChance ? "Nebel wahrscheinlich – geeignet für stimmungsvolle Aufnahmen." :
-    abendrot[0] === "gut" ? "Günstige Bewölkung für einen farbigen Sonnenuntergang." :
-    "Weiches, warmes Licht während der goldenen Stunde.";
+ const fotoText = nebelChance ? T("Nebel wahrscheinlich – geeignet für stimmungsvolle Aufnahmen.", "Πιθανή ομίχλη – ιδανική για ατμοσφαιρικές λήψεις.") :
+   abendrot[1] === 0 ? T("Günstige Bewölkung für einen farbigen Sonnenuntergang.", "Ευνοϊκή νεφοκάλυψη για πολύχρωμο ηλιοβασίλεμα.") :
+   T("Weiches, warmes Licht während der goldenen Stunde.", "Απαλό, ζεστό φως κατά τη χρυσή ώρα.");
 
   // ---- Biowetter (vereinfachte eigene Einschätzung) ----
   const bio = biowetter();
@@ -336,48 +336,48 @@ function zeigeFuerDich() {
   $("tab-fuerdich").innerHTML = `
     <div class="raster gleich">
       <section class="karte">
-        <h2>Outdoor-Sport</h2>
+        <h2>${T("Outdoor-Sport", "Αθλητισμός σε εξωτερικό χώρο")}</h2>
         ${notizHTML(sportText)}
         <div class="note">
           <div class="note-kreis" style="background:${notenFarbe(noteJetzt)}">${runde(noteJetzt)}</div>
-          <div class="note-text"><strong>Jetzt: ${runde(noteJetzt, 1)} / 10</strong>
-            ${beste ? `Bestes Fenster: ${wochentag(h.time[beste.start].slice(0, 10))} ${h.time[beste.start].slice(11, 16)} Uhr (2 Std.)` : ""}</div>
+          <div class="note-text"><strong>${T("Jetzt", "Τώρα")}: ${runde(noteJetzt, 1)} / 10</strong>
+            ${beste ? `${T("Bestes Fenster", "Καλύτερο διάστημα")}: ${wochentag(h.time[beste.start].slice(0, 10))} ${h.time[beste.start].slice(11, 16)}${T(" Uhr (2 Std.)", " (2 ώρες)")}` : ""}</div>
         </div>
         <div class="streifen">${streifen}</div>
-        <div class="streifen-achse"><span>jetzt</span><span>+12 h</span><span>+24 h</span><span>+36 h</span></div>
-        <p class="klein">Bewertet: gefühlte Temperatur, Regen, Wind, Böen, UV und Tageslicht.</p>
+        <div class="streifen-achse"><span>${T("jetzt", "τώρα")}</span><span>+12 h</span><span>+24 h</span><span>+36 h</span></div>
+        <p class="klein">${T("Bewertet: gefühlte Temperatur, Regen, Wind, Böen, UV und Tageslicht.", "Αξιολογούνται: αίσθηση θερμοκρασίας, βροχή, άνεμος, ριπές, UV και φως ημέρας.")}</p>
       </section>
 
       <section class="karte">
-        <h2>Allergiker</h2>
-        <p class="klein">Höchste erwartete Belastung in den nächsten 24 Stunden.</p>
+        <h2>${T("Allergiker", "Για αλλεργικούς")}</h2>
+        <p class="klein">${T("Höchste erwartete Belastung in den nächsten 24 Stunden.", "Μέγιστη αναμενόμενη επιβάρυνση τις επόμενες 24 ώρες.")}</p>
         ${allergieHTML}
-        <p class="klein">Feinstaub &amp; alle Details: Reiter „Luft &amp; Pollen“.</p>
+        <p class="klein">${T("Feinstaub &amp; alle Details: Reiter „Luft &amp; Pollen“.", "Σωματίδια &amp; λεπτομέρειες: καρτέλα «Αέρας &amp; γύρη».")}</p>
       </section>
 
       <section class="karte">
-        <h2>Fotografen</h2>
+        <h2>${T("Fotografen", "Για φωτογράφους")}</h2>
         ${notizHTML(fotoText)}
         <div class="zeiten">
-          <span>Blaue Stunde morgens</span><span>${ortsUhr(sz.blauAuf)} – ${ortsUhr(sz.blauEndeMorgen)}</span>
-          <span>Goldene Stunde morgens</span><span>${ortsUhr(sz.blauEndeMorgen)} – ${ortsUhr(sz.goldEndeMorgen)}</span>
-          <span>Goldene Stunde abends</span><span>${ortsUhr(sz.goldStartAbend)} – ${ortsUhr(sz.blauStartAbend)}</span>
-          <span>Blaue Stunde abends</span><span>${ortsUhr(sz.blauStartAbend)} – ${ortsUhr(sz.blauAb)}</span>
-          <span>Abendrot-Chance</span><span><span class="pille stufe-${abendrot[1]}">${abendrot[0]}</span></span>
-          <span>Wolken zum Sonnenuntergang</span><span>${wolkenAbend} %</span>
-          <span>Sichtweite jetzt</span><span>${runde(c.visibility / 1000, 1)} km</span>
-          <span>Nebel-Chance</span><span>${nebelChance ? "ja" : "nein"}</span>
+          <span>${T("Blaue Stunde morgens", "Μπλε ώρα πρωί")}</span><span>${ortsUhr(sz.blauAuf)} – ${ortsUhr(sz.blauEndeMorgen)}</span>
+          <span>${T("Goldene Stunde morgens", "Χρυσή ώρα πρωί")}</span><span>${ortsUhr(sz.blauEndeMorgen)} – ${ortsUhr(sz.goldEndeMorgen)}</span>
+          <span>${T("Goldene Stunde abends", "Χρυσή ώρα βράδυ")}</span><span>${ortsUhr(sz.goldStartAbend)} – ${ortsUhr(sz.blauStartAbend)}</span>
+          <span>${T("Blaue Stunde abends", "Μπλε ώρα βράδυ")}</span><span>${ortsUhr(sz.blauStartAbend)} – ${ortsUhr(sz.blauAb)}</span>
+          <span>${T("Abendrot-Chance", "Πιθανότητα κόκκινου ηλιοβασιλέματος")}</span><span><span class="pille stufe-${abendrot[1]}">${abendrot[0]}</span></span>
+          <span>${T("Wolken zum Sonnenuntergang", "Σύννεφα στη δύση")}</span><span>${wolkenAbend} %</span>
+          <span>${T("Sichtweite jetzt", "Ορατότητα τώρα")}</span><span>${runde(c.visibility / 1000, 1)} km</span>
+          <span>${T("Nebel-Chance", "Πιθανότητα ομίχλης")}</span><span>${nebelChance ? T("ja", "ναι") : T("nein", "όχι")}</span>
         </div>
       </section>
 
       <section class="karte">
-        <h2>Biowetter</h2>
+        <h2>${T("Biowetter", "Βιοκαιρός")}</h2>
         ${notizHTML(bio.text)}
         <div class="note">
           <div class="note-kreis stufe-${[0, 2, 4][bio.stufe]}">${["I", "II", "III"][bio.stufe]}</div>
-          <div class="note-text"><strong>Belastung: ${["gering", "mäßig", "stark"][bio.stufe]}</strong>${bio.gruende.length ? bio.gruende.join(" · ") : "keine besonderen Reize"}</div>
+          <div class="note-text"><strong>${T("Belastung", "Επιβάρυνση")}: ${[T("gering", "χαμηλή"), T("mäßig", "μέτρια"), T("stark", "έντονη")][bio.stufe]}</strong>${bio.gruende.length ? bio.gruende.join(" · ") : T("keine besonderen Reize", "χωρίς ιδιαίτερες επιδράσεις")}</div>
         </div>
-        <p class="klein">Eigene, vereinfachte Einschätzung aus Luftdruck, Temperatursprung, Schwüle und Kälte – kein offizielles DWD-Biowetter und keine medizinische Beratung.</p>
+        <p class="klein">${T("Eigene, vereinfachte Einschätzung aus Luftdruck, Temperatursprung, Schwüle und Kälte – kein offizielles DWD-Biowetter und keine medizinische Beratung.", "Δική μας απλοποιημένη εκτίμηση από ατμοσφαιρική πίεση, μεταβολή θερμοκρασίας, υγρασία και κρύο – όχι επίσημη πρόγνωση και όχι ιατρική συμβουλή.")}</p>
       </section>
     </div>`;
 }
@@ -388,17 +388,17 @@ function biowetter() {
   const gruende = [], betroffen = new Set();
   const druck24 = h.surface_pressure[k - 24] != null ? c.surface_pressure - h.surface_pressure[k - 24] : 0;
   if (Math.abs(druck24) >= 8) punkte += 2; else if (Math.abs(druck24) >= 4) punkte += 1;
-  if (druck24 <= -4) { gruende.push(`Luftdruck fällt (${runde(druck24)} hPa/24 h)`); betroffen.add("Kopfschmerz & Migräne").add("Kreislauf"); }
-  if (druck24 >= 4)  { gruende.push(`Luftdruck steigt (+${runde(druck24)} hPa/24 h)`); betroffen.add("Blutdruck"); }
+  if (druck24 <= -4) { gruende.push(`${T("Luftdruck fällt", "Η πίεση πέφτει")} (${runde(druck24)} hPa/24 h)`); betroffen.add(T("Kopfschmerz & Migräne", "πονοκέφαλος & ημικρανία")).add(T("Kreislauf", "κυκλοφορικό")); }
+  if (druck24 >= 4)  { gruende.push(`${T("Luftdruck steigt", "Η πίεση ανεβαίνει")} (+${runde(druck24)} hPa/24 h)`); betroffen.add(T("Blutdruck", "αρτηριακή πίεση")); }
   const sprung = d.temperature_2m_max[S.heute] - d.temperature_2m_max[S.heute - 1];
   if (Math.abs(sprung) >= 6) punkte += 2; else if (Math.abs(sprung) >= 3) punkte += 1;
-  if (Math.abs(sprung) >= 3) { gruende.push(`Temperatursprung ${sprung > 0 ? "+" : ""}${runde(sprung)}°`); betroffen.add("Kreislauf"); }
-  if (c.dew_point_2m >= 16) { punkte += 2; gruende.push("schwül"); betroffen.add("Herz & Kreislauf"); }
-  if (c.apparent_temperature >= 30) { punkte += 2; gruende.push("Hitze"); betroffen.add("Herz & Kreislauf"); }
-  if (c.apparent_temperature <= -5) { punkte += 1; gruende.push("Kältereiz"); betroffen.add("Atemwege").add("Rheuma"); }
+  if (Math.abs(sprung) >= 3) { gruende.push(`${T("Temperatursprung", "Μεταβολή θερμοκρασίας")} ${sprung > 0 ? "+" : ""}${runde(sprung)}°`); betroffen.add(T("Kreislauf", "κυκλοφορικό")); }
+  if (c.dew_point_2m >= 16) { punkte += 2; gruende.push(T("schwül", "αποπνικτικά")); betroffen.add(T("Herz & Kreislauf", "καρδιά & κυκλοφορικό")); }
+  if (c.apparent_temperature >= 30) { punkte += 2; gruende.push(T("Hitze", "ζέστη")); betroffen.add(T("Herz & Kreislauf", "καρδιά & κυκλοφορικό")); }
+  if (c.apparent_temperature <= -5) { punkte += 1; gruende.push(T("Kältereiz", "έντονο κρύο")); betroffen.add(T("Atemwege", "αναπνευστικό")).add(T("Rheuma", "ρευματισμοί")); }
   const stufe = punkte >= 4 ? 2 : punkte >= 2 ? 1 : 0;
-  const text = stufe === 0 ? "Geringe wetterbedingte Belastung."
-    : `Wetterfühlige Personen können Beschwerden bemerken, insbesondere: ${[...betroffen].join(", ")}.`;
+ const text = stufe === 0 ? T("Geringe wetterbedingte Belastung.", "Χαμηλή επιβάρυνση από τον καιρό.")
+   : `${T("Wetterfühlige Personen können Beschwerden bemerken, insbesondere", "Άτομα ευαίσθητα στον καιρό μπορεί να νιώσουν ενοχλήσεις, ιδίως")}: ${[...betroffen].join(", ")}.`;
   return { stufe, gruende, text };
 }
 
@@ -408,15 +408,15 @@ function biowetter() {
 function zeigeLuft() {
   const box = $("tab-luft");
   if (!S.luft?.current) {
-    box.innerHTML = `<div class="karte">${notizHTML("Die Luftdaten konnten nicht geladen werden.")}</div>`;
+    box.innerHTML = `<div class="karte">${notizHTML(T("Die Luftdaten konnten nicht geladen werden.", "Τα δεδομένα αέρα δεν φόρτωσαν."))}</div>`;
     return;
   }
   const L = S.luft.current;
   const grenzen = [20, 40, 60, 80, 100];
-  const namen = ["Gut", "Ordentlich", "Mäßig", "Schlecht", "Sehr schlecht", "Extrem schlecht"];
+ const namen = IST_EL ? ["Καλή", "Ικανοποιητική", "Μέτρια", "Κακή", "Πολύ κακή", "Εξαιρετικά κακή"] : ["Gut", "Ordentlich", "Mäßig", "Schlecht", "Sehr schlecht", "Extrem schlecht"];
   const aqi = L.european_aqi;
   const stufe = grenzen.filter((g) => aqi >= g).length;
-  const aqiTexte = [
+ const aqiTexte = IST_EL ? ["Πολύ καλή ποιότητα αέρα.", "Καλή ποιότητα αέρα.", "Τα ευαίσθητα άτομα ας περιορίσουν την παρατεταμένη άσκηση έξω.", "Αποφύγετε την έντονη δραστηριότητα έξω.", "Περιορίστε όσο γίνεται την παραμονή έξω.", "Μείνετε έξω μόνο όσο είναι απολύτως απαραίτητο."] : [
     "Sehr gute Luftqualität.",
     "Gute Luftqualität.",
     "Empfindliche Personen sollten längere Anstrengung im Freien reduzieren.",
@@ -427,15 +427,15 @@ function zeigeLuft() {
 
   // Schadstoffe im Vergleich zu den WHO-Richtwerten
   const stoffe = [
-    ["Feinstaub PM2,5", L.pm2_5, 15], ["Feinstaub PM10", L.pm10, 45],
-    ["Stickstoffdioxid NO₂", L.nitrogen_dioxide, 25], ["Ozon O₃", L.ozone, 100],
+   [T("Feinstaub PM2,5", "Σωματίδια PM2,5"), L.pm2_5, 15], [T("Feinstaub PM10", "Σωματίδια PM10"), L.pm10, 45],
+   [T("Stickstoffdioxid NO₂", "Διοξείδιο του αζώτου NO₂"), L.nitrogen_dioxide, 25], [T("Ozon O₃", "Όζον O₃"), L.ozone, 100],
   ].map(([name, wert, who]) => {
     const anteil = (wert ?? 0) / who;
     const farbe = anteil < 0.5 ? "#3fae5a" : anteil < 1 ? "#f5b301" : "#db2828";
     return `<div style="margin-bottom:12px">
       <div class="liste-zeile" style="border:0; padding:0"><span>${name}</span><strong>${runde(wert, 1)} µg/m³</strong></div>
       <div class="mess-balken"><i style="width:${Math.min(anteil * 100, 100)}%; background:${farbe}"></i></div>
-      <span class="klein">${runde(anteil * 100)} % vom WHO-Richtwert (${who})</span></div>`;
+      <span class="klein">${runde(anteil * 100)} ${T(" % vom WHO-Richtwert", " % του ορίου ΠΟΥ")} (${who})</span></div>`;
   }).join("");
 
   // Pollen mit Verlauf der nächsten 48 Stunden
@@ -449,27 +449,27 @@ function zeigeLuft() {
     const balken = reihe.map((x) => `<div style="height:${(x || 0) / max * 100}%; background:${["#3fae5a", "#9ccc3c", "#f5b301", "#db2828"][pollenStufe(x, p.grenzen)]}"></div>`).join("");
     return `<div style="margin-bottom:14px">
       <div class="liste-zeile" style="border:0; padding:0">
-        <span><strong>${p.name}</strong> · jetzt ${runde(L[p.key], 1)} Pollen/m³</span>
+        <span><strong>${p.name}</strong> · ${T("jetzt", "τώρα")} ${runde(L[p.key], 1)} ${T("Pollen/m³", "κόκκοι/m³")}</span>
         <span class="pille stufe-${POLLEN_STUFEN[st][1]}">${POLLEN_STUFEN[st][0]}</span></div>
-      ${st48 > 0 ? `<div class="streifen" style="height:34px">${balken}</div><span class="klein">nächste 48 h, max. ${POLLEN_STUFEN[st48][0]}</span>` : `<span class="klein">48 h: keine Belastung</span>`}
+      ${st48 > 0 ? `<div class="streifen" style="height:34px">${balken}</div><span class="klein">${T("nächste 48 h, max.", "επόμενες 48 ώρες, μέγ.")} ${POLLEN_STUFEN[st48][0]}</span>` : `<span class="klein">${T("48 h: keine Belastung", "48 ώρες: χωρίς επιβάρυνση")}</span>`}
     </div>`;
   }).join("");
 
   box.innerHTML = `
     <div class="raster gleich">
       <section class="karte">
-        <h2>Luftqualität (Europäischer Index)</h2>
+        <h2>${T("Luftqualität (Europäischer Index)", "Ποιότητα αέρα (Ευρωπαϊκός δείκτης)")}</h2>
         <div class="note">
           <div class="note-kreis stufe-${stufe}">${runde(aqi)}</div>
-          <div class="note-text"><strong>${namen[stufe]}</strong>0–20 gut · 20–40 ordentlich · 40–60 mäßig · ab 60 schlecht</div>
+          <div class="note-text"><strong>${namen[stufe]}</strong>${T("0–20 gut · 20–40 ordentlich · 40–60 mäßig · ab 60 schlecht", "0–20 καλή · 20–40 ικανοποιητική · 40–60 μέτρια · από 60 κακή")}</div>
         </div>
         ${notizHTML(aqiTexte[stufe])}
         ${stoffe}
       </section>
       <section class="karte">
-        <h2>Pollenflug</h2>
-        ${pollen || "<p>Pollen-Daten gibt es nur für Europa.</p>"}
-        <p class="klein">Stufen: grobe Einteilung nach Pollen pro m³ Luft. Modelldaten (CAMS/Copernicus) – vergleichbar, aber nicht identisch mit dem DWD-Pollenflug-Index.</p>
+        <h2>${T("Pollenflug", "Γύρη")}</h2>
+        ${pollen || `<p>${T("Pollen-Daten gibt es nur für Europa.", "Δεδομένα γύρης υπάρχουν μόνο για την Ευρώπη.")}</p>`}
+        <p class="klein">${T("Stufen: grobe Einteilung nach Pollen pro m³ Luft. Modelldaten (CAMS/Copernicus) – vergleichbar, aber nicht identisch mit dem DWD-Pollenflug-Index.", "Επίπεδα: χονδρική κατάταξη ανά κόκκους γύρης ανά m³ αέρα. Δεδομένα μοντέλου (CAMS/Copernicus).")}</p>
       </section>
     </div>`;
 }
@@ -494,7 +494,7 @@ function bogenSVG(hoeheFn, start, symbol, farbe) {
     markierung = `<text x="${x}" y="${y(hj) + 8}" text-anchor="middle" font-size="24">${symbol}</text>`;
   }
   const achse = [0, 6, 12, 18, 24].map((s) => `<text x="${Math.min(s / 24 * B, B - 14)}" y="${H - 2}" font-size="11" fill="currentColor" opacity=".7">${s} h</text>`).join("");
-  return `<svg class="bogen" viewBox="0 0 ${B} ${H}" role="img" aria-label="Verlauf über den Tag">
+  return `<svg class="bogen" viewBox="0 0 ${B} ${H}" role="img" aria-label="${T("Verlauf über den Tag", "Πορεία μέσα στη μέρα")}">
     <rect x="0" y="${horizont}" width="${B}" height="${H - horizont - 14}" fill="rgba(0,0,0,.15)" rx="6"/>
     <line x1="0" y1="${horizont}" x2="${B}" y2="${horizont}" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="4 4"/>
     <path d="${pfad}" fill="none" stroke="${farbe}" stroke-width="3" stroke-linecap="round"/>
@@ -516,7 +516,7 @@ function zeigeAstro() {
   const vollmond = ASTRO.naechstePhase(jetzt, 0.5), neumond = ASTRO.naechstePhase(jetzt, 1);
   const tageslaenge = d.daylight_duration[t0], gestern = d.daylight_duration[t0 - 1];
   const diffMin = gestern ? Math.round((tageslaenge - gestern) / 60) : 0;
-  const dauer = (s) => `${Math.floor(s / 3600)} h ${String(Math.round(s % 3600 / 60)).padStart(2, "0")} min`;
+  const dauer = (s) => `${Math.floor(s / 3600)} ${T("h", "ώρ.")} ${String(Math.round(s % 3600 / 60)).padStart(2, "0")} ${T("min", "λεπ.")}`;
 
   // Sternguck-Chance heute Nacht: Wolken zwischen 22 und 2 Uhr + Mondlicht
   const nacht = h.time.map((t, k) => k).filter((k) => {
@@ -526,51 +526,51 @@ function zeigeAstro() {
   const nachtWolken = mittel(nacht.map((k) => h.cloud_cover[k]));
   let sterne = 10 - nachtWolken / 10 - mp.beleuchtet * 3;
   sterne = begrenze(sterne, 0, 10);
-  const sternText = nachtWolken > 70 ? "Überwiegend bewölkt – ungünstige Beobachtungsbedingungen." :
-    mp.beleuchtet > 0.7 ? "Helles Mondlicht überstrahlt lichtschwache Objekte; gut geeignet zur Mondbeobachtung." :
-    "Gute Bedingungen für die Himmelsbeobachtung abseits von Lichtquellen.";
+ const sternText = nachtWolken > 70 ? T("Überwiegend bewölkt – ungünstige Beobachtungsbedingungen.", "Κυρίως συννεφιά – δυσμενείς συνθήκες παρατήρησης.") :
+   mp.beleuchtet > 0.7 ? T("Helles Mondlicht überstrahlt lichtschwache Objekte; gut geeignet zur Mondbeobachtung.", "Το έντονο σεληνόφως κρύβει τα αμυδρά αντικείμενα· ιδανικό για παρατήρηση της Σελήνης.") :
+   T("Gute Bedingungen für die Himmelsbeobachtung abseits von Lichtquellen.", "Καλές συνθήκες για παρατήρηση του ουρανού μακριά από φώτα.");
 
   $("tab-astro").innerHTML = `
     <div class="raster gleich">
       <section class="karte">
-        <h2>Sonnenverlauf heute</h2>
+        <h2>${T("Sonnenverlauf heute", "Πορεία του ήλιου σήμερα")}</h2>
         ${bogenSVG((t) => ASTRO.sonne(t, lat, lon).hoehe, start, "☀️", "#ffd36e")}
         <div class="zeiten">
-          <span>Nacht endet (astron. Dämmerung)</span><span>${ortsUhr(sz.astroAuf)}</span>
-          <span>Blaue Stunde</span><span>${ortsUhr(sz.blauAuf)}</span>
-          <span>Sonnenaufgang</span><span>${ortsUhr(sz.aufgang)}</span>
-          <span>Höchststand</span><span>${ortsUhr(sz.mittag)} · ${runde(sz.maxHoehe)}°</span>
-          <span>Sonnenuntergang</span><span>${ortsUhr(sz.untergang)}</span>
-          <span>Richtig dunkel ab</span><span>${ortsUhr(sz.astroAb)}</span>
-          <span>Tageslänge</span><span>${dauer(tageslaenge)} (${diffMin >= 0 ? "+" : ""}${diffMin} min)</span>
-          <span>Sonne gerade</span><span>${runde(sonneJetzt.hoehe)}° hoch, ${windRichtung(sonneJetzt.richtung)}</span>
+          <span>${T("Nacht endet (astron. Dämmerung)", "Τέλος νύχτας (αστρον. λυκαυγές)")}</span><span>${ortsUhr(sz.astroAuf)}</span>
+          <span>${T("Blaue Stunde", "Μπλε ώρα")}</span><span>${ortsUhr(sz.blauAuf)}</span>
+          <span>${T("Sonnenaufgang", "Ανατολή ηλίου")}</span><span>${ortsUhr(sz.aufgang)}</span>
+          <span>${T("Höchststand", "Μέγιστο ύψος")}</span><span>${ortsUhr(sz.mittag)} · ${runde(sz.maxHoehe)}°</span>
+          <span>${T("Sonnenuntergang", "Δύση ηλίου")}</span><span>${ortsUhr(sz.untergang)}</span>
+          <span>${T("Richtig dunkel ab", "Πλήρες σκοτάδι από")}</span><span>${ortsUhr(sz.astroAb)}</span>
+          <span>${T("Tageslänge", "Διάρκεια ημέρας")}</span><span>${dauer(tageslaenge)} (${diffMin >= 0 ? "+" : ""}${diffMin} ${T("min", "λεπ.")})</span>
+          <span>${T("Sonne gerade", "Ήλιος τώρα")}</span><span>${runde(sonneJetzt.hoehe)}° ${T("hoch", "ύψος")}, ${windRichtung(sonneJetzt.richtung)}</span>
         </div>
       </section>
 
       <section class="karte">
-        <h2>Mondverlauf heute</h2>
+        <h2>${T("Mondverlauf heute", "Πορεία της Σελήνης σήμερα")}</h2>
         ${bogenSVG((t) => ASTRO.mond(t, lat, lon).hoehe, start, phasenIcon, "#c8d4ff")}
         <div style="display:flex; gap:16px; align-items:center; margin-bottom:10px">
           <div class="mond-gross">${phasenIcon}</div>
-          <div><strong style="font-size:1.2rem">${phasenName}</strong><br>${runde(mp.beleuchtet * 100)} % beleuchtet</div>
+          <div><strong style="font-size:1.2rem">${phasenName}</strong><br>${runde(mp.beleuchtet * 100)} ${T(" % beleuchtet", " % φωτισμένη")}</div>
         </div>
         <div class="zeiten">
-          <span>Mondaufgang</span><span>${mz.aufgang ? ortsUhr(mz.aufgang) : "heute nicht"}</span>
-          <span>Monduntergang</span><span>${mz.untergang ? ortsUhr(mz.untergang) : "heute nicht"}</span>
-          <span>Mond gerade</span><span>${runde(mondJetzt.hoehe)}° ${mondJetzt.hoehe < 0 ? "(unter dem Horizont)" : "hoch, " + windRichtung(mondJetzt.richtung)}</span>
-          <span>Nächster Vollmond</span><span>${vollmond ? datumDE(datum(vollmond)) : "–"}</span>
-          <span>Nächster Neumond</span><span>${neumond ? datumDE(datum(neumond)) : "–"}</span>
+          <span>${T("Mondaufgang", "Ανατολή Σελήνης")}</span><span>${mz.aufgang ? ortsUhr(mz.aufgang) : T("heute nicht", "όχι σήμερα")}</span>
+          <span>${T("Monduntergang", "Δύση Σελήνης")}</span><span>${mz.untergang ? ortsUhr(mz.untergang) : T("heute nicht", "όχι σήμερα")}</span>
+          <span>${T("Mond gerade", "Σελήνη τώρα")}</span><span>${runde(mondJetzt.hoehe)}° ${mondJetzt.hoehe < 0 ? T("(unter dem Horizont)", "(κάτω από τον ορίζοντα)") : T("hoch, ", "ύψος, ") + windRichtung(mondJetzt.richtung)}</span>
+          <span>${T("Nächster Vollmond", "Επόμενη πανσέληνος")}</span><span>${vollmond ? datumDE(datum(vollmond)) : "–"}</span>
+          <span>${T("Nächster Neumond", "Επόμενη νέα σελήνη")}</span><span>${neumond ? datumDE(datum(neumond)) : "–"}</span>
         </div>
       </section>
 
       <section class="karte breit">
-        <h2>Beobachtungsbedingungen heute Nacht</h2>
+        <h2>${T("Beobachtungsbedingungen heute Nacht", "Συνθήκες παρατήρησης απόψε")}</h2>
         ${notizHTML(sternText)}
         <div class="note">
           <div class="note-kreis" style="background:${notenFarbe(sterne)}">${runde(sterne)}</div>
-          <div class="note-text"><strong>${runde(sterne, 1)} / 10</strong>Wolken 22–3 Uhr: ${runde(nachtWolken)} % · Mondlicht: ${runde(mp.beleuchtet * 100)} % · dunkel ab ${ortsUhr(sz.astroAb)}</div>
+          <div class="note-text"><strong>${runde(sterne, 1)} / 10</strong>${T("Wolken 22–3 Uhr", "Σύννεφα 22:00–03:00")}: ${runde(nachtWolken)} % · ${T("Mondlicht", "Σεληνόφως")}: ${runde(mp.beleuchtet * 100)} % · ${T("dunkel ab", "σκοτάδι από")} ${ortsUhr(sz.astroAb)}</div>
         </div>
-        <p class="klein">Sonne und Mond werden direkt in der App berechnet (Genauigkeit ca. 1–2 Minuten).</p>
+        <p class="klein">${T("Sonne und Mond werden direkt in der App berechnet (Genauigkeit ca. 1–2 Minuten).", "Ήλιος και Σελήνη υπολογίζονται μέσα στην εφαρμογή (ακρίβεια περίπου 1–2 λεπτά).")}</p>
       </section>
     </div>`;
 }
@@ -581,39 +581,39 @@ function zeigeAstro() {
 function zeigeRadarExtras() {
   const h = S.w.hourly, m = S.w.minutely_15;
   // Regen in den nächsten 2 Stunden (15-Minuten-Schritte)
-  let ticker = "<p>Keine Kurzfrist-Daten verfügbar.</p>";
+ let ticker = `<p>${T("Keine Kurzfrist-Daten verfügbar.", "Δεν υπάρχουν βραχυπρόθεσμα δεδομένα.")}</p>`;
   if (m?.precipitation?.length) {
     const werte = m.precipitation.slice(0, 8);
     const max = Math.max(0.5, ...werte);
     const trocken = werte.every((x) => !x);
     const ersterRegen = werte.findIndex((x) => x > 0);
     ticker = `<div class="ticker">${werte.map((x) => `<div style="height:${(x || 0) / max * 100}%"></div>`).join("")}</div>
-      <div class="streifen-achse"><span>jetzt</span><span>+1 h</span><span>+2 h</span></div>
-      <p>${trocken ? "In den nächsten 2 Stunden wird kein Niederschlag erwartet." :
-        ersterRegen === 0 ? `Aktuell Niederschlag (${runde(werte[0], 1)} mm in 15 min).` :
-        `Niederschlag ab ca. ${m.time[ersterRegen].slice(11, 16)} Uhr erwartet.`}</p>`;
+      <div class="streifen-achse"><span>${T("jetzt", "τώρα")}</span><span>+1 h</span><span>+2 h</span></div>
+      <p>${trocken ? T("In den nächsten 2 Stunden wird kein Niederschlag erwartet.", "Δεν αναμένεται βροχόπτωση τις επόμενες 2 ώρες.") :
+        ersterRegen === 0 ? `${T("Aktuell Niederschlag", "Βρέχει τώρα")} (${runde(werte[0], 1)} mm ${T("in 15 min", "σε 15 λεπτά")}).` :
+        `${T("Niederschlag ab ca.", "Βροχόπτωση αναμένεται από τις")} ${m.time[ersterRegen].slice(11, 16)}${T(" Uhr erwartet", " περίπου")}.`}</p>`;
   }
   // Gewitter-Risiko aus der Gewitter-Energie (CAPE) der nächsten 12 Stunden
   const cape = Math.max(0, ...h.cape.slice(S.jetztStd, S.jetztStd + 12).filter((x) => x != null));
   const gewitterCode = h.weather_code.slice(S.jetztStd, S.jetztStd + 12).some((c) => c >= 95);
-  const risiko = gewitterCode || cape > 2500 ? [3, "hoch"] : cape > 1000 ? [2, "mäßig"] : cape > 300 ? [1, "gering"] : [0, "sehr gering"];
+  const risiko = gewitterCode || cape > 2500 ? [3, T("hoch", "υψηλός")] : cape > 1000 ? [2, T("mäßig", "μέτριος")] : cape > 300 ? [1, T("gering", "χαμηλός")] : [0, T("sehr gering", "πολύ χαμηλός")];
 
   $("radar-extras").innerHTML = `
     <div class="raster gleich">
       <section class="karte">
-        <h2>Niederschlag in den nächsten 2 Stunden</h2>
+        <h2>${T("Niederschlag in den nächsten 2 Stunden", "Βροχόπτωση τις επόμενες 2 ώρες")}</h2>
         ${ticker}
       </section>
       <section class="karte">
-        <h2>Blitzortung &amp; Gewitter</h2>
+        <h2>${T("Blitzortung &amp; Gewitter", "Κεραυνοί &amp; καταιγίδες")}</h2>
         <div class="note">
           <div class="note-kreis stufe-${[0, 2, 3, 4][risiko[0]]}">⚡</div>
-          <div class="note-text"><strong>Gewitter-Risiko: ${risiko[1]}</strong>nächste 12 h · Gewitter-Energie (CAPE) bis ${runde(cape)} J/kg</div>
+          <div class="note-text"><strong>${T("Gewitter-Risiko", "Κίνδυνος καταιγίδας")}: ${risiko[1]}</strong>${T("nächste 12 h · Gewitter-Energie (CAPE) bis", "επόμενες 12 ώρες · ενέργεια καταιγίδας (CAPE) έως")} ${runde(cape)} J/kg</div>
         </div>
-        <p>Blitzeinschläge in Echtzeit zeigt das Blitzortungs-Netzwerk:</p>
-        <a class="knopf voll" href="https://www.lightningmaps.org/" target="_blank" rel="noopener">LightningMaps öffnen</a>
+        <p>${T("Blitzeinschläge in Echtzeit zeigt das Blitzortungs-Netzwerk:", "Κεραυνούς σε πραγματικό χρόνο δείχνει το δίκτυο εντοπισμού κεραυνών:")}</p>
+        <a class="knopf voll" href="https://www.lightningmaps.org/" target="_blank" rel="noopener">${T("LightningMaps öffnen", "Άνοιγμα LightningMaps")}</a>
         <a class="knopf" href="https://map.blitzortung.org/" target="_blank" rel="noopener">Blitzortung.org</a>
-        <p class="klein">Die Blitzdaten dürfen nicht eingebettet werden und öffnen sich daher in einem neuen Fenster.</p>
+        <p class="klein">${T("Die Blitzdaten dürfen nicht eingebettet werden und öffnen sich daher in einem neuen Fenster.", "Τα δεδομένα κεραυνών ανοίγουν σε νέο παράθυρο.")}</p>
       </section>
     </div>`;
 }
@@ -624,26 +624,26 @@ function zeigeRadarExtras() {
 function zeigeWarnungen() {
   const box = $("tab-warnungen");
   const amtlich = S.warn?.alerts;
-  const zeit = (iso) => iso ? new Date(iso).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "offen";
+  const zeit = (iso) => iso ? new Date(iso).toLocaleString(LOCALE, { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : T("offen", "ανοιχτό");
 
   let amtlichHTML;
   if (!amtlich) {
-    amtlichHTML = `<p>Amtliche Warnungen gibt es hier nur für Orte in Deutschland (Deutscher Wetterdienst).</p>`;
+   amtlichHTML = `<p>${T("Amtliche Warnungen gibt es hier nur für Orte in Deutschland (Deutscher Wetterdienst).", "Επίσημες προειδοποιήσεις υπάρχουν εδώ μόνο για τη Γερμανία. Για την Ελλάδα δείτε την ΕΜΥ:")}</p>${IST_EL ? `<a class="knopf voll" href="https://www.emy.gr/" target="_blank" rel="noopener">ΕΜΥ – emy.gr</a>` : ""}`;
   } else if (!amtlich.length) {
-    amtlichHTML = "<p>Für diesen Ort liegen derzeit keine amtlichen Warnungen vor.</p>";
+   amtlichHTML = `<p>${T("Für diesen Ort liegen derzeit keine amtlichen Warnungen vor.", "Δεν υπάρχουν αυτή τη στιγμή επίσημες προειδοποιήσεις για αυτή την τοποθεσία.")}</p>`;
   } else {
     amtlichHTML = amtlich.map((a) => `
       <div class="warnung ${esc(a.severity)}">
-        <h3>${esc(a.headline_de || a.event_de)}</h3>
-        <span class="klein">${zeit(a.onset || a.effective)} bis ${zeit(a.expires)}</span>
-        <p>${esc(a.description_de)}</p>
-        ${a.instruction_de ? `<p><strong>Was tun?</strong> ${esc(a.instruction_de)}</p>` : ""}
+        <h3>${esc((IST_EL && a.headline_en) || a.headline_de || a.event_de)}</h3>
+        <span class="klein">${zeit(a.onset || a.effective)} ${T("bis", "έως")} ${zeit(a.expires)}</span>
+        <p>${esc((IST_EL && a.description_en) || a.description_de)}</p>
+        ${a.instruction_de ? `<p><strong>${T("Was tun?", "Τι να κάνετε;")}</strong> ${esc((IST_EL && a.instruction_en) || a.instruction_de)}</p>` : ""}
       </div>`).join("");
   }
 
   box.innerHTML = `
     <section class="karte">
-      <h2>Amtliche Unwetterwarnungen (DWD)</h2>
+      <h2>${T("Amtliche Unwetterwarnungen (DWD)", "Επίσημες προειδοποιήσεις (DWD, Γερμανία)")}</h2>
       ${amtlichHTML}
     </section>`;
 }
@@ -673,7 +673,7 @@ function zeigeHistorie() {
       <text x="${x}" y="${y(lo) + 14}" text-anchor="middle" opacity=".75">${runde(lo)}°</text>
       <rect x="${x - 12}" y="${unten + 30 + regenH - rh}" width="24" height="${rh}" fill="#6ec6ff" rx="3"/>
       ${r > 0 ? `<text x="${x}" y="${unten + 26 + regenH - rh}" text-anchor="middle" font-size="10">${runde(r, 1)}</text>` : ""}
-      <text x="${x}" y="${H - 2}" text-anchor="middle">${i === t0 ? "Heute" : wochentag(d.time[i])}</text>`;
+      <text x="${x}" y="${H - 2}" text-anchor="middle">${i === t0 ? T("Heute", "Σήμερα") : wochentag(d.time[i])}</text>`;
   }).join("");
 
   const vergangen = tage.slice(0, -1);
@@ -684,25 +684,25 @@ function zeigeHistorie() {
   $("tab-historie").innerHTML = `
     <div class="raster gleich">
       <section class="karte breit">
-        <h2>Die letzten 7 Tage</h2>
-        <svg class="diagramm" viewBox="0 0 ${B} ${H}" role="img" aria-label="Temperatur und Regen der letzten 7 Tage">
+        <h2>${T("Die letzten 7 Tage", "Οι τελευταίες 7 ημέρες")}</h2>
+        <svg class="diagramm" viewBox="0 0 ${B} ${H}" role="img" aria-label="${T("Temperatur und Regen der letzten 7 Tage", "Θερμοκρασία και βροχή των τελευταίων 7 ημερών")}">
           <defs><linearGradient id="tempVerlauf" x1="0" y1="1" x2="0" y2="0">
             <stop offset="0" stop-color="#6ec6ff"/><stop offset=".5" stop-color="#ffd36e"/><stop offset="1" stop-color="#ff7a45"/>
           </linearGradient></defs>
           ${svgTeile}
-          <text x="0" y="${unten + 24}" font-size="10" opacity=".7">Regen (mm)</text>
+          <text x="0" y="${unten + 24}" font-size="10" opacity=".7">${T("Regen (mm)", "Βροχή (mm)")}</text>
         </svg>
         <div class="details">
-          ${detail("Wärmster Tag", `${wochentag(d.time[waermster], true)}`, runde(d.temperature_2m_max[waermster]) + " °C")}
-          ${detail("Regen gesamt", runde(regenGesamt, 1) + " mm")}
-          ${detail("Sonne gesamt", runde(sonneGesamt, 1) + " Std.")}
+          ${detail(T("Wärmster Tag", "Θερμότερη μέρα"), `${wochentag(d.time[waermster], true)}`, runde(d.temperature_2m_max[waermster]) + " °C")}
+          ${detail(T("Regen gesamt", "Συνολική βροχή"), runde(regenGesamt, 1) + " mm")}
+          ${detail(T("Sonne gesamt", "Συνολική ηλιοφάνεια"), runde(sonneGesamt, 1) + T(" Std.", " ώρ."))}
         </div>
       </section>
       <section class="karte breit">
-        <h2>Dieser Tag in der Vergangenheit</h2>
+        <h2>${T("Dieser Tag in der Vergangenheit", "Αυτή η μέρα στο παρελθόν")}</h2>
         
-        <div class="vergleich" id="vergangenheit"><p>Lade Archiv …</p></div>
-        <p class="klein">Archivdaten seit 1940 (ERA5-Reanalyse über Open-Meteo).</p>
+        <div class="vergleich" id="vergangenheit"><p>${T("Lade Archiv …", "Φόρτωση αρχείου …")}</p></div>
+        <p class="klein">${T("Archivdaten seit 1940 (ERA5-Reanalyse über Open-Meteo).", "Δεδομένα αρχείου από το 1940 (ERA5 μέσω Open-Meteo).")}</p>
       </section>
     </div>`;
   ladeVergangenheit();
@@ -732,15 +732,15 @@ async function ladeVergangenheit() {
 function zeichneVergangenheit() {
   const box = $("vergangenheit");
   if (!box) return;
-  if (!S.archiv?.length) { box.innerHTML = "<p>Archiv gerade nicht erreichbar.</p>"; return; }
+  if (!S.archiv?.length) { box.innerHTML = `<p>${T("Archiv gerade nicht erreichbar.", "Το αρχείο δεν είναι διαθέσιμο αυτή τη στιγμή.")}</p>`; return; }
   const heuteMax = S.w.daily.temperature_2m_max[S.heute];
   box.innerHTML = S.archiv.map((a) => {
     const wi = wetterInfo(a.code);
     const diff = heuteMax - a.max;
     return `<div class="detail">
-      <span>vor ${a.n} Jahr${a.n > 1 ? "en" : ""} · ${datumDE(a.datum)}</span>
+      <span>${T(`vor ${a.n} Jahr${a.n > 1 ? "en" : ""}`, `πριν από ${a.n} ${a.n > 1 ? "χρόνια" : "χρόνο"}`)} · ${datumDE(a.datum)}</span>
       <strong>${wi.icon} ${runde(a.max)}° / ${runde(a.min)}°</strong>
-      <em>${wi.text}${a.regen > 0 ? ", " + runde(a.regen, 1) + " mm" : ""}<br>heute ${Math.abs(diff) < 1 ? "ähnlich" : runde(Math.abs(diff)) + "° " + (diff > 0 ? "wärmer" : "kälter")}</em>
+      <em>${wi.text}${a.regen > 0 ? ", " + runde(a.regen, 1) + " mm" : ""}<br>${T("heute", "σήμερα")} ${Math.abs(diff) < 1 ? T("ähnlich", "παρόμοια") : runde(Math.abs(diff)) + "° " + (diff > 0 ? T("wärmer", "θερμότερα") : T("kälter", "ψυχρότερα"))}</em>
     </div>`;
   }).join("");
 }
