@@ -324,3 +324,51 @@ footer { text-align: center; font-size: .75rem; opacity: .75; margin-top: 24px; 
 #vorlese-btn.spricht { background: #f26b1d; border-color: #f26b1d; color: #fff; animation: sprechen 1s ease-in-out infinite alternate; }
 @keyframes sprechen { to { box-shadow: 0 0 0 6px rgba(242,107,29,.3); } }
 @media (prefers-reduced-motion: reduce) { #vorlese-btn.spricht { animation: none; } }
+
+/* ---------- 21. Kinder-Modus ---------- */
+/* Umschalt-Knopf in der Kopfzeile */
+.modus-btn {
+  border: 2px solid #fff; background: rgba(255,255,255,.2); color: var(--text); font: inherit; font-weight: 700;
+  padding: 8px 16px; border-radius: 999px; cursor: pointer;
+}
+.modus-btn:hover { background: rgba(255,255,255,.35); }
+html[data-modus="kinder"] .modus-btn { background: #ffd84d; border-color: #ffd84d; color: var(--tinte); }
+
+/* Im Kinder-Modus: Reiter und normale Bereiche aus, Kinder-Seite an */
+.kinder-seite { display: none; }
+html[data-modus="kinder"] .kinder-seite { display: block; animation: einblenden .3s; }
+html[data-modus="kinder"] .tab,
+html[data-modus="kinder"] .reiter { display: none !important; }
+
+/* Größer, runder, etwas bunter */
+html[data-modus="kinder"] body { font-size: 1.12rem; }
+html[data-modus="kinder"] .karte { border-radius: 26px; border-width: 2px; }
+html[data-modus="kinder"] .karte h2 { font-size: 1.05rem; text-transform: none; letter-spacing: 0; opacity: 1; }
+.kind-gruss { font-size: 1.25rem; font-weight: 700; }
+.kind-gross { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 10px 0; }
+.kind-gross.klein-gross { justify-content: flex-start; margin: 0; }
+.kind-wettericon { font-size: 5rem; line-height: 1; }
+.klein-gross .kind-wettericon { font-size: 3.4rem; }
+.kind-temp { font-size: 4rem; font-weight: 300; line-height: 1; }
+.kind-wort { font-size: 1.4rem; font-weight: 800; text-transform: capitalize; }
+.kind-haupt { text-align: center; }
+.kind-haupt .sprechblase { font-size: 1.05rem; }
+.kind-text { font-size: 1.1rem; line-height: 1.5; margin: 8px 0; }
+.kind-ampel { display: flex; align-items: center; gap: 14px; }
+.kind-ampel .note-kreis { width: 56px; height: 56px; }
+.kind-ampel strong { font-size: 1.3rem; }
+.kind-ampel p { margin: 4px 0 0; }
+.kind-kleidung { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.kind-kleidung div { background: rgba(255,255,255,.2); border-radius: 18px; padding: 10px 6px; text-align: center; font-size: .95rem; font-weight: 600; }
+.kind-kleidung span { display: block; font-size: 2.4rem; margin-bottom: 4px; }
+.kind-tag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.kind-zeit { background: rgba(255,255,255,.15); border-radius: 18px; padding: 10px 4px; font-size: .9rem; }
+.kind-icon { font-size: 2.2rem; margin: 4px 0; }
+.kind-zeit strong { font-size: 1.2rem; }
+.kind-wissen { border-color: #ffd84d; }
+.kind-warnung { background: #ffb020; color: #3a2500; margin-bottom: 16px; font-size: 1.05rem; }
+
+/* ---------- 22. Kleine Figur vor jeder Karten-Überschrift ---------- */
+.karte h2 { display: flex; align-items: center; gap: 8px; }
+.h2-figur { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #fff; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+html[data-modus="kinder"] .h2-figur { width: 40px; height: 40px; border-width: 2px; }

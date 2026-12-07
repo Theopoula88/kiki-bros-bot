@@ -35,6 +35,7 @@
       </span>
       kiki.bros.bot Wetter
     </div>
+    <button class="modus-btn" id="kinder-btn" aria-pressed="false">Kinder-Modus</button>
     <div class="suche">
       <input id="such-feld" type="search" placeholder="Stadt suchen, z. B. Hamburg" autocomplete="off" aria-label="Stadt suchen">
       <button class="rund-btn" id="standort-btn" title="Mein Standort" aria-label="Mein Standort">📍</button>
@@ -109,6 +110,10 @@
     <section class="tab" id="tab-warnungen"></section>
     <section class="tab" id="tab-historie"></section>
     <section class="tab" id="tab-tagebuch"></section>
+    <!-- Kinder-Modus: eine einfache Seite (wird nur im Kinder-Modus angezeigt) -->
+    <section class="kinder-seite" id="tab-kinder">
+      <div class="karte hinweis"><p>Das Wetter wird geladen …</p></div>
+    </section>
   </main>
 
   <footer>
@@ -129,6 +134,7 @@
 <script src="js/ansichten.js"></script>   <!-- Inhalt der Reiter zeichnen -->
 <script src="js/karte.js"></script>       <!-- Radar- und Satellitenkarte -->
 <script src="js/tagebuch.js"></script>    <!-- Wetter-Tagebuch -->
+<script src="js/kinder.js"></script>      <!-- Kinder-Modus mit einfacher Sprache -->
 <script src="js/app.js"></script>         <!-- Laden, Suche, Reiter, Start -->
 <script src="js/vorlesen.js"></script>    <!-- Vorlese-Knopf (Sprachausgabe) -->
 </body>

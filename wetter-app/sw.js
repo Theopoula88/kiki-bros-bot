@@ -2,10 +2,10 @@
 // damit sie schnell startet und auch ohne Internet aufgeht.
 // Wetterdaten selbst werden NICHT hier gespeichert (die merkt sich die App im localStorage).
 
-const CACHE = "kiki-wetter-v6";
+const CACHE = "kiki-wetter-v7";
 const DATEIEN = [
   "./", "./index.html", "./style.css", "./manifest.json", "./icon-192.png", "./icon-512.png",
-  "./js/grundlagen.js", "./js/astro.js", "./js/ansichten.js", "./js/karte.js", "./js/tagebuch.js", "./js/app.js", "./js/vorlesen.js",
+  "./js/grundlagen.js", "./js/astro.js", "./js/ansichten.js", "./js/karte.js", "./js/tagebuch.js", "./js/kinder.js", "./js/app.js", "./js/vorlesen.js",
   "./figuren/kiki.png", "./figuren/mick.png", "./figuren/joti.png", "./figuren/boskoti.png",
 ];
 

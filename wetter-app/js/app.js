@@ -82,10 +82,12 @@ function uebernehmeDaten({ ort, w, luft, warn }) {
   starteEffekte(stimmung);
 
   // Jeden Reiter einzeln zeichnen – geht einer schief, laufen die anderen weiter
-  const ansichten = { zeigeJetzt, zeigeMorgen, zeigeFuerDich, zeigeLuft, zeigeAstro, zeigeRadarExtras, zeigeWarnungen, zeigeHistorie, zeigeTagebuch };
+  const ansichten = { zeigeKinder, zeigeJetzt, zeigeMorgen, zeigeFuerDich, zeigeLuft, zeigeAstro, zeigeRadarExtras, zeigeWarnungen, zeigeHistorie, zeigeTagebuch };
   for (const [name, fn] of Object.entries(ansichten)) {
     try { fn(); } catch (fehler) { console.error(name, fehler); }
   }
+
+  figurenInUeberschriften();   // kleine Figur vor jede Karten-Überschrift
 
   // Roter Punkt am Warnungen-Reiter, wenn der DWD etwas meldet
   const warnKnopf = document.querySelector('[data-tab="warnungen"]');

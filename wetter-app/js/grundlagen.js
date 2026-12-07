@@ -82,6 +82,30 @@ function notizHTML(text, titel) {
   return `<div class="notiz">${titel ? `<strong>${titel}</strong>` : ""}${text}</div>`;
 }
 
+// ---------- 3b. Figur in jeder Karten-Überschrift ----------
+// Jede Figur ist "zuständig" für bestimmte Themen. Wir schauen auf den Text der
+// Überschrift und setzen das passende kleine Bild davor.
+const FIGUREN_THEMEN = [
+  ["biskoti", /warn|gewitter|blitz|bio|wind|sturm/i],
+  ["mick",    /regen|niederschlag|luft|pollen|allerg|radar|satellit|anziehen/i],
+  ["joti",    /astro|mond|stern|beobacht|foto|histori|vergangen|tagebuch|eintr|wusstest|werte|letzten/i],
+  ["kiki",    /sonne|sport|morgen|spielen|tag|stunden|vorhersage|wissen/i],
+];
+function figurenInUeberschriften(bereich = document) {
+  const reihenfolge = ["kiki", "mick", "joti", "biskoti"];
+  bereich.querySelectorAll(".karte h2").forEach((h2, i) => {
+    if (h2.querySelector(".h2-figur")) return;   // hat schon eine Figur
+    const treffer = FIGUREN_THEMEN.find(([, muster]) => muster.test(h2.textContent));
+    const f = FIGUREN[treffer ? treffer[0] : reihenfolge[i % 4]];
+    const bild = document.createElement("img");
+    bild.className = "h2-figur";
+    bild.src = f.bild;
+    bild.alt = "";            // nur Schmuck – Vorleseprogramme überspringen es
+    bild.title = f.name;
+    h2.prepend(bild);
+  });
+}
+
 // ---------- 4. Kleine Hilfsfunktionen ----------
 const $ = (id) => document.getElementById(id);
 const WOCHENTAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];

@@ -30,6 +30,8 @@ async function initKarte() {
   ortMarker = L.circleMarker([S.ort.lat, S.ort.lon], { radius: 7, color: "#fff", weight: 3, fillColor: "#6a3fd8", fillOpacity: 1 })
     .addTo(karte).bindTooltip(S.ort.name);
 
+  figurenInUeberschriften($("tab-radar"));
+
   // Radar alle 10 Minuten neu holen
   if (Date.now() - radarGeladen > 10 * 60000) await ladeRadar();
 }

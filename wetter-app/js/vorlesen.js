@@ -57,6 +57,7 @@ function windName(grad) {
 // Text des gerade geöffneten Reiters holen
 function textVomReiter() {
   if (!S.w) return "Die Wetterdaten werden noch geladen.";
+  if (istKinderModus()) return textKinder();
   if (aktiverReiter === "jetzt") return textJetzt();
   const bereich = aktiverReiter === "radar" ? $("radar-extras") : $("tab-" + aktiverReiter);
   // Alle Textstücke einzeln einsammeln – Diagramme, Kurven und Knöpfe überspringen.

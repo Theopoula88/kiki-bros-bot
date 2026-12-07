@@ -48,6 +48,8 @@ function zeigeTagebuch() {
       </section>
     </div>`;
 
+  figurenInUeberschriften($("tab-tagebuch"));
+
   // Das aktuelle Wetter wird automatisch zum Eintrag gemerkt
   if (S.w) {
     const info = wetterInfo(S.w.current.weather_code, S.w.current.is_day === 1);
