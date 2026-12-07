@@ -120,7 +120,14 @@ $("such-feld").addEventListener("input", (e) => {
   if (text.length < 2) return schliesseVorschlaege();
   suchTimer = setTimeout(() => sucheStadt(text), 300);   // erst suchen, wenn 300 ms nicht getippt wurde
 });
-$("such-feld").addEventListener("keydown", (e) => {
+$("such-feld").addEventListener("keydown", async (e) => {
+  // Enter gedrückt, aber die Vorschläge sind noch nicht da? Dann sofort suchen und den ersten Treffer nehmen.
+  if (e.key === "Enter" && !treffer.length && e.target.value.trim().length >= 2) {
+    clearTimeout(suchTimer);
+    await sucheStadt(e.target.value.trim());
+    if (treffer.length) waehleTreffer(treffer[0]);
+    return;
+  }
   if (!treffer.length) return;
   if (e.key === "ArrowDown") { markiert = (markiert + 1) % treffer.length; e.preventDefault(); }
   else if (e.key === "ArrowUp") { markiert = (markiert - 1 + treffer.length) % treffer.length; e.preventDefault(); }
