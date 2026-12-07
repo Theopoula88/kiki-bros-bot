@@ -6,6 +6,26 @@
 <title>Micks AutoMix</title>
 <meta name="description" content="Echte Autos ab 2000 in 3D: zerlegen, Einzelteile verstehen und nach Wunsch konfigurieren.">
 <link rel="stylesheet" href="style.css">
+<!-- Falls beim Laden etwas schiefgeht (z. B. altes Handy), wird ein Hinweis angezeigt statt einer leeren Seite -->
+<script>
+  window.micksFehler = function (text) {
+    var box = document.getElementById('ladeFehler');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ladeFehler';
+      box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99;padding:14px 16px;border-radius:12px;background:#2a1510;color:#ffd9c2;border:1px solid #ff7a1a;font:14px/1.4 system-ui,sans-serif';
+      document.body.appendChild(box);
+    }
+    box.innerHTML = '<b>Micks AutoMix konnte nicht richtig starten.</b><br>' + text +
+      '<br><small>Tipp: Browser aktualisieren (Safari/Chrome) oder die Seite neu laden.</small>';
+  };
+  window.addEventListener('error', function (e) { window.micksFehler('Fehler: ' + (e.message || 'Datei konnte nicht geladen werden')); });
+  window.addEventListener('unhandledrejection', function (e) { window.micksFehler('Fehler: ' + (e.reason && e.reason.message || e.reason)); });
+  // Läuft nach 15 Sekunden immer noch nichts, gibt es einen Hinweis
+  setTimeout(function () { if (!window.micksGestartet) window.micksFehler('Die 3D-Ansicht hat nicht geladen. Ist das Handy mit dem Internet verbunden?'); }, 15000);
+</script>
+<!-- Hilft älteren Browsern (z. B. iPhones vor iOS 16.4), die "importmap" noch nicht kennen -->
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
 <!-- Three.js (3D-Bibliothek) wird aus dem Internet geladen -->
 <script type="importmap">
 {

@@ -42,8 +42,10 @@ const NEU_BAUEN = ['autoId', 'sitzForm', 'lenkradForm', 'felgeDesign', 'zoll', '
 //  1. Bühne
 // ---------------------------------------------------------------------
 const buehne = $('#buehne');
+// Auf Handys weniger Rechenarbeit, damit der Speicher reicht
+const HANDY = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 700;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, HANDY ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
@@ -80,7 +82,7 @@ steuerung.maxPolarAngle = Math.PI * 0.495;
 const sonne = new THREE.DirectionalLight(0xffffff, 1.6);
 sonne.position.set(4, 9, 5);
 sonne.castShadow = true;
-sonne.shadow.mapSize.set(2048, 2048);
+sonne.shadow.mapSize.setScalar(HANDY ? 1024 : 2048);
 Object.assign(sonne.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
 sonne.shadow.bias = -0.0005;
 szene.add(sonne, new THREE.HemisphereLight(0xdde6ff, 0x20242c, 0.5));
@@ -365,7 +367,9 @@ function beschriftungenZeichnen() {
 let nutzerAbstand = 9;
 function ansichtZuruecksetzen() {
   const L = auto ? auto.masse.L : 4.4;
-  nutzerAbstand = L * 2.05;
+  // Schmaler Bildschirm (Handy hochkant): weiter weg, damit das ganze Auto ins Bild passt
+  const schmal = Math.max(1, 1.25 / (kamera.aspect || 1.25));
+  nutzerAbstand = L * 2.05 * Math.pow(schmal, 0.85);
   steuerung.target.set(0, 0.75, 0);
   kamera.position.copy(steuerung.target).add(new THREE.Vector3(1, 0.42, -1.05).normalize().multiplyScalar(nutzerAbstand));
 }
@@ -694,6 +698,7 @@ window.addEventListener('resize', groesse);
 const uhr = new THREE.Clock();
 function schleife() {
   requestAnimationFrame(schleife);
+  window.micksGestartet = true;   // läuft: kein Lade-Hinweis nötig
   const dt = Math.min(uhr.getDelta(), 0.05);
   // Vorspulen / Zurückspulen per Taste
   if (laeuft === 'vor') { ziel = Math.min(1, ziel + dt * 0.45); kassette.setzeSoll(ziel); if (ziel >= 1) laeuft = null; }
