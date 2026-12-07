@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kiki.bros.bot – Seite nicht gefunden</title>
+<script>
+  // GitHub Pages zeigt diese Seite, wenn eine Adresse nicht existiert (Fehler 404).
+  // Häufige Gründe: Großbuchstaben ("Wetter-app"), mitkopierte Zeichen ("**", ")") am Ende.
+  // 1. Versuch: Adresse "reparieren" (alles klein, Sonderzeichen am Ende weg).
+  // 2. Klappt das nicht (wir landen wieder hier), geht es direkt zur Wetter-App.
+  var basis = "/kiki-bros-bot/";
+  var pfad = decodeURIComponent(location.pathname);
+  var repariert = pfad.toLowerCase().replace(/[*)\]>.,;:!"'\s]+$/, "");
+  if (repariert !== pfad && repariert.indexOf(basis) === 0) {
+    location.replace(repariert + location.hash);
+  } else {
+    location.replace(basis + "wetter-app/" + location.hash);
+  }
+</script>
+</head>
+<body style="font-family: system-ui, sans-serif; text-align: center; padding: 40px;">
+  <p>Diese Seite gibt es nicht. Weiter zur <a href="/kiki-bros-bot/wetter-app/">kiki.bros.bot Wetter-App</a> …</p>
+</body>
+</html>
