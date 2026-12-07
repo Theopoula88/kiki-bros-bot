@@ -25,7 +25,16 @@
 
 <div class="app">
   <header>
-    <div class="logo"><img src="figuren/kiki.png" alt=""> kiki.bros.bot Wetter</div>
+    <!-- Die vier Avatare von kiki.bros.bot – jeweils einmal, ganz oben -->
+    <div class="logo">
+      <span class="avatare">
+        <img src="figuren/kiki.png" alt="Kiki" title="Kiki">
+        <img src="figuren/mick.png" alt="Mick" title="Mick">
+        <img src="figuren/joti.png" alt="Joti" title="Joti">
+        <img src="figuren/boskoti.png" alt="Biskoti" title="Biskoti">
+      </span>
+      kiki.bros.bot Wetter
+    </div>
     <div class="suche">
       <input id="such-feld" type="search" placeholder="Stadt suchen, z. B. Hamburg" autocomplete="off" aria-label="Stadt suchen">
       <button class="rund-btn" id="standort-btn" title="Mein Standort" aria-label="Mein Standort">📍</button>
@@ -89,21 +98,9 @@
     Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> ·
     Satellit: <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> ·
     Karte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><br>
-    <div class="figuren-fuss" aria-hidden="true">
-      <img src="figuren/kiki.png" alt=""><img src="figuren/mick.png" alt=""><img src="figuren/joti.png" alt=""><img src="figuren/boskoti.png" alt="">
-    </div>
     Ein Projekt von kiki.bros.bot
   </footer>
 </div>
-
-<!-- Die vier Figuren von kiki.bros.bot – dezent am rechten Rand (nur auf breiten Bildschirmen) -->
-<aside class="figuren-rand" aria-label="kiki.bros.bot">
-  <img src="figuren/kiki.png" alt="Kiki" title="Kiki">
-  <img src="figuren/mick.png" alt="Mick" title="Mick">
-  <img src="figuren/joti.png" alt="Joti" title="Joti">
-  <img src="figuren/boskoti.png" alt="Biskoti" title="Biskoti">
-  <span>kiki.bros.bot</span>
-</aside>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

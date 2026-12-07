@@ -86,7 +86,9 @@ function notizHTML(text, titel) {
 const $ = (id) => document.getElementById(id);
 const WOCHENTAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const WOCHENTAGE_LANG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-const runde = (x, stellen = 0) => (x == null || isNaN(x)) ? "–" : Number(x).toFixed(stellen).replace(".", ",");
+// Runden mit deutschem Komma. "-0" (z. B. bei -0,3 °C) wird zu "0".
+const runde = (x, stellen = 0) => (x == null || isNaN(x)) ? "–"
+  : Number(x).toFixed(stellen).replace(/^-(0(\.0+)?)$/, "$1").replace(".", ",");
 const begrenze = (x, min, max) => Math.max(min, Math.min(max, x));
 const summe = (arr) => arr.reduce((a, b) => a + (b || 0), 0);
 const mittel = (arr) => arr.length ? summe(arr) / arr.length : 0;
