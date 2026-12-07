@@ -63,7 +63,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-
 }
 .rund-btn:hover { background: rgba(255,255,255,.35); }
 .vorschlaege {
-  position: absolute; top: 52px; left: 0; right: 54px; list-style: none; margin: 0; padding: 6px;
+  position: absolute; top: 52px; left: 0; right: 108px; list-style: none; margin: 0; padding: 6px;
   background: #fff; color: var(--tinte); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
   z-index: 1000; display: none;
 }
@@ -284,3 +284,43 @@ footer { text-align: center; font-size: .75rem; opacity: .75; margin-top: 24px; 
   box-shadow: 0 2px 6px rgba(0,0,0,.2);
 }
 .avatare img:first-child { margin-left: 0; }
+
+/* ---------- 18. Windsack & Kompass (bewegt sich mit dem echten Wind) ---------- */
+.wind-anzeige {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) 62px; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.15); border-radius: 12px; padding: 8px 12px; margin-top: 14px; text-align: left;
+}
+.windsack { width: 92px; height: auto; overflow: visible; }
+.wind-text span { display: block; font-size: .75rem; opacity: .8; }
+.wind-text strong { font-size: 1.3rem; }
+.wind-text em { display: block; font-style: normal; font-size: .75rem; opacity: .8; margin-top: 2px; line-height: 1.35; }
+.kompass { width: 62px; height: 62px; }
+.kompass text { fill: currentColor; font-size: 9px; font-weight: 700; opacity: .8; }
+
+/* Jedes Stoffstück schwingt um seinen Anfang hin und her.
+   --a = Ausschlag, --d = Dauer (beides setzt das Programm passend zum Wind). */
+.flattern { transform-origin: 0 0; animation: flattern var(--d, 2s) ease-in-out infinite alternate; }
+@keyframes flattern {
+  from { transform: rotate(calc(var(--a, 4deg) * -1)); }
+  to   { transform: rotate(var(--a, 4deg)); }
+}
+/* Der Kompasspfeil zittert leicht, wie eine echte Windfahne */
+.kompass-pfeil { transform-origin: 40px 40px; animation: pendeln 3s ease-in-out infinite alternate; }
+@keyframes pendeln { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .flattern, .kompass-pfeil { animation: none; }
+}
+
+/* ---------- 19. Wetterballon beim Laden ---------- */
+.ballon { width: 54px; height: 90px; animation: steigen 2.4s ease-in-out infinite alternate; }
+@keyframes steigen {
+  from { transform: translateY(14px) rotate(-4deg); }
+  to   { transform: translateY(-14px) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .ballon { animation: none; } }
+
+/* ---------- 20. Vorlese-Knopf ---------- */
+#vorlese-btn.spricht { background: #f26b1d; border-color: #f26b1d; color: #fff; animation: sprechen 1s ease-in-out infinite alternate; }
+@keyframes sprechen { to { box-shadow: 0 0 0 6px rgba(242,107,29,.3); } }
+@media (prefers-reduced-motion: reduce) { #vorlese-btn.spricht { animation: none; } }

@@ -10,6 +10,71 @@ function detail(label, wert, extra = "") {
 }
 
 // =============================================================
+// WINDSACK – bewegt sich passend zum echten Wind
+//   speed: Windgeschwindigkeit km/h, boeen: Böen km/h,
+//   richtung: woher der Wind kommt (Grad, 0 = Nord)
+// =============================================================
+function windsackHTML(speed, boeen, richtung) {
+  // 1. Wie weit hebt sich der Sack? 0 km/h = hängt senkrecht (85°), ab 30 km/h = waagerecht (5°)
+  const neigung = 85 - begrenze(speed / 30, 0, 1) * 80;
+  // 2. Wie stark und wie schnell flattert er? Mehr Wind und Böen = schneller und kräftiger
+  const ausschlag = speed < 2 ? 1 : 3 + Math.min(boeen, 60) / 8;          // Grad pro Stück
+  const dauer = begrenze(2.6 - speed / 15, 0.45, 2.6);                     // Sekunden pro Schwung
+  // 3. Wohin zeigt er? Der Wind weht in die Gegenrichtung von "woher" (+180°).
+  //    Weht er nach Osten (rechts), zeigt der Sack nach rechts, sonst wird er gespiegelt.
+  const wohin = (richtung + 180) % 360;
+  const nachRechts = Math.sin(wohin * Math.PI / 180) >= 0;
+
+  // Der Sack besteht aus 5 Stücken (orange/weiß), die immer schmaler werden.
+  // Jedes Stück hängt am vorherigen – so entsteht eine Welle wie bei echtem Stoff.
+  const laenge = 22, hoehen = [28, 25, 22, 19, 16, 13];
+  let stueck = "";
+  for (let i = 4; i >= 0; i--) {
+    const h1 = hoehen[i] / 2, h2 = hoehen[i + 1] / 2;
+    const farbe = i % 2 === 0 ? "#f26b1d" : "#ffffff";
+    stueck = `<g class="flattern" style="animation-delay:-${(i * dauer / 5).toFixed(2)}s">
+        <polygon points="0,${-h1} ${laenge},${-h2} ${laenge},${h2} 0,${h1}" fill="${farbe}" stroke="#c9520f" stroke-width=".6"/>
+        ${stueck ? `<g transform="translate(${laenge},0)">${stueck}</g>` : ""}
+      </g>`;
+  }
+  const sack = `<svg class="windsack" viewBox="0 0 150 120" role="img"
+      aria-label="Windsack: ${runde(speed)} km/h aus ${windRichtung(richtung)}"
+      style="--a:${ausschlag.toFixed(1)}deg; --d:${dauer.toFixed(2)}s">
+      <g ${nachRechts ? "" : 'transform="translate(150,0) scale(-1,1)"'}>
+        <line x1="18" y1="14" x2="18" y2="116" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="18" cy="14" r="3.5" fill="currentColor"/>
+        <g transform="translate(18,20) rotate(${neigung.toFixed(1)})">${stueck}</g>
+      </g>
+    </svg>`;
+
+  // Kompass: Der Pfeil zeigt, wohin der Wind weht
+  const kompass = `<svg class="kompass" viewBox="0 0 80 80" role="img" aria-label="Windrichtung">
+      <circle cx="40" cy="40" r="34" fill="rgba(255,255,255,.12)" stroke="currentColor" stroke-opacity=".5"/>
+      <text x="40" y="14" text-anchor="middle">N</text><text x="70" y="44" text-anchor="middle">O</text>
+      <text x="40" y="74" text-anchor="middle">S</text><text x="10" y="44" text-anchor="middle">W</text>
+      <g transform="rotate(${wohin} 40 40)">
+        <g class="kompass-pfeil">
+          <polygon points="40,16 46,40 40,36 34,40" fill="#f26b1d"/>
+          <polygon points="40,64 46,40 40,44 34,40" fill="currentColor" opacity=".45"/>
+        </g>
+      </g>
+    </svg>`;
+
+  const beschreibung = speed < 2 ? "Windstill" : speed < 12 ? "Schwacher Wind" : speed < 29 ? "Mäßiger Wind"
+    : speed < 50 ? "Frischer bis starker Wind" : speed < 75 ? "Stürmischer Wind" : "Sturm";
+
+  return `<div class="wind-anzeige">
+      ${sack}
+      <div class="wind-text">
+        <span>Wind</span>
+        <strong>${runde(speed)} km/h</strong>
+        <em>${beschreibung}<br>aus ${windRichtung(richtung)} · Böen ${runde(boeen)} km/h</em>
+      </div>
+      ${kompass}
+    </div>`;
+}
+
+// =============================================================
 // REITER 1: JETZT
 // =============================================================
 function zeigeJetzt() {
@@ -79,9 +144,9 @@ function zeigeJetzt() {
         <div class="minmax">↑ ${runde(d.temperature_2m_max[t0])}° &nbsp; ↓ ${runde(d.temperature_2m_min[t0])}° · gefühlt ${runde(c.apparent_temperature)}°</div>
 
         ${notizHTML(tipp)}
+        ${windsackHTML(c.wind_speed_10m, c.wind_gusts_10m, c.wind_direction_10m)}
 
         <div class="details">
-          ${detail("Wind", runde(c.wind_speed_10m) + " km/h", `Böen ${runde(c.wind_gusts_10m)} · aus ${windRichtung(c.wind_direction_10m)}`)}
           ${detail("Luftfeuchte", c.relative_humidity_2m + " %")}
           ${detail("Taupunkt", runde(c.dew_point_2m, 1) + " °C", c.dew_point_2m >= 16 ? "schwül" : c.temperature_2m - c.dew_point_2m < 2 ? "Nebel möglich" : "")}
           ${detail("Luftdruck", runde(c.surface_pressure) + " hPa", tendenz)}

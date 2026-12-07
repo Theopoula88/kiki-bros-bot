@@ -38,6 +38,7 @@
     <div class="suche">
       <input id="such-feld" type="search" placeholder="Stadt suchen, z. B. Hamburg" autocomplete="off" aria-label="Stadt suchen">
       <button class="rund-btn" id="standort-btn" title="Mein Standort" aria-label="Mein Standort">📍</button>
+      <button class="rund-btn" id="vorlese-btn" title="Vorlesen" aria-label="Vorlesen">🔊</button>
       <ul class="vorschlaege" id="vorschlaege"></ul>
     </div>
   </header>
@@ -60,8 +61,26 @@
 
   <main>
     <section class="tab aktiv" id="tab-jetzt">
+      <!-- Ladeanzeige: ein kleiner Wetterballon steigt auf, bis die Daten da sind -->
       <div class="karte hinweis">
-        <p>Wetterdaten werden geladen …</p>
+        <svg class="ballon" viewBox="0 0 60 100" aria-hidden="true">
+          <defs>
+            <!-- Bunte Streifen: harte Farbwechsel im Farbverlauf -->
+            <linearGradient id="ballon-streifen" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#e5484d"/><stop offset=".2" stop-color="#e5484d"/>
+              <stop offset=".2" stop-color="#f5a623"/><stop offset=".4" stop-color="#f5a623"/>
+              <stop offset=".4" stop-color="#ffd84d"/><stop offset=".6" stop-color="#ffd84d"/>
+              <stop offset=".6" stop-color="#3fae5a"/><stop offset=".8" stop-color="#3fae5a"/>
+              <stop offset=".8" stop-color="#3b82f6"/><stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="30" cy="26" rx="20" ry="23" fill="url(#ballon-streifen)"/>
+          <ellipse cx="23" cy="16" rx="5" ry="7" fill="#fff" opacity=".35"/>  <!-- Glanzpunkt -->
+          <path d="M23 46 L30 52 L37 46 Z" fill="#6a3fd8"/>
+          <path d="M30 52 Q26 64 30 74 Q34 84 30 92" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+          <rect x="25" y="90" width="10" height="7" rx="1.5" fill="#f26b1d"/>
+        </svg>
+        <p>Wetterballon unterwegs – Daten werden geladen …</p>
       </div>
     </section>
     <section class="tab" id="tab-morgen"></section>
@@ -111,5 +130,6 @@
 <script src="js/karte.js"></script>       <!-- Radar- und Satellitenkarte -->
 <script src="js/tagebuch.js"></script>    <!-- Wetter-Tagebuch -->
 <script src="js/app.js"></script>         <!-- Laden, Suche, Reiter, Start -->
+<script src="js/vorlesen.js"></script>    <!-- Vorlese-Knopf (Sprachausgabe) -->
 </body>
 </html>
