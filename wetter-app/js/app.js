@@ -130,14 +130,48 @@ $("such-feld").addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", (e) => { if (!e.target.closest(".suche")) schliesseVorschlaege(); });
 
+// Wir fragen ZWEI Ortsverzeichnisse gleichzeitig:
+//  1. Open-Meteo (GeoNames) – gut für Städte, liefert Land und Bundesland
+//  2. Photon (OpenStreetMap) – findet auch kleine Dörfer, Gemeinden und Postleitzahlen
+// Beide sind kostenlos und brauchen keinen API-Schlüssel.
+const ORTS_ARTEN = ["city", "town", "village", "hamlet", "suburb", "municipality", "administrative",
+  "postcode", "locality", "borough", "quarter", "neighbourhood", "isolated_dwelling"];
+
+async function sucheOpenMeteo(text) {
+  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=6&language=de`);
+  return (await r.json()).results || [];
+}
+async function suchePhoton(text) {
+  const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(text)}&lang=de&limit=10`);
+  const d = await r.json();
+  return (d.features || [])
+    .filter((f) => ORTS_ARTEN.includes(f.properties.osm_value))   // nur Orte, keine Straßen oder Tankstellen
+    .map((f) => {
+      const p = f.properties;
+      const istPLZ = p.osm_value === "postcode";
+      return {
+        name: istPLZ ? `PLZ ${p.name}` : p.name,
+        admin1: [p.county, p.state].filter(Boolean).join(", "),
+        country: p.country,
+        latitude: +f.geometry.coordinates[1].toFixed(4),    // GeoJSON speichert [Länge, Breite]
+        longitude: +f.geometry.coordinates[0].toFixed(4),
+      };
+    });
+}
+
 async function sucheStadt(text) {
-  try {
-    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(text)}&count=6&language=de`);
-    const d = await r.json();
-    treffer = d.results || [];
-    markiert = -1;
-    zeigeVorschlaege();
-  } catch { zeigeFehler("Suche gerade nicht möglich."); }
+  const [a, b] = await Promise.allSettled([sucheOpenMeteo(text), suchePhoton(text)]);
+  if (a.status === "rejected" && b.status === "rejected") return zeigeFehler("Suche gerade nicht möglich.");
+  const liste = [...(a.value || [])];
+  // Photon-Treffer nur dazunehmen, wenn derselbe Ort nicht schon in der Liste ist (gleicher Name, < ~5 km entfernt)
+  for (const t of b.value || []) {
+    const doppelt = liste.some((x) => x.name === t.name &&
+      Math.abs(x.latitude - t.latitude) < 0.05 && Math.abs(x.longitude - t.longitude) < 0.05);
+    if (!doppelt) liste.push(t);
+  }
+  treffer = liste.slice(0, 8);
+  markiert = -1;
+  zeigeVorschlaege();
 }
 function zeigeVorschlaege() {
   const liste = $("vorschlaege");
