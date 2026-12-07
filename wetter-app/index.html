@@ -13,6 +13,21 @@
 <meta name="apple-mobile-web-app-title" content="Kiki-Wetter">
 <title>kiki.bros.bot – Wetter</title>
 
+<!-- Linkvorschau: So sieht der Link aus, wenn man ihn in WhatsApp, Signal, E-Mail usw. verschickt.
+     Die Adressen müssen vollständig sein (mit https://), sonst finden die Messenger das Bild nicht. -->
+<meta name="description" content="Wetter-App mit Kiki, Mick, Joti und Biskoti: Vorhersage, Regenradar, Pollen, Sonne & Mond, Warnungen und Kinder-Modus. Kostenlos für Handy und Laptop.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="kiki.bros.bot">
+<meta property="og:title" content="kiki.bros.bot Wetter">
+<meta property="og:description" content="Wetter, Radar, Pollen, Astro & Kinder-Modus – kostenlos für Handy und Laptop.">
+<meta property="og:url" content="https://theopoula88.github.io/kiki-bros-bot/wetter-app/">
+<meta property="og:image" content="https://theopoula88.github.io/kiki-bros-bot/wetter-app/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Die vier Avatare von kiki.bros.bot über dem Schriftzug kiki.bros.bot Wetter">
+<meta name="twitter:card" content="summary_large_image">
+
 <!-- Leaflet = kostenlose Kartenbibliothek für das Regenradar.
      "integrity" prüft, dass die Datei nicht manipuliert wurde. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -36,6 +51,8 @@
       kiki.bros.bot Wetter
     </div>
     <button class="modus-btn" id="kinder-btn" aria-pressed="false">Kinder-Modus</button>
+    <!-- Wird nur angezeigt, wenn man die App installieren kann (siehe js/installieren.js) -->
+    <button class="modus-btn install-btn" id="install-btn" hidden>📲 App installieren</button>
     <div class="suche">
       <input id="such-feld" type="search" placeholder="Ort oder Postleitzahl" autocomplete="off" aria-label="Ort oder Postleitzahl suchen">
       <button class="rund-btn" id="standort-btn" title="Mein Standort" aria-label="Mein Standort">📍</button>
@@ -127,6 +144,12 @@
   </footer>
 </div>
 
+<!-- Fenster mit der Installations-Anleitung (Inhalt kommt aus js/installieren.js) -->
+<dialog id="install-dialog" aria-labelledby="install-titel">
+  <div id="install-inhalt"></div>
+  <button class="knopf voll" id="install-schliessen">Verstanden</button>
+</dialog>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <!-- Unsere eigenen Programmteile – Reihenfolge ist wichtig! -->
@@ -138,5 +161,6 @@
 <script src="js/kinder.js"></script>      <!-- Kinder-Modus mit einfacher Sprache -->
 <script src="js/app.js"></script>         <!-- Laden, Suche, Reiter, Start -->
 <script src="js/vorlesen.js"></script>    <!-- Vorlese-Knopf (Sprachausgabe) -->
+<script src="js/installieren.js"></script> <!-- Knopf "App installieren" -->
 </body>
 </html>
