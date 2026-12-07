@@ -1,0 +1,159 @@
+/* =====================================================================
+   Micks AutoMix – Gestaltung
+   Dunkler "Showroom"-Look wie bei Luxus-Konfiguratoren, Akzent Orange
+   ===================================================================== */
+:root {
+  --bg: #0b0d11;
+  --flaeche: #151820;
+  --flaeche2: #1d212b;
+  --linie: #2c313d;
+  --text: #e9ecf2;
+  --text2: #9aa3b2;
+  --akzent: #ff7a1a;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+  display: flex; flex-direction: column;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- Kopfzeile ---------- */
+.kopf {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 18px; border-bottom: 1px solid var(--linie); background: #0e1015;
+}
+.logo { font-size: 1.5rem; letter-spacing: .02em; }
+.logo-micks { font-weight: 300; }
+.logo-mix { font-weight: 800; color: var(--akzent); margin-left: 4px; }
+.modell-label { display: flex; align-items: center; gap: 10px; color: var(--text2); font-size: .9rem; }
+#modellWahl {
+  background: var(--flaeche2); color: var(--text); border: 1px solid var(--linie);
+  border-radius: 8px; padding: 8px 10px; font-size: .95rem; max-width: 60vw;
+}
+
+/* ---------- Grundlayout ---------- */
+.layout { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+.buehne {
+  position: relative; overflow: hidden; min-height: 420px;
+  background: radial-gradient(ellipse at 50% 40%, #2a303c 0%, #12151b 60%, #0b0d11 100%);
+}
+.buehne canvas { display: block; }
+.beschriftungen { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---------- Karten ---------- */
+.karte {
+  position: absolute; z-index: 5;
+  background: rgba(17, 20, 26, .82); backdrop-filter: blur(8px);
+  border: 1px solid var(--linie); border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.modell-info { top: 14px; left: 14px; width: 280px; font-size: .85rem; }
+.mi-marke { color: var(--akzent); text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 700; }
+.mi-modell { font-size: 1.35rem; font-weight: 700; margin: 2px 0 10px; }
+.mi-zeilen { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+.mi-zeilen span { color: var(--text2); }
+.mi-teile { margin-top: 10px; color: var(--text2); font-size: .8rem; }
+
+.teil-info { left: 14px; bottom: 14px; width: 320px; max-height: calc(100% - 28px); overflow: auto; font-size: .88rem; line-height: 1.45; }
+.teil-info img { width: 100%; height: 170px; object-fit: contain; background: radial-gradient(circle, #2b313d, #161920); border-radius: 8px; }
+.teil-info h3 { margin: 2px 0 6px; font-size: 1.1rem; }
+.teil-info p { margin: 6px 0; }
+.ti-kat { margin-top: 10px; color: var(--akzent); font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.ti-wichtig { background: rgba(255,122,26,.12); border: 1px solid rgba(255,122,26,.4); border-radius: 8px; padding: 6px 8px; font-size: .8rem; }
+.ti-tipp-titel { color: var(--text2); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; margin-top: 12px !important; }
+.ti-tipp { background: var(--flaeche2); border-radius: 8px; padding: 8px 10px; }
+.zu { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.5); border: 0; border-radius: 50%; width: 28px; height: 28px; z-index: 1; }
+
+.tooltip {
+  position: absolute; z-index: 6; pointer-events: none;
+  background: #000c; padding: 4px 8px; border-radius: 6px; font-size: .8rem; white-space: nowrap;
+}
+
+/* ---------- Beschriftungen an den Teilen ---------- */
+.label {
+  pointer-events: auto; cursor: pointer;
+  font-size: 11px; padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+  background: rgba(20, 23, 30, .85); border: 1px solid #3a4150; color: #dfe3ea;
+  transform: translateY(-4px);
+}
+.label.wichtig { border-color: rgba(255,122,26,.7); }
+.label.wichtig::before { content: "🔧 "; }
+.label.aktiv { background: var(--akzent); color: #111; border-color: var(--akzent); font-weight: 700; }
+
+/* ---------- Werkzeugleiste ---------- */
+.werkzeuge { position: absolute; top: 14px; right: 14px; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.werkzeuge button {
+  background: rgba(17,20,26,.82); border: 1px solid var(--linie); border-radius: 8px; padding: 7px 10px; font-size: .82rem;
+}
+.werkzeuge button:hover, .werkzeuge button.aktiv { border-color: var(--akzent); }
+
+/* ---------- Kassettendeck ---------- */
+.kassetten-deck {
+  position: absolute; z-index: 5; right: 14px; bottom: 14px; width: 300px;
+  background: linear-gradient(#22262f, #14171d); border: 1px solid var(--linie); border-radius: 16px;
+  padding: 12px 12px 8px; box-shadow: 0 14px 40px #0009;
+}
+.kassette { width: 100%; display: block; cursor: grab; touch-action: none; user-select: none; outline: none; }
+.kassette.dreht { cursor: grabbing; }
+.kassette:focus-visible { filter: drop-shadow(0 0 4px var(--akzent)); }
+.kassette .wickel { fill: #3b2a1e; stroke: #24180f; stroke-width: 1; }
+.k-titel { font: 800 17px system-ui, sans-serif; fill: #1b1d22; letter-spacing: .06em; }
+.k-seite { font: 700 12px system-ui, sans-serif; fill: #ff7a1a; }
+.k-klein { font: 600 9.5px system-ui, sans-serif; fill: #6b6457; }
+.k-zaehler { font: 700 12px ui-monospace, Consolas, monospace; fill: #ff7a1a; letter-spacing: .2em; }
+.deck-tasten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.deck-tasten button {
+  background: linear-gradient(#3a404c, #262a33); border: 1px solid #4a505c; border-bottom-width: 3px; border-radius: 6px;
+  padding: 6px 0 4px; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; line-height: 1.1;
+}
+.deck-tasten button:active { border-bottom-width: 1px; transform: translateY(2px); }
+.deck-tasten small { font-size: .62rem; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; }
+.deck-hinweis { margin: 6px 0 0; font-size: .7rem; color: var(--text2); text-align: center; }
+
+/* ---------- Konfigurator-Panel ---------- */
+.panel { background: var(--flaeche); border-left: 1px solid var(--linie); display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px; border-bottom: 1px solid var(--linie); }
+.tab { background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 8px 4px; color: var(--text2); font-size: .88rem; }
+.tab.aktiv { background: var(--flaeche2); border-color: var(--linie); color: var(--text); }
+.tabinhalt { padding: 6px 16px 16px; overflow: auto; flex: 1; }
+.tabinhalt h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text2); margin: 18px 0 8px; font-weight: 600; }
+.farben { display: flex; flex-wrap: wrap; gap: 8px; }
+.farbfeld { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #ffffff22; box-shadow: inset 0 -6px 10px #0005; }
+.farbfeld.aktiv { outline: 2px solid var(--akzent); outline-offset: 3px; }
+.farbwahl { width: 34px; height: 34px; border: 0; padding: 0; background: none; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--flaeche2); border: 1px solid var(--linie); border-radius: 999px; padding: 6px 12px; font-size: .85rem; }
+.chip.aktiv { border-color: var(--akzent); color: var(--akzent); }
+.schalter { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; font-size: .92rem; cursor: pointer; }
+.schalter input { accent-color: var(--akzent); width: 18px; height: 18px; }
+#dachFarbenZeile[hidden] { display: none; }
+input[type=range] { width: 100%; accent-color: var(--akzent); }
+#tieferWert { color: var(--akzent); text-transform: none; letter-spacing: 0; }
+.leise { margin-top: 22px; background: none; border: 1px solid var(--linie); border-radius: 8px; padding: 8px 12px; color: var(--text2); width: 100%; }
+.hinweis { color: var(--text2); font-size: .85rem; }
+#teileListe h4 { margin: 16px 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--akzent); }
+.teil-eintrag {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  background: none; border: 0; border-radius: 6px; padding: 6px 8px; font-size: .88rem; color: var(--text);
+}
+.teil-eintrag:hover { background: var(--flaeche2); }
+.teil-eintrag.aktiv { background: rgba(255,122,26,.15); color: var(--akzent); }
+.punkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--akzent); flex: none; }
+.fuss { padding: 10px 16px; font-size: .7rem; color: #6b7382; border-top: 1px solid var(--linie); line-height: 1.4; }
+
+/* ---------- Handy / Tablet ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: 62vh auto; }
+  .panel { border-left: 0; border-top: 1px solid var(--linie); }
+  .modell-info { width: auto; right: 14px; padding: 8px 12px; }
+  .mi-zeilen, .mi-teile { display: none; }
+  .werkzeuge { top: auto; bottom: 14px; left: 14px; right: auto; flex-direction: column; }
+  .kassetten-deck { width: 200px; padding: 8px; }
+  .deck-hinweis { display: none; }
+  .teil-info { width: auto; right: 14px; bottom: 14px; top: 70px; z-index: 7; }
+  .tabs { grid-template-columns: repeat(6, auto); overflow-x: auto; }
+}

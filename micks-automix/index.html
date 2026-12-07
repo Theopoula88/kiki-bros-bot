@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micks AutoMix</title>
+<meta name="description" content="Echte Autos ab 2000 in 3D: zerlegen, Einzelteile verstehen und nach Wunsch konfigurieren.">
+<link rel="stylesheet" href="style.css">
+<!-- Three.js (3D-Bibliothek) wird aus dem Internet geladen -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="kopf">
+  <div class="logo"><span class="logo-micks">Micks</span><span class="logo-mix">AutoMix</span></div>
+  <label class="modell-label">Modell
+    <select id="modellWahl" aria-label="Auto auswählen"></select>
+  </label>
+</header>
+
+<main class="layout">
+  <!-- 3D-Bühne -->
+  <section id="buehne" class="buehne">
+    <div id="modellInfo" class="karte modell-info"></div>
+    <div id="tooltip" class="tooltip" hidden></div>
+
+    <!-- Infokarte für ein angeklicktes Teil -->
+    <article id="teilInfo" class="karte teil-info" hidden>
+      <button id="tiZu" class="zu" aria-label="Schließen">✕</button>
+      <img id="tiBild" alt="Bild des Teils">
+      <div id="tiKat" class="ti-kat"></div>
+      <h3 id="tiName"></h3>
+      <p id="tiWichtig" class="ti-wichtig">🔧 Werkstatt-relevant – das solltest du kennen</p>
+      <p id="tiWas"></p>
+      <p class="ti-tipp-titel">Wartung &amp; Reparatur</p>
+      <p id="tiTipp" class="ti-tipp"></p>
+    </article>
+
+    <!-- Werkzeugleiste -->
+    <div class="werkzeuge">
+      <button id="btnDrehen" title="Auto automatisch drehen">⟳ Drehen</button>
+      <button id="btnLabels" title="Beschriftungen umschalten">🏷️ Wichtige Teile</button>
+      <button id="btnAnsicht" title="Kamera zurücksetzen">⌂ Ansicht</button>
+      <button id="btnFoto" title="Bild speichern">📷 Foto</button>
+    </div>
+
+    <!-- Kassette: drehen = zerlegen / zusammenbauen -->
+    <div class="kassetten-deck">
+      <div id="kassetteBox"></div>
+      <div class="deck-tasten">
+        <button id="kZurueck" title="Zusammenbauen">⏪<small>zusammen</small></button>
+        <button id="kStopp" title="Anhalten">⏸<small>stopp</small></button>
+        <button id="kVor" title="Zerlegen">⏩<small>zerlegen</small></button>
+      </div>
+      <p class="deck-hinweis">An einer Spule drehen (Maus, Finger oder Mausrad)</p>
+    </div>
+  </section>
+
+  <!-- Konfigurator -->
+  <aside class="panel">
+    <nav class="tabs">
+      <button class="tab aktiv" data-ziel="tLack">Lack</button>
+      <button class="tab" data-ziel="tFelgen">Felgen</button>
+      <button class="tab" data-ziel="tInnen">Innen</button>
+      <button class="tab" data-ziel="tLicht">Licht</button>
+      <button class="tab" data-ziel="tExtras">Bodykit</button>
+      <button class="tab" data-ziel="tTeile">Teile</button>
+    </nav>
+
+    <section id="tLack" class="tabinhalt">
+      <h3>Lackfarbe</h3>
+      <div id="lackFarben" class="farben" data-schluessel="lack"></div>
+      <h3>Oberfläche</h3>
+      <div id="lackFinish" class="chips" data-schluessel="finish"></div>
+      <label class="schalter"><input type="checkbox" id="kontrastDach"> Kontrastdach</label>
+      <div id="dachFarbenZeile"><div id="dachFarben" class="farben" data-schluessel="dachFarbe"></div></div>
+    </section>
+
+    <section id="tFelgen" class="tabinhalt" hidden>
+      <h3>Felgendesign</h3>
+      <div id="felgeDesign" class="chips" data-schluessel="felgeDesign"></div>
+      <h3>Größe</h3>
+      <div id="felgeZoll" class="chips" data-schluessel="zoll"></div>
+      <h3>Felgenfarbe</h3>
+      <div id="felgeFarbe" class="chips" data-schluessel="felgeFarbe"></div>
+      <h3>Bremssättel</h3>
+      <div id="sattelFarben" class="farben" data-schluessel="sattel"></div>
+    </section>
+
+    <section id="tInnen" class="tabinhalt" hidden>
+      <h3>Material der Sitze &amp; Lenkrad</h3>
+      <div id="innenMaterial" class="chips" data-schluessel="innenMaterial"></div>
+      <h3>Farbe</h3>
+      <div id="innenFarben" class="farben" data-schluessel="innenFarbe"></div>
+      <h3>Ziernaht</h3>
+      <div id="nahtFarben" class="farben" data-schluessel="naht"></div>
+      <h3>Dekorleisten</h3>
+      <div id="dekor" class="chips" data-schluessel="dekor"></div>
+    </section>
+
+    <section id="tLicht" class="tabinhalt" hidden>
+      <label class="schalter"><input type="checkbox" id="lichtAn"> Licht eingeschaltet</label>
+      <h3>Scheinwerfer</h3>
+      <div id="lichtArt" class="chips" data-schluessel="licht"></div>
+      <h3>Rückleuchten</h3>
+      <div id="ruecklicht" class="chips" data-schluessel="ruecklicht"></div>
+      <h3>Scheibentönung</h3>
+      <div id="toenung" class="chips" data-schluessel="toenung"></div>
+    </section>
+
+    <section id="tExtras" class="tabinhalt" hidden>
+      <h3>Spoiler</h3>
+      <div id="spoiler" class="chips" data-schluessel="spoiler"></div>
+      <h3>Aerodynamik-Teile</h3>
+      <label class="schalter"><input type="checkbox" id="splitter"> Frontsplitter</label>
+      <label class="schalter"><input type="checkbox" id="schweller"> Seitenschweller</label>
+      <label class="schalter"><input type="checkbox" id="diffusor"> Heckdiffusor</label>
+      <h3>Farbe der Anbauteile</h3>
+      <div id="kitFarbe" class="chips" data-schluessel="kitFarbe"></div>
+      <h3>Tieferlegung <span id="tieferWert">0 cm</span></h3>
+      <input type="range" id="tiefer" min="0" max="5" step="1" value="0">
+      <button id="btnReset" class="leise">Alles auf Standard zurücksetzen</button>
+    </section>
+
+    <section id="tTeile" class="tabinhalt" hidden>
+      <p class="hinweis">Klick auf ein Teil – im 3D-Bild oder hier in der Liste. <span class="punkt"></span> = wichtig für Wartung &amp; Reparatur.</p>
+      <div id="teileListe"></div>
+    </section>
+
+    <footer class="fuss">
+      Inoffizielles Lernprojekt. Keine Verbindung zu den genannten Herstellern;
+      Markennamen gehören ihren Inhabern. Die 3D-Modelle sind vereinfachte Nachbauten
+      anhand der echten Maße und Bauform.
+    </footer>
+  </aside>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
