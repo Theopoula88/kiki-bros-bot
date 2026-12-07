@@ -29,6 +29,9 @@ export const LEXIKON = {
   seitenscheibe: { kat: 'Karosserie', was: 'Seitenscheibe aus Einscheiben-Sicherheitsglas: Sie zerfällt bei Bruch in kleine, stumpfe Krümel.', tipp: 'Tönungsfolie vorne ist in Deutschland nur sehr eingeschränkt erlaubt, hinten mit Prüfzeichen ja.' },
   spiegel: { kat: 'Karosserie', was: 'Außenspiegel, meist mit Heizung, elektrischer Verstellung und Blinker.', tipp: 'Das Spiegelglas lässt sich meistens einzeln austauschen.' },
   wischer: { kat: 'Karosserie', was: 'Scheibenwischer mit Gummi-Wischblättern.', tipp: 'Wischblätter etwa einmal im Jahr wechseln – Schlieren sind das Zeichen dafür.' },
+  sideblade: { kat: 'Karosserie', was: 'Sideblade: das farblich abgesetzte Seitenteil hinter der Tür. Es leitet Luft zum Mittelmotor.', tipp: 'Lässt sich in Kontrastfarbe oder Carbon bestellen – reine Optik plus Luftführung.' },
+  clinie: { kat: 'Karosserie', was: 'C-Linie: die geschwungene Leiste an der Flanke, ein Erkennungszeichen des Designs.', tipp: 'Meist aus poliertem Aluminium oder Carbon – mit weichem Tuch pflegen.' },
+  lufthutze: { kat: 'Karosserie', was: 'Lufthutzen auf dem Dach: saugen viel Luft für den Motor und die Kühlung an.', tipp: 'Gitter regelmäßig von Laub und Insekten befreien.' },
   grill: { kat: 'Karosserie', was: 'Kühlergrill: lässt den Fahrtwind an den Kühler.', tipp: 'Insekten und Laub vor dem Kühler regelmäßig entfernen.' },
 
   // ---------- Motor & Antrieb ----------

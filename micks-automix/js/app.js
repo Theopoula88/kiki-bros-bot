@@ -10,7 +10,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { AUTOS } from './autos.js';
 import { LEXIKON, KATEGORIEN } from './lexikon.js';
 import { baueAuto } from './bauplan.js';
@@ -22,10 +21,12 @@ const $ = sel => document.querySelector(sel);
 // ---------------------------------------------------------------------
 //  Einstellungen – werden im Browser gespeichert (localStorage)
 // ---------------------------------------------------------------------
+const ZOOM = 0.95;   // so weit fährt die Kamera beim Zerlegen zurück
 const STANDARD = {
   autoId: 'golf5', lack: '#1d4ed8', finish: 'metallic', kontrastDach: false, dachFarbe: '#0d0d0f',
   felgeDesign: 'fuenf', zoll: 18, felgeFarbe: 'silber', sattel: '#c1121f',
-  innenMaterial: 'leder', innenFarbe: '#1c1c1e', naht: '#c1121f', dekor: 'carbon',
+  innenMaterial: 'leder', innenFarbe: '#1c1c1e', innenFarbe2: '#1c1c1e', naht: '#c1121f', dekor: 'carbon',
+  sitzForm: 'sport', lenkradForm: 'sport', lenkradMaterial: 'wie', akzent: 'silber',
   licht: 'led', ruecklicht: 'rot', lichtAn: true, toenung: 'leicht',
   spoiler: 'keiner', splitter: false, schweller: false, diffusor: false, kitFarbe: 'carbon', tiefer: 0,
 };
@@ -35,7 +36,7 @@ if (!AUTOS.find(a => a.id === cfg.autoId)) cfg.autoId = STANDARD.autoId;
 const speichern = () => localStorage.setItem('micks-automix', JSON.stringify(cfg));
 
 // Diese Einstellungen verändern die Form -> Auto muss neu gebaut werden
-const NEU_BAUEN = ['autoId', 'felgeDesign', 'zoll', 'spoiler', 'splitter', 'schweller', 'diffusor', 'kontrastDach'];
+const NEU_BAUEN = ['autoId', 'sitzForm', 'lenkradForm', 'felgeDesign', 'zoll', 'spoiler', 'splitter', 'schweller', 'diffusor', 'kontrastDach'];
 
 // ---------------------------------------------------------------------
 //  1. Bühne
@@ -49,9 +50,20 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 buehne.appendChild(renderer.domElement);
 
-const beschriftung = new CSS2DRenderer();
-beschriftung.domElement.className = 'beschriftungen';
-buehne.appendChild(beschriftung.domElement);
+// Ebenen für Beschriftungen: Linien (SVG) und Schrift (HTML)
+const linienSchicht = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+linienSchicht.classList.add('linien');
+buehne.appendChild(linienSchicht);
+const labelSchicht = document.createElement('div');
+labelSchicht.className = 'beschriftungen';
+buehne.appendChild(labelSchicht);
+
+// Carbon-Hintergrund: ein Lichtschein folgt der Maus
+buehne.addEventListener('pointermove', ev => {
+  const r = buehne.getBoundingClientRect();
+  buehne.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+  buehne.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+});
 
 const szene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -121,6 +133,35 @@ const mat = {
   lichtV: std({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2 }),
   lichtH: std({ color: 0x6a0000, emissive: 0xff1a1a, emissiveIntensity: 2 }),
   kit: phy({ color: 0xffffff }),
+  // neu: für die runde Karosserie und die Modell-Merkmale
+  innen2: phy({ color: cfg.innenFarbe2, roughness: 0.55 }),   // Sitzmitte
+  lenkrad: phy({ color: cfg.innenFarbe, roughness: 0.55 }),
+  schale: phy({ color: 0xffffff, roughness: 0.3, clearcoat: 1 }), // Rückseite Schalensitz
+  akzent: phy({ color: 0xc9ccd1, metalness: 1, roughness: 0.25 }),  // Sideblade / C-Linie
+  radhaus: std({ color: 0x0a0a0b, roughness: 0.95, side: THREE.DoubleSide }),
+  griff: std({ color: 0xc4c8ce, metalness: 1, roughness: 0.3 }),
+  schwarzGlanz: phy({ color: 0x050505, roughness: 0.15, clearcoat: 1 }),
+  glasKlar: phy({ color: 0x9fb4c4, metalness: 0.1, roughness: 0.03, transparent: true, opacity: 0.22, side: THREE.DoubleSide }),
+  felgeInnen: std({ color: 0x2a2c30, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide }),
+};
+
+// Innenraum-Material (Stoff, Leder …) auf ein Material übertragen
+function innenStoff(m, art, farbe) {
+  m.map = tex[art === 'nappa' ? 'leder' : art];
+  m.roughness = { leder: 0.5, nappa: 0.38, stoff: 0.95, alcantara: 1, carbon: 0.3 }[art];
+  m.metalness = art === 'carbon' ? 0.2 : 0;
+  m.clearcoat = art === 'carbon' ? 1 : 0;
+  m.sheen = art === 'alcantara' || art === 'stoff' ? 0.6 : 0;
+  m.sheenColor.set(0xffffff);
+  m.color.set(art === 'carbon' ? '#ffffff' : farbe);
+  m.needsUpdate = true;
+}
+const AKZENTE = {
+  silber: { name: 'Silber', color: '#c9ccd1', metalness: 1, roughness: 0.25 },
+  carbon: { name: 'Carbon', color: '#ffffff', metalness: 0.2, roughness: 0.3 },
+  schwarz: { name: 'Schwarz glanz', color: '#0a0a0a', metalness: 0.1, roughness: 0.2 },
+  rot: { name: 'Rot', color: '#b3121b', metalness: 0.5, roughness: 0.3 },
+  lack: { name: 'Wagenfarbe', color: null, metalness: 0.6, roughness: 0.3 },
 };
 
 const FINISH = {
@@ -147,14 +188,19 @@ function materialienAktualisieren() {
   mat.felge.color.set(ff.color); mat.felge.metalness = ff.metalness; mat.felge.roughness = ff.roughness;
   mat.sattel.color.set(cfg.sattel);
   // Innenraum-Material
-  const im = cfg.innenMaterial;
-  mat.innen.map = tex[im === 'nappa' ? 'leder' : im];
-  mat.innen.roughness = { leder: 0.5, nappa: 0.38, stoff: 0.95, alcantara: 1 }[im];
-  mat.innen.sheen = im === 'alcantara' || im === 'stoff' ? 0.6 : 0;
-  mat.innen.sheenColor.set(0xffffff);
-  mat.innen.color.set(cfg.innenFarbe);
-  mat.innen.needsUpdate = true;
+  innenStoff(mat.innen, cfg.innenMaterial, cfg.innenFarbe);
+  innenStoff(mat.innen2, cfg.innenMaterial, cfg.innenFarbe2);
+  innenStoff(mat.lenkrad, cfg.lenkradMaterial === 'wie' ? cfg.innenMaterial : cfg.lenkradMaterial, cfg.innenFarbe);
   mat.naht.color.set(cfg.naht);
+  // Schalensitz-Rückseite in Carbon
+  mat.schale.map = tex.carbon; mat.schale.needsUpdate = true;
+  // Akzent (Sideblade, C-Linie)
+  const ak = AKZENTE[cfg.akzent] || AKZENTE.silber;
+  mat.akzent.map = cfg.akzent === 'carbon' ? tex.carbon : null;
+  mat.akzent.color.set(ak.color || cfg.lack);
+  mat.akzent.metalness = ak.metalness; mat.akzent.roughness = ak.roughness;
+  mat.akzent.clearcoat = 1;
+  mat.akzent.needsUpdate = true;
   // Dekor
   const d = cfg.dekor;
   mat.dekor.map = d === 'klavierlack' ? null : tex[d];
@@ -188,7 +234,7 @@ let labelModus = 'wichtig';  // wichtig | alle | aus
 function autoBauen() {
   if (auto) {
     szene.remove(auto.wurzel);
-    auto.teile.forEach(t => t.label && t.obj.remove(t.label));
+    auto.teile.forEach(t => t.label && t.label.remove());
     auto.wurzel.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
   }
   ausgewaehlt = null;
@@ -204,11 +250,12 @@ function autoBauen() {
     const div = document.createElement('div');
     div.className = 'label' + (lex.wichtig ? ' wichtig' : '');
     div.textContent = t.name;
+    div.hidden = true;
     div.addEventListener('pointerdown', ev => { ev.stopPropagation(); auswaehlen(t); });
-    t.label = new CSS2DObject(div);
-    t.label.position.copy(t.mitte);
-    t.label.visible = false;
-    t.obj.add(t.label);
+    div.addEventListener('pointerenter', () => { hover = t; hervorheben(t, true); });
+    div.addEventListener('pointerleave', () => { if (t !== ausgewaehlt) hervorheben(t, false); hover = null; });
+    labelSchicht.appendChild(div);
+    t.label = div;
   }
   modellInfoZeigen(daten);
   teileListeZeigen();
@@ -238,13 +285,78 @@ function explosionAnwenden(e) {
     t.obj.position.copy(t.basis).addScaledVector(t.weg, g);
   }
   auto.wurzel.position.y = g * 1.0 * (auto.masse.L / 4.4);   // beim Zerlegen schwebt alles etwas hoch
+  $('#modellInfo').classList.toggle('klein', e > 0.3);          // Infokarte beim Zerlegen verkleinern
   // Beschriftungen ein-/ausblenden
   for (const t of auto.teile) {
     const zeigen = t === ausgewaehlt ||
       (e > 0.35 && (labelModus === 'alle' || (labelModus === 'wichtig' && t.lex.wichtig && t.haupt)));
-    t.label.visible = zeigen;
-    t.label.element.classList.toggle('aktiv', t === ausgewaehlt);
+    t.zeigen = zeigen;
+    t.label.hidden = !zeigen;
+    t.label.classList.toggle('aktiv', t === ausgewaehlt);
   }
+}
+
+// ---------------------------------------------------------------------
+//  Beschriftungen mit Linien: Schrift steht ordentlich in zwei Spalten
+//  links und rechts vom Auto, eine Linie zeigt genau auf das Teil.
+// ---------------------------------------------------------------------
+const ZEILE = 23;   // Abstand zwischen zwei Beschriftungen (Pixel)
+function beschriftungenZeichnen() {
+  if (!auto) return;
+  const w = buehne.clientWidth, h = buehne.clientHeight;
+  const liste = [];
+  const v = new THREE.Vector3();
+  for (const t of auto.teile) {
+    if (!t.zeigen) continue;
+    v.copy(t.mitte); t.obj.localToWorld(v); v.project(kamera);
+    if (v.z > 1) { t.label.hidden = true; continue; }
+    liste.push({ t, x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h });
+  }
+  if (!liste.length) { linienSchicht.innerHTML = ''; return; }
+  // Mitte des Autos auf dem Bildschirm
+  v.set(0, auto.masse.H / 2, 0); auto.wurzel.localToWorld(v); v.project(kamera);
+  const mx = (v.x + 1) / 2 * w;
+  // Freien Platz bestimmen: Schrift soll nicht über Infokarte, Knöpfe oder Kassette laufen
+  const bRect = buehne.getBoundingClientRect();
+  const unterkante = sel => { const r = $(sel).getBoundingClientRect(); return r.height ? r.bottom - bRect.top : 0; };
+  const oberkante = sel => { const r = $(sel).getBoundingClientRect(); return r.height ? r.top - bRect.top : h; };
+  const oben = Math.max(24, unterkante('#modellInfo') + 16);
+  let svg = '';
+  for (const seite of [-1, 1]) {
+    const unten = Math.min(h - 16, oberkante(seite < 0 ? '.werkzeuge' : '.kassetten-deck') - 14);
+    let spalte = liste.filter(i => (seite < 0 ? i.x < mx : i.x >= mx));
+    // Passen nicht alle hin? Dann zuerst ausgewähltes und wichtige Teile, der Rest bleibt verborgen
+    const platz = Math.max(1, Math.floor((unten - oben) / ZEILE) + 1);
+    if (spalte.length > platz) {
+      const rang = i => (i.t === ausgewaehlt ? 0 : i.t.lex.wichtig ? 1 : 2);
+      spalte.sort((a, b) => rang(a) - rang(b));
+      for (const i of spalte.slice(platz)) i.t.label.hidden = true;
+      spalte = spalte.slice(0, platz);
+    }
+    spalte.sort((a, b) => a.y - b.y);
+    if (!spalte.length) continue;
+    // senkrecht verteilen, ohne Überlappung
+    let y = oben;
+    for (const i of spalte) { i.ly = Math.max(i.y, y); y = i.ly + ZEILE; }
+    let max = unten;
+    for (let j = spalte.length - 1; j >= 0; j--) { spalte[j].ly = Math.min(spalte[j].ly, max); max = spalte[j].ly - ZEILE; }
+    // Spalte etwas neben dem äußersten Teil
+    const rand = seite < 0 ? Math.min(...spalte.map(i => i.x)) - 60 : Math.max(...spalte.map(i => i.x)) + 60;
+    for (const i of spalte) i.t.label.hidden = false;
+    const breit = Math.max(...spalte.map(i => i.t.label.offsetWidth)) + 8;   // längste Beschriftung
+    const lx = seite < 0 ? Math.max(breit, rand) : Math.min(w - breit, rand);
+    for (const i of spalte) {
+      const el = i.t.label;
+      el.style.left = lx + 'px';
+      el.style.top = i.ly + 'px';
+      el.style.transform = seite < 0 ? 'translate(-100%, -50%)' : 'translate(0, -50%)';
+      const knick = lx + (seite < 0 ? 14 : -14);
+      const farbe = i.t === ausgewaehlt ? '#ff7a1a' : i.t.lex.wichtig ? 'rgba(255,122,26,.75)' : 'rgba(200,210,225,.6)';
+      svg += `<polyline points="${i.x.toFixed(1)},${i.y.toFixed(1)} ${knick.toFixed(1)},${i.ly.toFixed(1)} ${lx.toFixed(1)},${i.ly.toFixed(1)}" stroke="${farbe}" />`;
+      svg += `<circle cx="${i.x.toFixed(1)}" cy="${i.y.toFixed(1)}" r="3" fill="${farbe}" />`;
+    }
+  }
+  linienSchicht.innerHTML = svg;
 }
 
 // ---------------------------------------------------------------------
@@ -259,7 +371,7 @@ function ansichtZuruecksetzen() {
 }
 // Beim Zerlegen fährt die Kamera automatisch etwas zurück
 steuerung.addEventListener('end', () => {
-  nutzerAbstand = kamera.position.distanceTo(steuerung.target) / (1 + 0.55 * glatt(explosion));
+  nutzerAbstand = kamera.position.distanceTo(steuerung.target) / (1 + ZOOM * glatt(explosion));
 });
 
 // ---------------------------------------------------------------------
@@ -366,9 +478,14 @@ fotoSzene.add(new THREE.DirectionalLight(0xffffff, 1.4).translateX(2).translateY
 const fotoKamera = new THREE.PerspectiveCamera(30, 320 / 200, 0.01, 50);
 
 function teilFoto(t) {
+  // Kopie ohne Hervorhebung und ohne Zusatzdaten (die verweisen auf sich selbst)
+  const warMarkiert = t === ausgewaehlt || t === hover;
+  hervorheben(t, false);
+  const gemerkt = [];
+  t.obj.traverse(o => { gemerkt.push([o, o.userData]); o.userData = {}; });
   const kopie = t.obj.clone(true);
-  kopie.traverse(o => { if (o.userData.orig) o.material = o.userData.orig; });
-  kopie.children.filter(c => c.isCSS2DObject).forEach(c => kopie.remove(c));
+  gemerkt.forEach(([o, u]) => { o.userData = u; });
+  if (warMarkiert) hervorheben(t, true);
   kopie.position.set(0, 0, 0);
   const box = new THREE.Box3().setFromObject(kopie);
   const kugel = box.getBoundingSphere(new THREE.Sphere());
@@ -497,7 +614,13 @@ chips('#felgeFarbe', 'felgeFarbe', Object.entries(FELGEN_FARBEN).map(([k, v]) =>
 farbfelder('#sattelFarben', 'sattel', [['Rot', '#c1121f'], ['Gelb', '#f2c200'], ['Blau', '#1d4ed8'], ['Grün', '#2f9e44'], ['Orange', '#e8590c'], ['Schwarz', '#151515']]);
 
 chips('#innenMaterial', 'innenMaterial', [['stoff', 'Stoff'], ['leder', 'Leder'], ['nappa', 'Nappaleder'], ['alcantara', 'Alcantara']]);
-farbfelder('#innenFarben', 'innenFarbe', [['Schwarz', '#1c1c1e'], ['Grau', '#6b6f76'], ['Beige', '#d8c3a0'], ['Cognac', '#8a4b22'], ['Bordeaux', '#6b1424'], ['Elfenbein', '#efe7d6'], ['Marineblau', '#1f2c4d']]);
+const INNEN_FARBEN = [['Schwarz', '#1c1c1e'], ['Grau', '#6b6f76'], ['Beige', '#d8c3a0'], ['Cognac', '#8a4b22'], ['Bordeaux', '#6b1424'],
+  ['Elfenbein', '#efe7d6'], ['Marineblau', '#1f2c4d'], ['Rot', '#a3121b'], ['Orange', '#d9620f']];
+farbfelder('#innenFarben', 'innenFarbe', INNEN_FARBEN);
+farbfelder('#innenFarben2', 'innenFarbe2', INNEN_FARBEN);
+chips('#sitzForm', 'sitzForm', [['komfort', 'Komfort'], ['sport', 'Sportsitz'], ['schale', 'Schalensitz']]);
+chips('#lenkradForm', 'lenkradForm', [['rund', 'Rund'], ['sport', 'Sport (unten flach)'], ['rennsport', 'Rennsport']]);
+chips('#lenkradMaterial', 'lenkradMaterial', [['wie', 'Wie die Sitze'], ['leder', 'Leder'], ['alcantara', 'Alcantara'], ['carbon', 'Carbon']]);
 farbfelder('#nahtFarben', 'naht', [['Rot', '#c1121f'], ['Weiß', '#f2f2f2'], ['Gelb', '#f2c200'], ['Blau', '#3b82f6'], ['Orange', '#ff7a1a'], ['Schwarz', '#151515']]);
 chips('#dekor', 'dekor', [['klavierlack', 'Klavierlack'], ['holz', 'Holz'], ['carbon', 'Carbon'], ['alu', 'Aluminium']]);
 
@@ -511,6 +634,7 @@ schalter('#splitter', 'splitter');
 schalter('#schweller', 'schweller');
 schalter('#diffusor', 'diffusor');
 chips('#kitFarbe', 'kitFarbe', [['carbon', 'Carbon'], ['schwarz', 'Schwarz glanz'], ['lack', 'Wagenfarbe']]);
+chips('#akzent', 'akzent', Object.entries(AKZENTE).map(([k, v]) => [k, v.name]));
 $('#tiefer').addEventListener('input', ev => { aendern('tiefer', Number(ev.target.value)); $('#tieferWert').textContent = ev.target.value + ' cm'; });
 
 // Markiert im Menü, was gerade gewählt ist
@@ -562,7 +686,6 @@ $('#btnReset').addEventListener('click', () => {
 function groesse() {
   const w = buehne.clientWidth, h = buehne.clientHeight;
   renderer.setSize(w, h);
-  beschriftung.setSize(w, h);
   kamera.aspect = w / h;
   kamera.updateProjectionMatrix();
 }
@@ -584,11 +707,11 @@ function schleife() {
     kassette.zeichne(explosion);
     // Kamera fährt mit
     const richtung = kamera.position.clone().sub(steuerung.target).normalize();
-    kamera.position.copy(steuerung.target).addScaledVector(richtung, nutzerAbstand * (1 + 0.55 * glatt(explosion)));
+    kamera.position.copy(steuerung.target).addScaledVector(richtung, nutzerAbstand * (1 + ZOOM * glatt(explosion)));
   }
   steuerung.update();
   renderer.render(szene, kamera);
-  beschriftung.render(szene, kamera);
+  beschriftungenZeichnen();
 }
 
 // Start
@@ -598,3 +721,10 @@ autoBauen();
 ansichtZuruecksetzen();
 menueAktualisieren();
 schleife();
+
+// Test-Modus (nur mit ?debug in der Adresse): Kamera und Zerlegen von außen steuern
+if (location.search.includes('debug')) window.micksDebug = {
+  kamera, steuerung, setzeZiel, aendern, ansichtZuruecksetzen,
+  sofort(e) { explosion = ziel = e; kassette.setzeSoll(e); explosionAnwenden(e); },
+  zeichne() { steuerung.update(); renderer.render(szene, kamera); beschriftungenZeichnen(); },
+};

@@ -37,12 +37,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- Grundlayout ---------- */
 .layout { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+/* Carbon-Hintergrund: Geflecht aus Verläufen + Lichtschein, der der Maus folgt
+   (--mx / --my werden in app.js beim Bewegen der Maus gesetzt) */
 .buehne {
+  --mx: 50%; --my: 35%;
   position: relative; overflow: hidden; min-height: 420px;
-  background: radial-gradient(ellipse at 50% 40%, #2a303c 0%, #12151b 60%, #0b0d11 100%);
+  background:
+    radial-gradient(520px circle at var(--mx) var(--my), rgba(255, 150, 80, .16), rgba(255, 122, 26, .05) 40%, transparent 70%),
+    radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, .85), transparent 60%),
+    radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(0, 0, 0, .7) 100%),
+    linear-gradient(27deg, #151515 5px, transparent 5px) 0 5px,
+    linear-gradient(207deg, #151515 5px, transparent 5px) 10px 0,
+    linear-gradient(27deg, #222 5px, transparent 5px) 0 10px,
+    linear-gradient(207deg, #222 5px, transparent 5px) 10px 5px,
+    linear-gradient(90deg, #1b1b1b 10px, transparent 10px),
+    linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%, transparent 75%, #242424 75%, #242424);
+  background-color: #131313;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px, 20px 20px;
 }
-.buehne canvas { display: block; }
-.beschriftungen { position: absolute; inset: 0; pointer-events: none; }
+.buehne canvas { display: block; position: relative; z-index: 1; }
+.linien { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.linien polyline { fill: none; stroke-width: 1.2; }
+.beschriftungen { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 
 /* ---------- Karten ---------- */
 .karte {
@@ -75,11 +91,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- Beschriftungen an den Teilen ---------- */
 .label {
-  pointer-events: auto; cursor: pointer;
-  font-size: 11px; padding: 3px 7px; border-radius: 999px; white-space: nowrap;
-  background: rgba(20, 23, 30, .85); border: 1px solid #3a4150; color: #dfe3ea;
-  transform: translateY(-4px);
+  position: absolute; pointer-events: auto; cursor: pointer;
+  font-size: 11px; padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+  background: rgba(14, 16, 21, .9); border: 1px solid #3a4150; color: #dfe3ea;
 }
+.label:hover { border-color: var(--akzent); color: #fff; }
 .label.wichtig { border-color: rgba(255,122,26,.7); }
 .label.wichtig::before { content: "🔧 "; }
 .label.aktiv { background: var(--akzent); color: #111; border-color: var(--akzent); font-weight: 700; }
@@ -157,3 +173,4 @@ input[type=range] { width: 100%; accent-color: var(--akzent); }
   .teil-info { width: auto; right: 14px; bottom: 14px; top: 70px; z-index: 7; }
   .tabs { grid-template-columns: repeat(6, auto); overflow-x: auto; }
 }
+.modell-info.klein .mi-zeilen, .modell-info.klein .mi-teile { display: none; }
