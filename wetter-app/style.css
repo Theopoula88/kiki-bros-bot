@@ -1,0 +1,299 @@
+/* =========================================================
+   kiki.bros.bot Wetter – Aussehen
+   Handy zuerst gestaltet, ab 900 px Breite (Laptop) zweispaltig.
+   ========================================================= */
+
+/* ---------- 1. Farben & Grundlayout ---------- */
+:root {
+  --lila: #6a3fd8;
+  --tinte: #1b1640;
+  --glas: rgba(255, 255, 255, .22);
+  --glas-rand: rgba(255, 255, 255, .35);
+  --text: #fff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  background: linear-gradient(170deg, #5b8def 0%, #8ec5ff 100%);
+  background-attachment: fixed;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+/* Wetter-Stimmungen: die Klasse am <body> bestimmt die Farben */
+body.sonnig   { background: linear-gradient(170deg, #2f6fb3 0%, #5f9fd8 55%, #9cc9ec 100%); }
+body.wolkig   { background: linear-gradient(170deg, #6b84a8 0%, #a9bcd6 100%); }
+body.nebel    { background: linear-gradient(170deg, #8d95a3 0%, #c9ced6 100%); }
+body.regen    { background: linear-gradient(170deg, #36475f 0%, #5d7896 100%); }
+body.schnee   { background: linear-gradient(170deg, #9fb7d9 0%, #e6eefb 100%); }
+body.gewitter { background: linear-gradient(170deg, #1d1b35 0%, #4b3f7a 100%); }
+body.nacht    { background: linear-gradient(170deg, #0f0c29 0%, #302b63 60%, #24243e 100%); }
+body.schnee, body.nebel { --text: #1b1640; --glas: rgba(255,255,255,.5); }
+
+a { color: inherit; }
+
+/* Animations-Ebene (Regen / Schnee / Sterne) liegt hinter allem */
+#effekte { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.sonne-deko {
+  position: fixed; top: -120px; right: -120px; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,240,150,.9) 0%, rgba(255,200,80,.35) 45%, transparent 70%);
+  animation: pulsieren 6s ease-in-out infinite; z-index: 0; pointer-events: none; display: none;
+}
+@keyframes pulsieren { 50% { transform: scale(1.12); } }
+
+.app { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
+
+/* ---------- 2. Kopfzeile mit Suche ---------- */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; margin-right: auto; }
+.logo img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; }
+.suche { position: relative; flex: 1 1 280px; max-width: 460px; min-width: 0; display: flex; gap: 8px; }
+.suche input {
+  flex: 1; min-width: 0; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--glas-rand);
+  background: var(--glas); color: var(--text); font-size: 1rem; outline: none;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.suche input::placeholder { color: var(--text); opacity: .7; }
+.suche input:focus { border-color: #fff; }
+.rund-btn {
+  width: 46px; height: 46px; flex: none; border-radius: 50%; border: 1px solid var(--glas-rand);
+  background: var(--glas); color: var(--text); font-size: 1.2rem; cursor: pointer;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.rund-btn:hover { background: rgba(255,255,255,.35); }
+.vorschlaege {
+  position: absolute; top: 52px; left: 0; right: 54px; list-style: none; margin: 0; padding: 6px;
+  background: #fff; color: var(--tinte); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  z-index: 1000; display: none;
+}
+.vorschlaege li { padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.vorschlaege li:hover, .vorschlaege li.markiert { background: #efe9ff; }
+.vorschlaege small { opacity: .6; }
+
+/* Zuletzt gesuchte Orte als kleine "Chips" */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+.chip {
+  flex: none; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--glas-rand);
+  background: var(--glas); color: var(--text); cursor: pointer; font-size: .9rem; font-family: inherit;
+}
+.chip:hover { background: rgba(255,255,255,.35); }
+
+/* ---------- 3. Reiter-Leiste (wischbar auf dem Handy) ---------- */
+.reiter {
+  position: sticky; top: 0; z-index: 500; display: flex; gap: 6px; overflow-x: auto;
+  padding: 8px 4px; margin: 0 -4px 14px; scrollbar-width: none;
+  background: rgba(20, 15, 50, .25); border-radius: 18px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.reiter::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+.reiter button {
+  flex: none; border: 0; background: transparent; color: #fff; font: inherit; font-size: .92rem;
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+body.schnee .reiter button, body.nebel .reiter button { color: var(--tinte); }
+.reiter button:hover { background: rgba(255,255,255,.18); }
+.reiter button.aktiv { background: #fff; color: var(--lila); font-weight: 700; }
+.reiter .punkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff4d4f; margin-left: 4px; vertical-align: middle; }
+
+.tab { display: none; }
+.tab.aktiv { display: block; animation: einblenden .3s; }
+@keyframes einblenden { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- 4. Karten (Glas-Optik) ---------- */
+.karte {
+  background: var(--glas); border: 1px solid var(--glas-rand); border-radius: 14px; padding: 20px;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 32px rgba(0,0,0,.12);
+}
+.karte h2 { margin: 0 0 12px; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+.karte h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.karte p { line-height: 1.45; }
+.klein { font-size: .8rem; opacity: .75; }
+
+/* Raster: Handy = 1 Spalte, Laptop = 2 Spalten */
+.raster { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }  /* minmax(0,…) verhindert, dass breite Inhalte (z. B. die Stundenleiste) die Spalte aufblähen */
+@media (min-width: 900px) {
+  .raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .raster.gleich { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .links  { grid-row: span 3; }
+  .breit  { grid-column: 1 / -1; }
+}
+
+/* ---------- 5. Jetzt: Haupt-Karte ---------- */
+.jetzt { text-align: center; position: relative; }
+.ort { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.zeit { opacity: .8; font-size: .9rem; }
+.temp { font-size: clamp(4rem, 18vw, 6.5rem); font-weight: 200; line-height: 1; margin: 8px 0 0; }
+.beschreibung { font-size: 1.2rem; font-weight: 600; }
+.minmax { opacity: .85; margin-top: 4px; }
+
+.warn-banner {
+  display: block; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit;
+  background: #ffb020; color: #3a2500; padding: 12px 16px; border-radius: 16px; margin-bottom: 16px; font-weight: 600;
+}
+.warn-banner.severe { background: #e5484d; color: #fff; }
+
+/* Figur mit Sprechblase */
+.figur-bereich { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin: 22px 0 6px; }
+.figur-bereich.links-buendig { justify-content: flex-start; margin: 0 0 12px; }
+.figur {
+  width: 110px; height: 110px; border-radius: 50%; border: 4px solid #fff; flex: none;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: wippen 3s ease-in-out infinite; cursor: pointer;
+}
+.figur.mini { width: 64px; height: 64px; border-width: 3px; }
+@keyframes wippen { 50% { transform: translateY(-8px) rotate(-3deg); } }
+.sprechblase {
+  position: relative; background: #fff; color: var(--tinte); padding: 12px 16px; border-radius: 18px;
+  text-align: left; font-size: .95rem; max-width: 280px; margin-bottom: 30px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.15);
+}
+.figur.mini + .sprechblase { margin-bottom: 12px; max-width: none; flex: 1; }
+.sprechblase::after {
+  content: ""; position: absolute; left: -10px; bottom: 14px;
+  border: 10px solid transparent; border-right-color: #fff; border-left: 0;
+}
+.sprechblase b { color: var(--lila); display: block; margin-bottom: 2px; }
+
+/* Kleine Werte-Kästchen */
+.details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+@media (min-width: 500px) { .details { grid-template-columns: repeat(3, 1fr); } }
+.detail { background: rgba(255,255,255,.15); border-radius: 16px; padding: 12px; text-align: left; }
+.detail span { display: block; font-size: .75rem; opacity: .8; }
+.detail strong { font-size: 1.1rem; }
+.detail em { display: block; font-style: normal; font-size: .72rem; opacity: .75; margin-top: 2px; }
+
+/* ---------- 6. Stunden-Leiste (wischbar) ---------- */
+.stunden { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+.stunde {
+  flex: none; width: 66px; text-align: center; padding: 10px 4px; border-radius: 16px;
+  background: rgba(255,255,255,.12); scroll-snap-align: start; font-size: .9rem;
+}
+.stunde.jetzt-std { background: rgba(255,255,255,.35); font-weight: 700; }
+.stunde .icon { font-size: 1.6rem; margin: 4px 0; }
+.stunde .regen-p { font-size: .72rem; min-height: 1em; }
+
+/* ---------- 7. Tage mit Temperatur-Balken ---------- */
+.tag { display: grid; grid-template-columns: 78px 34px 1fr; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.18); }
+.tag:last-child { border-bottom: 0; }
+.tag .icon { font-size: 1.4rem; text-align: center; }
+.balken-zeile { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; gap: 8px; font-size: .95rem; }
+.balken-zeile .min { opacity: .7; text-align: right; }
+.balken { position: relative; height: 6px; background: rgba(255,255,255,.2); border-radius: 3px; }
+.balken i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #6ec6ff, #ffd36e, #ff7a45); }
+.tag small { display: block; font-size: .72rem; opacity: .75; }
+
+/* ---------- 8. Morgen: Tagesabschnitte ---------- */
+.abschnitte { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 600px) { .abschnitte { grid-template-columns: repeat(4, 1fr); } }
+.abschnitt { background: rgba(255,255,255,.15); border-radius: 18px; padding: 14px; text-align: center; }
+.abschnitt .icon { font-size: 2rem; }
+.abschnitt strong { font-size: 1.4rem; display: block; }
+
+/* ---------- 9. Bewertungen (0–10) ---------- */
+.note { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
+.note-kreis {
+  width: 62px; height: 62px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 1.5rem; font-weight: 800; color: #fff; box-shadow: inset 0 0 0 4px rgba(255,255,255,.4);
+}
+.note-text strong { display: block; font-size: 1.1rem; }
+.streifen { display: flex; gap: 2px; align-items: flex-end; height: 54px; margin-top: 8px; }
+.streifen div { flex: 1; border-radius: 3px 3px 0 0; min-height: 3px; position: relative; }
+.streifen-achse { display: flex; justify-content: space-between; font-size: .7rem; opacity: .75; margin-top: 4px; }
+
+/* Ampel-Farben für Stufen */
+.stufe-0 { background: #3fae5a; } .stufe-1 { background: #9ccc3c; }
+.stufe-2 { background: #f5b301; } .stufe-3 { background: #f2711c; }
+.stufe-4 { background: #db2828; } .stufe-5 { background: #8e2bbf; }
+
+.liste-zeile { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.15); }
+.liste-zeile:last-child { border-bottom: 0; }
+.pille { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; color: #fff; }
+.mess-balken { height: 8px; border-radius: 4px; background: rgba(255,255,255,.2); margin-top: 4px; overflow: hidden; }
+.mess-balken i { display: block; height: 100%; border-radius: 4px; }
+
+/* ---------- 10. Astro ---------- */
+.bogen { width: 100%; height: auto; display: block; margin: 4px 0 10px; }
+.mond-gross { font-size: 4.5rem; line-height: 1; text-align: center; }
+.zeiten { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: .95rem; }
+.zeiten span:nth-child(even) { font-weight: 700; text-align: right; }
+
+/* ---------- 11. Radar-Karte ---------- */
+#karte { height: 62vh; min-height: 340px; border-radius: 18px; overflow: hidden; background: #cfd8e3; }
+.karten-steuerung { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.karten-steuerung input[type=range] { flex: 1 1 160px; accent-color: var(--lila); }
+.knopf {
+  border: 1px solid var(--glas-rand); background: rgba(255,255,255,.2); color: var(--text); font: inherit;
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; text-decoration: none; display: inline-block;
+}
+.knopf:hover { background: rgba(255,255,255,.35); }
+.knopf.aktiv { background: #fff; color: var(--lila); font-weight: 700; }
+.knopf.voll { background: var(--lila); color: #fff; border-color: var(--lila); }
+.ticker { display: flex; gap: 4px; align-items: flex-end; height: 60px; }
+.ticker div { flex: 1; background: #6ec6ff; border-radius: 3px 3px 0 0; min-height: 2px; }
+
+/* ---------- 12. Warnungen ---------- */
+.warnung { border-left: 6px solid #f5b301; padding: 12px 14px; background: rgba(255,255,255,.15); border-radius: 12px; margin-bottom: 12px; }
+.warnung.moderate { border-color: #f2711c; } .warnung.severe { border-color: #db2828; } .warnung.extreme { border-color: #8e2bbf; }
+.warnung h3 { margin: 0 0 4px; font-size: 1rem; }
+.warnung p { margin: 6px 0 0; font-size: .9rem; }
+
+/* ---------- 13. Historie ---------- */
+.diagramm { width: 100%; height: auto; display: block; }
+.diagramm text { fill: currentColor; font-size: 11px; }
+.vergleich { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+
+/* ---------- 14. Tagebuch ---------- */
+.tagebuch-form textarea {
+  width: 100%; min-height: 90px; border-radius: 14px; border: 1px solid var(--glas-rand); padding: 12px;
+  font: inherit; background: rgba(255,255,255,.9); color: var(--tinte); resize: vertical;
+}
+.stimmungen { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.stimmungen button { font-size: 1.5rem; border: 2px solid transparent; background: rgba(255,255,255,.2); border-radius: 12px; padding: 4px 8px; cursor: pointer; }
+.stimmungen button.aktiv { border-color: #fff; background: rgba(255,255,255,.45); }
+.eintrag { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.18); }
+.eintrag:last-child { border-bottom: 0; }
+.eintrag-kopf { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.eintrag p { margin: 6px 0 0; white-space: pre-wrap; }
+.loeschen { background: none; border: 0; color: inherit; opacity: .6; cursor: pointer; font-size: 1rem; }
+.loeschen:hover { opacity: 1; }
+
+/* ---------- 15. Lade- und Fehlerhinweise ---------- */
+.hinweis { text-align: center; padding: 40px 20px; }
+.hinweis img { width: 90px; border-radius: 50%; border: 3px solid #fff; animation: wippen 1.5s infinite; }
+.fehler { background: rgba(200, 40, 60, .9); color: #fff; padding: 10px 16px; border-radius: 14px; margin-bottom: 12px; display: none; }
+footer { text-align: center; font-size: .75rem; opacity: .75; margin-top: 24px; line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .figur, .sonne-deko, .hinweis img, .tab.aktiv { animation: none; }
+}
+
+/* ---------- 16. Sachliche Hinweiszeile ---------- */
+.notiz {
+  border-left: 3px solid rgba(255,255,255,.7); background: rgba(255,255,255,.12);
+  padding: 10px 14px; border-radius: 6px; margin: 14px 0; font-size: .95rem; text-align: left; line-height: 1.45;
+}
+.notiz strong { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; opacity: .8; margin-bottom: 2px; }
+.jetzt .notiz { margin: 18px 0 4px; }
+
+/* ---------- 17. kiki.bros.bot am Rand ---------- */
+/* Breite Bildschirme: senkrechte Leiste am rechten Rand */
+.figuren-rand {
+  position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 2;
+  display: none; flex-direction: column; align-items: center; gap: 10px;
+  padding: 12px 8px; border-radius: 999px;
+  background: rgba(20, 15, 50, .2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.figuren-rand img {
+  width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8);
+  opacity: .85; transition: opacity .2s, transform .2s;
+}
+.figuren-rand img:hover { opacity: 1; transform: scale(1.12); }
+.figuren-rand span { writing-mode: vertical-rl; font-size: .7rem; letter-spacing: .12em; opacity: .7; margin-top: 4px; }
+@media (min-width: 1240px) { .figuren-rand { display: flex; } }
+
+/* Handy & schmale Bildschirme: kleine Figurenreihe im Fußbereich */
+.figuren-fuss { display: flex; justify-content: center; gap: 6px; margin: 14px 0 6px; }
+.figuren-fuss img { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.8); opacity: .85; }
+@media (min-width: 1240px) { .figuren-fuss { display: none; } }
