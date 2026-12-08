@@ -4,3 +4,6 @@
 
 # ZIP-Dateien sind nur Kopien zum Verschicken, die brauchen wir nicht im Archiv
 *.zip
+
+# Persönliche Claude-Freigaben (nur für diesen Computer, nicht auf GitHub)
+.claude/settings.local.json
