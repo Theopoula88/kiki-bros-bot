@@ -69,7 +69,33 @@ buehne.addEventListener('pointermove', ev => {
 
 const szene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-const umgebung = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// Fotostudio für die Spiegelungen im Lack: dunkler Raum mit langen
+// Lichtleisten an der Decke und großen Lichtwänden (Softboxen) an den Seiten.
+// Genau diese hellen Streifen im Lack lassen ein Auto "echt" wirken.
+function studioUmgebung() {
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.MeshBasicMaterial({ color: 0x2a2e35, side: THREE.BackSide })));
+  const bodenScheibe = new THREE.Mesh(new THREE.CircleGeometry(40, 32), new THREE.MeshBasicMaterial({ color: 0x0b0c0f }));
+  bodenScheibe.rotation.x = -Math.PI / 2; bodenScheibe.position.y = -0.5;
+  s.add(bodenScheibe);
+  const feld = (b, h, x, y, z, hell) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(hell), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 1, 0); s.add(m);
+  };
+  for (const z of [-3.2, 0, 3.2]) feld(16, 1.4, 0, 12, z, 9);   // Lichtleisten an der Decke
+  feld(16, 5, 0, 4.5, 14, 4);    // Lichtwand rechts
+  feld(16, 5, 0, 4.5, -14, 4);   // Lichtwand links
+  feld(5, 5, 18, 5, 0, 1.8);       // vorne
+  feld(5, 5, -18, 5, 0, 1.3);      // hinten
+  feld(30, 0.8, 0, 1.0, 18, 3);  // flache Leisten: Lichtkante an der Seite
+  feld(30, 0.8, 0, 1.0, -18, 3);
+  const t = pmrem.fromScene(s, 0.02).texture;
+  s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  return t;
+}
+const umgebung = studioUmgebung();
 szene.environment = umgebung;
 
 const kamera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
@@ -93,7 +119,23 @@ boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true;
 szene.add(boden);
 const raster = new THREE.PolarGridHelper(9, 16, 6, 64, 0x3a4150, 0x262b35);
 raster.position.y = 0.001;
+raster.material.transparent = true; raster.material.opacity = 0.45;   // dezenter
 szene.add(raster);
+
+// Weicher Kontaktschatten direkt unter dem Auto: dort, wo kaum Licht
+// hinkommt, wird es dunkel – das "stellt" das Auto auf den Boden.
+const kontaktTextur = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const v = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  v.addColorStop(0, 'rgba(0,0,0,0.9)'); v.addColorStop(0.55, 'rgba(0,0,0,0.6)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = v; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const kontaktSchatten = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+  new THREE.MeshBasicMaterial({ map: kontaktTextur, transparent: true, depthWrite: false }));
+kontaktSchatten.rotation.x = -Math.PI / 2; kontaktSchatten.position.y = 0.004; kontaktSchatten.renderOrder = 1;
+szene.add(kontaktSchatten);
 
 // ---------------------------------------------------------------------
 //  2. Materialien
@@ -245,6 +287,7 @@ function autoBauen() {
   auto = baueAuto(daten, cfg, mat);
   auto.daten = daten;
   szene.add(auto.wurzel);
+  kontaktSchatten.scale.set(auto.masse.L * 1.2, auto.masse.W * 1.45, 1);
   // Beschriftungen anlegen
   for (const t of auto.teile) {
     const lex = LEXIKON[t.typ] || {};
@@ -287,6 +330,7 @@ function explosionAnwenden(e) {
     t.obj.position.copy(t.basis).addScaledVector(t.weg, g);
   }
   auto.wurzel.position.y = g * 1.0 * (auto.masse.L / 4.4);   // beim Zerlegen schwebt alles etwas hoch
+  kontaktSchatten.material.opacity = 1 - g;                   // schwebt das Auto, verschwindet der Kontaktschatten
   $('#modellInfo').classList.toggle('klein', e > 0.3);          // Infokarte beim Zerlegen verkleinern
   // Beschriftungen ein-/ausblenden
   for (const t of auto.teile) {
