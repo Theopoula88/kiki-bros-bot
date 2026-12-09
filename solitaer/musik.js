@@ -2,38 +2,38 @@
 //  Peppige griechische Musik – eine eigene Melodie, live im Browser erzeugt
 //  (Web Audio API: der Browser baut die Töne selbst, keine MP3 nötig)
 //
-//  - Tonleiter "Hijaz" auf D (D Es Fis G A B C) – typisch für griechische Musik
+//  - Tonleiter "Ousak" auf D (D Es F G A B C) – typisch für griechische Musik
 //  - Bouzouki: helles Zupfen, lange Töne mit schnellem "Tremolo" (Wiederholen)
 //  - Bass + Akkorde im Wechsel ("Umm-ta, Umm-ta") wie bei einem Tanz
-//  - Jede Runde wird ein bisschen schneller – wie beim Sirtaki
+//  - Immer gleiches Tempo
 // =====================================================================
 const Musik = (() => {
   let ctx = null, haupt = null, rauschen = null;
   let an = false, uhr = null, naechsteZeit = 0, schritt = 0;
-  const START_TEMPO = 112, MAX_TEMPO = 136;   // Schläge pro Minute
-  let tempo = START_TEMPO;
+  const tempo = 112;   // Schläge pro Minute – bleibt immer gleich
 
   // Melodie: [Ton, Länge in Sechzehnteln]. Ton = Halbtöne über D, null = Pause.
-  // 0=D 1=Es 4=Fis 5=G 7=A 8=B 10=C 12=D' 13=Es'
+  // 0=D 1=Es 3=F 5=G 7=A 8=B 10=C 12=D' 13=Es'
+  // Jede Zeile = 2 Takte (ein Takt = 8 Sechzehntel)
   const MELODIE = [
     // Teil A
-    [7,2],[8,2],[7,2],[5,2],   [4,2],[5,2],[7,4],
-    [7,2],[8,2],[10,2],[8,2],  [7,4],[5,2],[4,2],
-    [5,2],[4,2],[1,2],[4,2],   [5,2],[7,2],[5,2],[4,2],
-    [1,2],[4,2],[1,2],[0,2],   [0,8],
+    [0,2],[3,2],[5,2],[7,2],    [8,3],[7,1],[5,4],
+    [7,2],[5,2],[3,2],[5,2],    [1,4],[0,4],
+    [3,2],[5,2],[7,2],[10,2],   [8,2],[7,2],[8,2],[10,2],
+    [7,3],[5,1],[3,2],[1,2],    [0,6],[null,2],
     // Teil B (höher)
-    [12,2],[10,2],[8,2],[10,2], [12,4],[12,2],[13,2],
-    [12,2],[10,2],[8,2],[7,2],  [8,4],[7,4],
-    [7,2],[8,2],[7,2],[5,2],    [4,2],[5,2],[7,2],[5,2],
-    [4,2],[1,2],[4,2],[5,2],    [0,4],[null,4],
+    [12,2],[12,2],[10,2],[8,2], [10,3],[8,1],[7,4],
+    [8,2],[7,2],[5,2],[7,2],    [8,4],[5,4],
+    [7,2],[8,2],[10,2],[12,2],  [13,3],[12,1],[10,4],
+    [8,2],[7,2],[5,2],[3,2],    [1,2],[3,2],[0,4],
   ];
-  // Akkord pro Takt (16 Takte): D-Dur, g-Moll, c-Moll
+  // Akkord pro Takt (16 Takte): d-Moll, g-Moll, Es-Dur (klingt sehr griechisch)
   const AKKORDE = {
-    D:  { grund: 0,  toene: [0, 4, 7] },
-    Gm: { grund: 5,  toene: [5, 8, 12] },
-    Cm: { grund: -2, toene: [-2, 1, 5] },
+    Dm: { grund: 0, toene: [0, 3, 7] },
+    Gm: { grund: 5, toene: [5, 8, 12] },
+    Es: { grund: 1, toene: [1, 5, 8] },
   };
-  const TAKTE = ["D","D","Cm","D","Gm","Gm","D","D", "Cm","D","Cm","Gm","D","Gm","D","D"];
+  const TAKTE = ["Dm","Gm","Dm","Es","Dm","Gm","Es","Dm", "Gm","Dm","Gm","Gm","Dm","Es","Gm","Dm"];
 
   // Melodie in ein Raster aus Sechzehnteln umwandeln (8 pro Takt, 128 gesamt)
   const RASTER = [];
@@ -111,7 +111,7 @@ const Musik = (() => {
     while (naechsteZeit < ctx.currentTime + 0.15) {
       spiele(schritt, naechsteZeit);
       naechsteZeit += 60 / tempo / 4;
-      if (++schritt >= LAENGE) { schritt = 0; tempo = tempo >= MAX_TEMPO ? START_TEMPO : tempo + 4; }
+      if (++schritt >= LAENGE) schritt = 0;   // von vorne, gleiches Tempo
     }
   }
 
