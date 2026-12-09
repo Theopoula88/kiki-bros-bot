@@ -9,11 +9,29 @@
   // Häufige Gründe: Großbuchstaben ("Wetter-app"), mitkopierte Zeichen ("**", ")") am Ende.
   // 1. Versuch: Adresse "reparieren" (alles klein, Sonderzeichen am Ende weg).
   // 2. Klappt das nicht (wir landen wieder hier), geht es direkt zur Wetter-App.
+  // 3. Erkennt am Namen, welche App gemeint war (z. B. "solitär" → Solitär-Spiel).
   var basis = "/kiki-bros-bot/";
   var pfad = decodeURIComponent(location.pathname);
-  var repariert = pfad.toLowerCase().replace(/[*)\]>.,;:!"'\s]+$/, "");
-  if (repariert !== pfad && repariert.indexOf(basis) === 0) {
+  var repariert = pfad.toLowerCase().replace(/[*)\]>.,;:!"'\s]+$/, "")
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+  var apps = [
+    ["solit", "solitaer/"], ["tic", "tic-tac-toe/"], ["automix", "micks-automix/"],
+    ["kraeuter", "kraeuter-einladung/"], ["dunkle", "dunkle-einladung/"], ["wetter", "wetter-app/"]
+  ];
+  var ziel = null;
+  for (var i = 0; i < apps.length; i++) {
+    if (repariert.indexOf(apps[i][0]) !== -1) { ziel = basis + apps[i][1]; break; }
+  }
+  if (repariert !== pfad && repariert.indexOf(basis) === 0 && !ziel) {
     location.replace(repariert + location.hash);
+  } else if (ziel && pfad !== ziel) {
+    location.replace(ziel + location.hash);       // gemeinte App gefunden
+  } else if (ziel) {
+    // App-Ordner ist noch nicht online (gerade hochgeladen) – in 15 Sekunden neu versuchen
+    document.addEventListener("DOMContentLoaded", function () {
+      document.body.innerHTML = "<p>Gleich geht's los … die Seite wird gerade hochgeladen. ⏳</p>";
+    });
+    setTimeout(function () { location.reload(); }, 15000);
   } else {
     location.replace(basis + "wetter-app/" + location.hash);
   }
