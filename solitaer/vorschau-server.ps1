@@ -1,5 +1,5 @@
 # =====================================================================
-#  Mini-Webserver für die Vorschau von Avatar-Solitär
+#  Mini-Webserver für die Vorschau von Solitär kiki.bros.bot
 #  Start:  powershell -ExecutionPolicy Bypass -File vorschau-server.ps1
 #  Dann im Browser öffnen:  http://localhost:5185
 #  (Nötig, weil Browser JavaScript-Module nicht direkt von der Festplatte laden.)
@@ -15,7 +15,7 @@ $typen = @{
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
-Write-Host "Avatar-Solitaer laeuft auf http://localhost:$Port  (Beenden mit Strg+C)"
+Write-Host "Solitaer kiki.bros.bot laeuft auf http://localhost:$Port  (Beenden mit Strg+C)"
 
 try {
   while ($listener.IsListening) {

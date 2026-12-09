@@ -3,9 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Avatar-Solitär</title>
+<title>Solitär kiki.bros.bot</title>
+<!-- Fürs Handy: Farbe der Statusleiste und Symbol, wenn man das Spiel
+     auf den Startbildschirm legt (iPhone: Teilen → „Zum Home-Bildschirm“,
+     Android: Menü ⋮ → „Zum Startbildschirm hinzufügen“) -->
+<meta name="theme-color" content="#1d3f8f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Solitär">
+<link rel="apple-touch-icon" href="bilder/boskoti.png">
+<link rel="icon" href="bilder/boskoti.png">
 <!--
-  Avatar-Solitär – Klondike-Patience mit Kiki, Mick, Joti und Biskoti.
+  Solitär kiki.bros.bot – Klondike-Patience mit Kiki, Mick, Joti und Biskoti.
   Alles steckt in dieser einen Datei: oben das Aussehen (CSS),
   in der Mitte das Grundgerüst (HTML), unten die Spiellogik (JavaScript).
 -->
@@ -23,12 +33,21 @@
     color: #fff;
     background: radial-gradient(circle at 50% 0%, var(--tisch2), var(--tisch1) 70%) fixed;
     -webkit-user-select: none; user-select: none;
+    /* Handy: kein Zoomen bei schnellem Doppeltippen, kein Bild-Menü bei langem Drücken,
+       kein grauer Kasten beim Antippen (iPhone) */
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
+  .karte img, #sprecher img { pointer-events: none; -webkit-user-drag: none; }
 
   /* ---------- Kopfleiste ---------- */
   header {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    max-width: 920px; margin: 0 auto; padding: 10px 12px 4px;
+    max-width: 920px; margin: 0 auto;
+    /* env(...) = Abstand zur Kamera-Kerbe/Notch beim iPhone */
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
   }
   header h1 { font-size: 1.25rem; margin: 0; flex: 1; white-space: nowrap; }
   .anzeige { font-variant-numeric: tabular-nums; opacity: .9; font-size: .95rem; }
@@ -110,7 +129,7 @@
 
   /* ---------- Sprechblase mit Avatar ---------- */
   #sprecher {
-    position: fixed; left: 12px; bottom: 12px; display: flex; align-items: flex-end; gap: 8px;
+    position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 8px;
     pointer-events: none; opacity: 0; transform: translateY(20px);
     transition: opacity .3s, transform .3s; z-index: 2000;
   }
@@ -125,7 +144,7 @@
   .ueberlagerung {
     position: fixed; inset: 0; z-index: 3000; display: none;
     align-items: center; justify-content: center; padding: 16px;
-    background: rgba(10,20,60,.75); backdrop-filter: blur(4px);
+    background: rgba(10,20,60,.75); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   }
   .ueberlagerung.zeigen { display: flex; }
   .fenster {
@@ -152,11 +171,12 @@
 <body>
 
 <header>
-  <h1>🃏 Avatar-Solitär</h1>
+  <h1>🃏 Solitär kiki.bros.bot</h1>
   <span class="anzeige" id="anzeige">Züge: 0 · 0:00</span>
   <button id="knopfZurueck" title="Letzten Zug zurücknehmen">↶ Zurück</button>
   <button id="knopfTipp">💡 Tipp</button>
   <button id="knopfFertig" class="haupt" hidden>✨ Fertig legen</button>
+  <button id="knopfMusik" title="Griechische Bouzouki-Musik an/aus">🔇 Musik</button>
   <button id="knopfNeu">Neues Spiel</button>
 </header>
 
@@ -169,7 +189,7 @@
   <div class="fenster">
     <img class="titelbild" src="bilder/ki-frage.webp" alt="Mick und eine Freundin fragen sich, ob KI lügen kann">
     <div class="inhalt">
-      <h2>Avatar-Solitär</h2>
+      <h2>Solitär kiki.bros.bot</h2>
       <p>Bring alle Karten nach Farbe sortiert von <b>Ass</b> bis <b>König</b> auf die vier Ablagen oben rechts.</p>
       <button class="haupt" data-ziehen="1">1 Karte ziehen (leicht)</button>
       <button data-ziehen="3">3 Karten ziehen (schwer)</button>
@@ -199,6 +219,7 @@
   </div>
 </div>
 
+<script src="musik.js"></script>
 <script>
 // =====================================================================
 //  1) Die Figuren und Karten
@@ -313,11 +334,14 @@ function neuesSpiel(anzahl) {
 function masseBerechnen() {
   const breite = Math.min(tisch.clientWidth || window.innerWidth, 920);
   const luecke = Math.max(4, Math.round(breite * 0.012));
-  const kb = Math.floor((breite - luecke * 8) / 7);   // Kartenbreite
-  masse = { luecke, kb, kh: Math.round(kb * 1.4) };
+  // Kartenbreite: passt in die Breite – und bei quer gehaltenem Handy auch in die Höhe
+  const hoeheFrei = window.innerHeight - tisch.offsetTop;
+  const kb = Math.floor(Math.min((breite - luecke * 8) / 7, hoeheFrei / 4.2));
+  const rand = Math.max(0, (breite - (kb * 7 + luecke * 6)) / 2); // Spielfeld mittig
+  masse = { luecke, kb, kh: Math.round(kb * 1.4), rand };
   tisch.style.setProperty("--kb", kb + "px");
 }
-const spalteX = (i) => masse.luecke + i * (masse.kb + masse.luecke);
+const spalteX = (i) => masse.rand + i * (masse.kb + masse.luecke);
 
 function setze(el, x, y, w, h) {
   el.style.left = x + "px"; el.style.top = y + "px";
@@ -355,7 +379,7 @@ function zeichnen() {
 
   // Spalten: verdeckte Karten enger, offene weiter auseinander.
   // Wird eine Spalte zu lang, rücken die Karten näher zusammen.
-  const platzHoehe = Math.max(window.innerHeight - tisch.getBoundingClientRect().top - untenY - kh - 20, kh * 2);
+  const platzHoehe = Math.max(window.innerHeight - tisch.offsetTop - untenY - kh - 20, kh * 2);
   let tiefste = untenY + kh;
   spalten.forEach((s, i) => {
     let zu = kh * 0.12, auf = kh * 0.26;
@@ -497,7 +521,7 @@ function druecken(e, k) {
   if (!g) return;
   e.preventDefault();
   zug = { g, startX: e.clientX, startY: e.clientY, bewegt: false };
-  k.el.setPointerCapture(e.pointerId);
+  try { k.el.setPointerCapture(e.pointerId); } catch (_) { /* manche Geräte erlauben das nicht – dann geht es auch ohne */ }
   k.el.onpointermove = bewegen;
   k.el.onpointerup = k.el.onpointercancel = loslassen;
 }
@@ -644,7 +668,20 @@ document.querySelectorAll("[data-ziehen]").forEach((b) =>
     document.getElementById("start").classList.remove("zeigen");
     neuesSpiel(Number(b.dataset.ziehen));
     sagen("biskoti", "Los geht's! Viel Glück! 🍀");
+    // Musik startet beim ersten Spielstart (außer man hat sie ausgeschaltet)
+    if (localStorage.getItem("solitaer-musik") !== "aus") Musik.starten();
+    musikKnopfZeigen();
   }));
+
+// Musik an/aus – die Wahl merkt sich der Browser
+const musikKnopf = document.getElementById("knopfMusik");
+function musikKnopfZeigen() { musikKnopf.textContent = Musik.laeuft() ? "🔊 Musik" : "🔇 Musik"; }
+musikKnopf.onclick = () => {
+  if (Musik.laeuft()) { Musik.stoppen(); localStorage.setItem("solitaer-musik", "aus"); }
+  else { Musik.starten(); localStorage.setItem("solitaer-musik", "an"); sagen("joti", "Opa! 🎶 Bouzouki an!"); }
+  musikKnopfZeigen();
+};
+musikKnopfZeigen();
 document.getElementById("knopfNeu").onclick = () => document.getElementById("start").classList.add("zeigen");
 document.getElementById("knopfNochmal").onclick = () => {
   document.getElementById("gewonnen").classList.remove("zeigen");
