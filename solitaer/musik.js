@@ -10,7 +10,7 @@
 const Musik = (() => {
   let ctx = null, haupt = null, rauschen = null;
   let an = false, uhr = null, naechsteZeit = 0, schritt = 0;
-  const START_TEMPO = 138, MAX_TEMPO = 172;
+  const START_TEMPO = 112, MAX_TEMPO = 136;   // Schläge pro Minute
   let tempo = START_TEMPO;
 
   // Melodie: [Ton, Länge in Sechzehnteln]. Ton = Halbtöne über D, null = Pause.
@@ -111,7 +111,7 @@ const Musik = (() => {
     while (naechsteZeit < ctx.currentTime + 0.15) {
       spiele(schritt, naechsteZeit);
       naechsteZeit += 60 / tempo / 4;
-      if (++schritt >= LAENGE) { schritt = 0; tempo = tempo >= MAX_TEMPO ? START_TEMPO : tempo + 6; }
+      if (++schritt >= LAENGE) { schritt = 0; tempo = tempo >= MAX_TEMPO ? START_TEMPO : tempo + 4; }
     }
   }
 
