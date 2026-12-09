@@ -176,6 +176,7 @@
   <button id="knopfZurueck" title="Letzten Zug zurücknehmen">↶ Zurück</button>
   <button id="knopfTipp">💡 Tipp</button>
   <button id="knopfFertig" class="haupt" hidden>✨ Fertig legen</button>
+  <button id="knopfToene" title="Soundeffekte an/aus">🔔 Töne</button>
   <button id="knopfMusik" title="Griechische Bouzouki-Musik an/aus">🔇 Musik</button>
   <button id="knopfNeu">Neues Spiel</button>
 </header>
@@ -446,6 +447,7 @@ function zurueck() {
   stapel = k(v.stapel); ablage = k(v.ablage); ziel = v.ziel.map(k); spalten = v.spalten.map(k);
   karten.forEach((kk, i) => (kk.offen = v.offen[i]));
   zuege = v.zuege;
+  Musik.effekt("ziehen");
   anzeigeAktualisieren();
   zeichnen();
 }
@@ -454,7 +456,10 @@ function zugGemacht() {
   zuege++;
   if (!startZeit) { startZeit = Date.now(); uhr = setInterval(anzeigeAktualisieren, 1000); }
   // Liegt oben in einer Spalte eine verdeckte Karte, wird sie automatisch umgedreht
-  spalten.forEach((s) => { const o = oberste(s); if (o && !o.offen) o.offen = true; });
+  spalten.forEach((s) => {
+    const o = oberste(s);
+    if (o && !o.offen) { o.offen = true; setTimeout(() => Musik.effekt("aufdecken"), 120); }
+  });
   anzeigeAktualisieren();
   zeichnen();
   if (ziel.every((s) => s.length === 13)) gewinnen();
@@ -473,6 +478,7 @@ function verschieben(g, zielArt, i) {
   merken();
   g.liste.splice(g.liste.length - g.karten.length);
   (zielArt === "ziel" ? ziel[i] : spalten[i]).push(...g.karten);
+  Musik.effekt(zielArt === "ziel" ? "ziel" : "legen", k.wert);   // Soundeffekt
   if (zielArt === "ziel" && Math.random() < 0.35) sagen(...LOB[Math.floor(Math.random() * LOB.length)]);
   zugGemacht();
   return true;
@@ -485,9 +491,11 @@ function stapelKlick() {
     if (ablage.length === 0) return;
     merken();
     stapel = ablage.reverse(); ablage = [];
+    Musik.effekt("mischen");
     stapel.forEach((k) => (k.offen = false));
   } else {
     merken();
+    Musik.effekt("ziehen");
     for (let n = 0; n < ziehAnzahl && stapel.length; n++) {
       const k = stapel.pop(); k.offen = true; ablage.push(k);
     }
@@ -562,10 +570,11 @@ function loslassen(e) {
   });
   ziele.sort((a, b) => b.f - a.f);
   const bestes = ziele.find((z) => z.f > 0 && verschieben(g, z.art, z.i));
-  if (!bestes) zeichnen(); // nicht erlaubt: Karte gleitet zurück
+  if (!bestes) { zeichnen(); Musik.effekt("nein"); } // nicht erlaubt: Karte gleitet zurück
 }
 
 function wackeln(k) {
+  Musik.effekt("nein");
   k.el.animate(
     [{ transform: `translate(${k.x}px,${k.y}px)` }, { transform: `translate(${k.x - 5}px,${k.y}px)` },
      { transform: `translate(${k.x + 5}px,${k.y}px)` }, { transform: `translate(${k.x}px,${k.y}px)` }],
@@ -627,7 +636,7 @@ function gewinnen() {
   document.getElementById("gewinnText").innerHTML =
     `Geschafft in <b>${zeit(sek)}</b> mit <b>${zuege}</b> Zügen.<br>` +
     (rekord ? "🏆 Neue Bestzeit!" : `Deine Bestzeit: ${zeit(alt)}`);
-  setTimeout(() => { document.getElementById("gewonnen").classList.add("zeigen"); konfetti(); }, 500);
+  setTimeout(() => { document.getElementById("gewonnen").classList.add("zeigen"); konfetti(); Musik.effekt("gewonnen"); }, 500);
 }
 
 function konfetti() {
@@ -667,6 +676,7 @@ document.querySelectorAll("[data-ziehen]").forEach((b) =>
   b.addEventListener("click", () => {
     document.getElementById("start").classList.remove("zeigen");
     neuesSpiel(Number(b.dataset.ziehen));
+    Musik.effekt("mischen");
     sagen("biskoti", "Los geht's! Viel Glück! 🍀");
     // Musik startet beim ersten Spielstart (außer man hat sie ausgeschaltet)
     if (localStorage.getItem("solitaer-musik") !== "aus") Musik.starten();
@@ -674,6 +684,12 @@ document.querySelectorAll("[data-ziehen]").forEach((b) =>
   }));
 
 // Musik an/aus – die Wahl merkt sich der Browser
+// Soundeffekte an/aus – die Wahl merkt sich der Browser
+const toeneKnopf = document.getElementById("knopfToene");
+const toeneKnopfZeigen = () => (toeneKnopf.textContent = Musik.effekteAn() ? "🔔 Töne" : "🔕 Töne");
+toeneKnopf.onclick = () => { Musik.effekteUmschalten(); toeneKnopfZeigen(); Musik.effekt("legen"); };
+toeneKnopfZeigen();
+
 const musikKnopf = document.getElementById("knopfMusik");
 function musikKnopfZeigen() { musikKnopf.textContent = Musik.laeuft() ? "🔊 Musik" : "🔇 Musik"; }
 musikKnopf.onclick = () => {

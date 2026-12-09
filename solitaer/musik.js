@@ -115,20 +115,93 @@ const Musik = (() => {
     }
   }
 
+  let effektAusgang = null;   // eigene Lautstärke für Soundeffekte
   function vorbereiten() {
     if (ctx) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    haupt = ctx.createGain(); haupt.gain.value = 0.22;
     const kompressor = ctx.createDynamicsCompressor();
-    haupt.connect(kompressor); kompressor.connect(ctx.destination);
-    rauschen = ctx.createBuffer(1, ctx.sampleRate * 0.1, ctx.sampleRate);
+    kompressor.connect(ctx.destination);
+    haupt = ctx.createGain(); haupt.gain.value = 0.22; haupt.connect(kompressor);
+    effektAusgang = ctx.createGain(); effektAusgang.gain.value = 0.5; effektAusgang.connect(kompressor);
+    rauschen = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
     const daten = rauschen.getChannelData(0);
     for (let i = 0; i < daten.length; i++) daten[i] = Math.random() * 2 - 1;
-    // Handy: Musik pausieren, wenn man die App verlässt
+    // Handy: Ton pausieren, wenn man die App verlässt
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) ctx.suspend();
-      else if (an) ctx.resume().then(() => (naechsteZeit = ctx.currentTime + 0.05));
+      else ctx.resume().then(() => (naechsteZeit = ctx.currentTime + 0.05));
     });
+  }
+
+  // =====================================================================
+  //  Soundeffekte beim Spielen
+  // =====================================================================
+  function effektHuelle(t, laut, dauer) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(laut, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+    g.connect(effektAusgang);
+    return g;
+  }
+  // Rauschen durch einen Filter = "Wisch"- und "Klatsch"-Geräusche von Papier
+  function papier(t, dauer, laut, vonHz, bisHz) {
+    const q = ctx.createBufferSource(); q.buffer = rauschen;
+    const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(vonHz, t);
+    f.frequency.exponentialRampToValueAtTime(bisHz, t + dauer);
+    q.connect(f); f.connect(effektHuelle(t, laut, dauer));
+    q.start(t); q.stop(t + dauer + 0.02);
+  }
+  function piep(typ, f, t, laut, dauer, bisF) {
+    const o = ctx.createOscillator(); o.type = typ;
+    o.frequency.setValueAtTime(f, t);
+    if (bisF) o.frequency.exponentialRampToValueAtTime(bisF, t + dauer);
+    o.connect(effektHuelle(t, laut, dauer)); o.start(t); o.stop(t + dauer + 0.02);
+  }
+  // Töne der griechischen Tonleiter – Ass klingt tief, König hoch
+  const LEITER = [0, 1, 3, 5, 7, 8, 10, 12, 13, 15, 17, 19, 20];
+
+  const EFFEKTE = {
+    legen(t) {                    // Karte klatscht auf eine andere Karte
+      papier(t, 0.07, 0.9, 3000, 1200);
+      piep("sine", 180, t, 0.35, 0.06, 90);
+    },
+    ziel(t, wert = 1) {           // Karte auf die Ablage: Klatsch + heller Glockenton
+      EFFEKTE.legen(t);
+      const f = hz(587.33, LEITER[(wert - 1) % 13]);
+      piep("sine", f, t + 0.02, 0.35, 0.35);
+      piep("triangle", f * 2, t + 0.02, 0.12, 0.2);
+    },
+    ziehen(t) { papier(t, 0.12, 0.6, 900, 4500); },      // Karte vom Stapel wischen
+    mischen(t) {                                          // Karten zurück / neu mischen
+      for (let i = 0; i < 5; i++) papier(t + i * 0.05, 0.08, 0.45, 1500 + i * 400, 4000);
+    },
+    aufdecken(t) { papier(t, 0.05, 0.4, 5000, 2500); piep("sine", 900, t, 0.08, 0.05, 1300); },
+    nein(t) {                     // Zug nicht erlaubt: zwei tiefe Töne
+      piep("square", 220, t, 0.12, 0.09);
+      piep("square", 165, t + 0.1, 0.12, 0.14);
+    },
+    gewonnen(t) {                 // kleine Bouzouki-Fanfare
+      [0, 3, 7, 12, 7, 12, 15, 19].forEach((n, i) => {
+        piep("sawtooth", hz(587.33, n), t + i * 0.11, 0.18, 0.25);
+        piep("triangle", hz(587.33, n + 12), t + i * 0.11, 0.08, 0.2);
+      });
+    },
+  };
+
+  let effekteAn = localStorage.getItem("solitaer-toene") !== "aus";
+  // effekt("legen"), effekt("ziel", 13) … – darf jederzeit aufgerufen werden
+  function effekt(name, ...mehr) {
+    if (!effekteAn || !EFFEKTE[name]) return;
+    vorbereiten();
+    if (ctx.state !== "running") ctx.resume();
+    EFFEKTE[name](ctx.currentTime + 0.01, ...mehr);
+  }
+  function effekteUmschalten() {
+    effekteAn = !effekteAn;
+    localStorage.setItem("solitaer-toene", effekteAn ? "an" : "aus");
+    return effekteAn;
   }
 
   // Muss aus einem Klick/Antippen heraus aufgerufen werden (iPhone & Android verlangen das)
@@ -142,8 +215,7 @@ const Musik = (() => {
   }
   function stoppen() {
     an = false;
-    clearInterval(uhr);
-    if (ctx) ctx.suspend();
+    clearInterval(uhr);   // nur die Musik hört auf – Soundeffekte gehen weiter
   }
-  return { starten, stoppen, laeuft: () => an };
+  return { starten, stoppen, laeuft: () => an, effekt, effekteUmschalten, effekteAn: () => effekteAn };
 })();
