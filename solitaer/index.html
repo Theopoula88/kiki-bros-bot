@@ -158,6 +158,9 @@
   .fenster p { margin: 6px 0 14px; }
   .fenster button { margin: 4px; }
   .fenster button:not(.haupt) { background: #e8e5f7; color: #3b2a77; }
+  .menuebild { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--akzent); margin-top: 6px; }
+  .menueknoepfe { display: flex; flex-direction: column; gap: 6px; }
+  .menueknoepfe button { margin: 0; padding: 11px 14px; }
   .regeln { font-size: .85rem; text-align: left; color: #444; }
   .regeln summary { cursor: pointer; font-weight: 600; }
 
@@ -178,7 +181,7 @@
   <button id="knopfFertig" class="haupt" hidden>✨ Fertig legen</button>
   <button id="knopfToene" title="Soundeffekte an/aus">🔔 Töne</button>
   <button id="knopfMusik" title="Griechische Bouzouki-Musik an/aus">🔇 Musik</button>
-  <button id="knopfNeu">Neues Spiel</button>
+  <button id="knopfNeu" class="haupt" title="Von vorne beginnen oder neues Spiel">🔄 Von vorne</button>
 </header>
 
 <div id="tisch"></div>
@@ -194,6 +197,7 @@
       <p>Bring alle Karten nach Farbe sortiert von <b>Ass</b> bis <b>König</b> auf die vier Ablagen oben rechts.</p>
       <button class="haupt" data-ziehen="1">1 Karte ziehen (leicht)</button>
       <button data-ziehen="3">3 Karten ziehen (schwer)</button>
+      <button id="knopfAbbrechen" hidden>↩ Abbrechen – zurück zum Spiel</button>
       <details class="regeln">
         <summary>So geht's</summary>
         <ul>
@@ -204,6 +208,23 @@
           <li>Bildkarten: <b>K</b> = Joti, <b>D</b> = Kiki, <b>B</b> = Mick, <b>A</b> = Biskoti.</li>
         </ul>
       </details>
+    </div>
+  </div>
+</div>
+
+<!-- Menü "Von vorne": kommt beim Knopf 🔄 und automatisch, wenn keine Züge mehr gehen -->
+<div class="ueberlagerung" id="menue">
+  <div class="fenster">
+    <div class="inhalt">
+      <img class="menuebild" id="menueBild" src="bilder/kiki.png" alt="">
+      <h2 id="menueTitel"></h2>
+      <p id="menueText"></p>
+      <div class="menueknoepfe">
+        <button class="haupt" id="knopfGleich">🔁 Dasselbe Spiel nochmal</button>
+        <button id="knopfNeuMischen">🆕 Neu mischen</button>
+        <button id="knopfSchwierigkeit">⚙️ Anderer Schwierigkeitsgrad (1 oder 3 Karten)</button>
+        <button id="knopfWeiter">↩ Abbrechen – weiterspielen</button>
+      </div>
     </div>
   </div>
 </div>
@@ -304,14 +325,21 @@ for (let f = 0; f < 4; f++)
 // =====================================================================
 //  3) Neues Spiel austeilen
 // =====================================================================
-function neuesSpiel(anzahl) {
+let startReihenfolge = [];     // gemerkt, um "dasselbe Spiel nochmal" zu ermöglichen
+function neuesSpiel(anzahl, reihenfolge) {
   ziehAnzahl = anzahl;
-  // Mischen (Fisher-Yates: jede Reihenfolge ist gleich wahrscheinlich)
-  const mix = [...karten];
-  for (let i = mix.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [mix[i], mix[j]] = [mix[j], mix[i]];
+  let mix;
+  if (reihenfolge) {
+    mix = reihenfolge.map((id) => karten[id]);   // gleiche Verteilung wie vorher
+  } else {
+    // Mischen (Fisher-Yates: jede Reihenfolge ist gleich wahrscheinlich)
+    mix = [...karten];
+    for (let i = mix.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mix[i], mix[j]] = [mix[j], mix[i]];
+    }
   }
+  startReihenfolge = mix.map((k) => k.id);
   mix.forEach((k) => (k.offen = false));
   spalten = [[], [], [], [], [], [], []];
   // Spalte 1 bekommt 1 Karte, Spalte 2 bekommt 2 … Spalte 7 bekommt 7
@@ -463,6 +491,34 @@ function zugGemacht() {
   anzeigeAktualisieren();
   zeichnen();
   if (ziel.every((s) => s.length === 13)) gewinnen();
+  else if (!zugMoeglich()) setTimeout(() => { if (!zugMoeglich() && !vorbei) menueZeigen(true); }, 700);
+}
+
+// Gibt es überhaupt noch einen sinnvollen Zug? (auch mit den Karten im Stapel)
+function zugMoeglich() {
+  const aufZiel = (k) => ziel.some((s) => passtAufZiel(k, s));
+  const aufSpalte = (k, ausser) => spalten.some((s, i) => i !== ausser && s.length > 0 && passtAufSpalte(k, s))
+                                  || (k.wert === 13 && spalten.some((s) => s.length === 0));
+  // 1) Karten aus Stapel und Ablage (beim Durchblättern kommt man an alle heran)
+  for (const k of [...stapel, ...ablage]) if (aufZiel(k) || aufSpalte(k, -1)) return true;
+  // Gibt es irgendwo einen König, der ein leeres Feld gebrauchen könnte?
+  const koenigWartet = [...stapel, ...ablage].some((k) => k.wert === 13)
+    || spalten.some((s) => s.some((k, pos) => k.wert === 13 && pos > 0));
+  // 2) Karten in den Spalten
+  for (let i = 0; i < 7; i++) {
+    const s = spalten[i];
+    if (s.length && aufZiel(oberste(s))) return true;
+    for (let pos = 0; pos < s.length; pos++) {
+      const k = s[pos];
+      if (!k.offen) continue;
+      // Ein Umlegen ist nur sinnvoll, wenn dadurch eine verdeckte Karte aufgedeckt wird
+      // oder ein Feld für einen wartenden König frei wird – sonst schiebt man nur hin und her.
+      const decktAuf = pos > 0 && !s[pos - 1].offen;
+      const machtFeldFrei = pos === 0 && k.wert !== 13 && koenigWartet;
+      if ((decktAuf || machtFeldFrei) && aufSpalte(k, i)) return true;
+    }
+  }
+  return false;
 }
 
 // Gruppe (aus gruppeVon) auf ein Ziel verschieben – gibt true zurück, wenn erlaubt
@@ -672,16 +728,51 @@ function sagen(figur, text) {
   sprechTimer = setTimeout(() => s.classList.remove("zeigen"), 2600);
 }
 
+// Fenster öffnen/schließen
+const fenster = (id, an) => document.getElementById(id).classList.toggle("zeigen", an);
+let spielGestartet = false;     // erst nach dem ersten Start gibt es ein Spiel zum "Abbrechen"
+
+// Ein Spiel starten – gemeinsam für Startbildschirm und Menü
+function los(anzahl, reihenfolge) {
+  ["start", "menue", "gewonnen"].forEach((id) => fenster(id, false));
+  neuesSpiel(anzahl, reihenfolge);
+  spielGestartet = true;
+  Musik.effekt("mischen");
+  sagen("biskoti", reihenfolge ? "Piep! Gleiches Spiel, neuer Versuch! 🤖" : "Los geht's! Viel Glück! 🍀");
+  // Musik startet beim ersten Spielstart (außer man hat sie ausgeschaltet)
+  if (localStorage.getItem("solitaer-musik") !== "aus") Musik.starten();
+  musikKnopfZeigen();
+}
 document.querySelectorAll("[data-ziehen]").forEach((b) =>
-  b.addEventListener("click", () => {
-    document.getElementById("start").classList.remove("zeigen");
-    neuesSpiel(Number(b.dataset.ziehen));
-    Musik.effekt("mischen");
-    sagen("biskoti", "Los geht's! Viel Glück! 🍀");
-    // Musik startet beim ersten Spielstart (außer man hat sie ausgeschaltet)
-    if (localStorage.getItem("solitaer-musik") !== "aus") Musik.starten();
-    musikKnopfZeigen();
-  }));
+  b.addEventListener("click", () => los(Number(b.dataset.ziehen))));
+
+// Menü "Von vorne" – steckenGeblieben = true, wenn das Spiel keine Züge mehr findet
+function menueZeigen(steckenGeblieben) {
+  if (vorbei || document.querySelector(".ueberlagerung.zeigen")) return;
+  document.getElementById("menueTitel").textContent =
+    steckenGeblieben ? "Keine Züge mehr 😕" : "Von vorne?";
+  document.getElementById("menueText").textContent = steckenGeblieben
+    ? "Mick: Hier geht leider nichts mehr. Was möchtest du tun?"
+    : "Was möchtest du tun?";
+  document.getElementById("menueBild").src = steckenGeblieben ? FIGUREN.mick.bild : FIGUREN.kiki.bild;
+  if (steckenGeblieben) Musik.effekt("nein");
+  fenster("menue", true);
+}
+document.getElementById("knopfNeu").onclick = () => menueZeigen(false);
+document.getElementById("knopfGleich").onclick = () => los(ziehAnzahl, startReihenfolge);
+document.getElementById("knopfNeuMischen").onclick = () => los(ziehAnzahl);
+document.getElementById("knopfSchwierigkeit").onclick = () => {
+  fenster("menue", false);
+  document.getElementById("knopfAbbrechen").hidden = false;   // man kann zurück ins laufende Spiel
+  fenster("start", true);
+};
+document.getElementById("knopfWeiter").onclick = () => fenster("menue", false);
+document.getElementById("knopfAbbrechen").onclick = () => fenster("start", false);
+// Escape-Taste (Computer) schließt Menü und Startbildschirm, wenn ein Spiel läuft
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !spielGestartet) return;
+  fenster("menue", false); fenster("start", false);
+});
 
 // Musik an/aus – die Wahl merkt sich der Browser
 // Soundeffekte an/aus – die Wahl merkt sich der Browser
@@ -698,11 +789,7 @@ musikKnopf.onclick = () => {
   musikKnopfZeigen();
 };
 musikKnopfZeigen();
-document.getElementById("knopfNeu").onclick = () => document.getElementById("start").classList.add("zeigen");
-document.getElementById("knopfNochmal").onclick = () => {
-  document.getElementById("gewonnen").classList.remove("zeigen");
-  document.getElementById("start").classList.add("zeigen");
-};
+document.getElementById("knopfNochmal").onclick = () => los(ziehAnzahl);
 document.getElementById("knopfZurueck").onclick = zurueck;
 document.getElementById("knopfTipp").onclick = tippGeben;
 document.getElementById("knopfFertig").onclick = fertigLegen;
