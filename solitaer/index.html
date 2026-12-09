@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Avatar-Solitär</title>
+<!--
+  Avatar-Solitär – Klondike-Patience mit Kiki, Mick, Joti und Biskoti.
+  Alles steckt in dieser einen Datei: oben das Aussehen (CSS),
+  in der Mitte das Grundgerüst (HTML), unten die Spiellogik (JavaScript).
+-->
+<style>
+  :root {
+    --tisch1: #1d3f8f;      /* Spieltisch: dunkles Blau wie Micks Hoodie */
+    --tisch2: #2c62c9;
+    --akzent: #7b3fd0;      /* Lila wie der Hoodie im KI-Bild */
+    --gold: #f2c14e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #fff;
+    background: radial-gradient(circle at 50% 0%, var(--tisch2), var(--tisch1) 70%) fixed;
+    -webkit-user-select: none; user-select: none;
+  }
+
+  /* ---------- Kopfleiste ---------- */
+  header {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    max-width: 920px; margin: 0 auto; padding: 10px 12px 4px;
+  }
+  header h1 { font-size: 1.25rem; margin: 0; flex: 1; white-space: nowrap; }
+  .anzeige { font-variant-numeric: tabular-nums; opacity: .9; font-size: .95rem; }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 999px; cursor: pointer;
+    padding: 7px 14px; background: rgba(255,255,255,.16); color: #fff;
+    transition: background .15s, transform .1s;
+  }
+  button:hover { background: rgba(255,255,255,.28); }
+  button:active { transform: scale(.96); }
+  button.haupt { background: var(--gold); color: #3a2a00; }
+  button.haupt:hover { background: #ffd56e; }
+  button:disabled { opacity: .4; cursor: default; }
+
+  /* ---------- Spielfeld ---------- */
+  #tisch { position: relative; max-width: 920px; margin: 0 auto; }
+  .platz {                     /* leere Ablageplätze */
+    position: absolute; border-radius: calc(var(--kb) * .12);
+    border: 2px dashed rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: calc(var(--kb) * .4); color: rgba(255,255,255,.3);
+  }
+  .platz.stapel { cursor: pointer; border-style: solid; }
+
+  .karte {
+    position: absolute; left: 0; top: 0;
+    width: var(--kb); height: calc(var(--kb) * 1.4);
+    border-radius: calc(var(--kb) * .12);
+    transition: transform .22s ease;
+    touch-action: none; cursor: pointer;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.35));
+  }
+  .karte.zieht { transition: none; filter: drop-shadow(0 8px 12px rgba(0,0,0,.45)); }
+  .vorne, .hinten {
+    position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+  }
+  .vorne { background: #fffdf7; color: #1b1b2f; border: 1px solid #d9d4c7; display: none; }
+  .karte.offen .vorne { display: block; }
+  .karte.offen .hinten { display: none; }
+  .karte.rot .vorne { color: #d1283e; }
+
+  /* Kartenrücken: blaues Muster mit Biskoti in der Mitte */
+  .hinten {
+    border: 2px solid #fff;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.22) 18%, transparent 20%) 0 0 / calc(var(--kb)*.22) calc(var(--kb)*.22),
+      linear-gradient(135deg, #3a7bff, var(--akzent));
+  }
+  .hinten img {
+    position: absolute; left: 50%; top: 50%; width: 58%; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 8px rgba(160,200,255,.9);
+  }
+
+  .ecke {
+    position: absolute; line-height: 1; text-align: center; font-weight: 700;
+    font-size: calc(var(--kb) * .24);
+  }
+  .ecke.oben { left: 5%; top: 4%; }
+  .ecke.unten { right: 5%; bottom: 4%; transform: rotate(180deg); }
+  .ecke span { display: block; font-size: .85em; }
+  .mitte {
+    position: absolute; inset: 22% 12% 18%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: calc(var(--kb) * .55);
+  }
+  .mitte img {                 /* Avatar auf Bildkarten */
+    width: 100%; aspect-ratio: 1; border-radius: 50%;
+    border: calc(var(--kb) * .035) solid currentColor;
+  }
+  .mitte small {
+    font-size: calc(var(--kb) * .13); font-weight: 700; margin-top: 2%;
+    color: #1b1b2f; white-space: nowrap;
+  }
+
+  .karte.tipp { animation: leuchten .45s ease-in-out 3; }
+  @keyframes leuchten {
+    50% { filter: drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 4px var(--gold)); }
+  }
+
+  /* ---------- Sprechblase mit Avatar ---------- */
+  #sprecher {
+    position: fixed; left: 12px; bottom: 12px; display: flex; align-items: flex-end; gap: 8px;
+    pointer-events: none; opacity: 0; transform: translateY(20px);
+    transition: opacity .3s, transform .3s; z-index: 2000;
+  }
+  #sprecher.zeigen { opacity: 1; transform: none; }
+  #sprecher img { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; }
+  #sprecher div {
+    background: #fff; color: #1b1b2f; padding: 8px 12px; border-radius: 14px 14px 14px 2px;
+    font-weight: 600; max-width: 230px; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  }
+
+  /* ---------- Start- und Gewinnbildschirm ---------- */
+  .ueberlagerung {
+    position: fixed; inset: 0; z-index: 3000; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(10,20,60,.75); backdrop-filter: blur(4px);
+  }
+  .ueberlagerung.zeigen { display: flex; }
+  .fenster {
+    background: #fff; color: #1b1b2f; border-radius: 22px; overflow: hidden;
+    width: min(440px, 100%); max-height: 100%; overflow-y: auto; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+  .fenster img.titelbild { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; }
+  .fenster .inhalt { padding: 14px 18px 20px; }
+  .fenster h2 { margin: 0 0 6px; }
+  .fenster p { margin: 6px 0 14px; }
+  .fenster button { margin: 4px; }
+  .fenster button:not(.haupt) { background: #e8e5f7; color: #3b2a77; }
+  .regeln { font-size: .85rem; text-align: left; color: #444; }
+  .regeln summary { cursor: pointer; font-weight: 600; }
+
+  .konfetti {
+    position: fixed; top: -20px; width: 10px; height: 14px; z-index: 3500; pointer-events: none;
+    animation: fallen linear forwards;
+  }
+  @keyframes fallen { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🃏 Avatar-Solitär</h1>
+  <span class="anzeige" id="anzeige">Züge: 0 · 0:00</span>
+  <button id="knopfZurueck" title="Letzten Zug zurücknehmen">↶ Zurück</button>
+  <button id="knopfTipp">💡 Tipp</button>
+  <button id="knopfFertig" class="haupt" hidden>✨ Fertig legen</button>
+  <button id="knopfNeu">Neues Spiel</button>
+</header>
+
+<div id="tisch"></div>
+
+<div id="sprecher"><img alt=""><div></div></div>
+
+<!-- Startbildschirm -->
+<div class="ueberlagerung zeigen" id="start">
+  <div class="fenster">
+    <img class="titelbild" src="bilder/ki-frage.webp" alt="Mick und eine Freundin fragen sich, ob KI lügen kann">
+    <div class="inhalt">
+      <h2>Avatar-Solitär</h2>
+      <p>Bring alle Karten nach Farbe sortiert von <b>Ass</b> bis <b>König</b> auf die vier Ablagen oben rechts.</p>
+      <button class="haupt" data-ziehen="1">1 Karte ziehen (leicht)</button>
+      <button data-ziehen="3">3 Karten ziehen (schwer)</button>
+      <details class="regeln">
+        <summary>So geht's</summary>
+        <ul>
+          <li>Im Spielfeld legst du Karten <b>absteigend</b> und <b>abwechselnd rot/schwarz</b> aufeinander.</li>
+          <li>Auf ein leeres Feld darf nur ein <b>König</b> (Joti).</li>
+          <li>Karten <b>ziehen</b> oder einfach <b>antippen</b> – dann springt die Karte an den besten Platz.</li>
+          <li>Tippe auf den Stapel oben links, um neue Karten aufzudecken.</li>
+          <li>Bildkarten: <b>K</b> = Joti, <b>D</b> = Kiki, <b>B</b> = Mick, <b>A</b> = Biskoti.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- Gewinnbildschirm -->
+<div class="ueberlagerung" id="gewonnen">
+  <div class="fenster">
+    <img class="titelbild" src="bilder/abendessen.webp" alt="Joti, Kiki und Mick feiern beim Abendessen">
+    <div class="inhalt">
+      <h2>🎉 Gewonnen!</h2>
+      <p id="gewinnText"></p>
+      <button class="haupt" id="knopfNochmal">Nochmal spielen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+//  1) Die Figuren und Karten
+// =====================================================================
+const FIGUREN = {
+  kiki:    { name: "Kiki",    bild: "bilder/kiki.png" },
+  mick:    { name: "Mick",    bild: "bilder/mick.png" },
+  joti:    { name: "Joti",    bild: "bilder/joti.png" },
+  biskoti: { name: "Biskoti", bild: "bilder/boskoti.png" },
+};
+// Welche Figur auf welcher Bildkarte zu sehen ist
+const BILDKARTEN = { 1: "biskoti", 11: "mick", 12: "kiki", 13: "joti" };
+
+const FARBEN = ["♠", "♥", "♦", "♣"];          // Pik, Herz, Karo, Kreuz
+const WERTE  = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K"];
+const istRot = (karte) => karte.farbe === 1 || karte.farbe === 2;
+
+// Sprüche, die die Avatare zwischendurch sagen
+const LOB = [
+  ["kiki", "Super Zug! 💚"], ["mick", "Yes, weiter so!"], ["joti", "Stark gemacht 😎"],
+  ["biskoti", "Piep piep – perfekt! 🤖"], ["kiki", "Du bist echt gut!"], ["mick", "Das passt genau!"],
+];
+
+// =====================================================================
+//  2) Spielzustand
+// =====================================================================
+let karten = [];               // alle 52 Karten-Objekte
+let stapel = [];               // verdeckter Nachziehstapel (oben links)
+let ablage = [];               // aufgedeckte Karten neben dem Stapel
+let ziel = [[], [], [], []];   // die 4 Ablagen oben rechts (Ass → König)
+let spalten = [[], [], [], [], [], [], []]; // die 7 Spalten unten
+let ziehAnzahl = 1;            // 1 oder 3 Karten pro Klick auf den Stapel
+let verlauf = [];              // gespeicherte Zustände für "Zurück"
+let zuege = 0, startZeit = null, uhr = null, vorbei = false;
+
+const tisch = document.getElementById("tisch");
+let masse = {};                // Kartengröße und Abstände (hängt von der Bildschirmbreite ab)
+
+// Eine Karte als HTML-Element bauen
+function karteBauen(farbe, wert, id) {
+  const el = document.createElement("div");
+  el.className = "karte";
+  const k = { id, farbe, wert, offen: false, el, x: 0, y: 0 };
+  if (istRot(k)) el.classList.add("rot");
+
+  const zeichen = FARBEN[farbe];
+  const figur = BILDKARTEN[wert];
+  const mitte = figur
+    ? `<img src="${FIGUREN[figur].bild}" alt=""><small>${FIGUREN[figur].name}</small>`
+    : zeichen;
+  el.innerHTML = `
+    <div class="vorne">
+      <div class="ecke oben">${WERTE[wert]}<span>${zeichen}</span></div>
+      <div class="mitte">${mitte}</div>
+      <div class="ecke unten">${WERTE[wert]}<span>${zeichen}</span></div>
+    </div>
+    <div class="hinten"><img src="${FIGUREN.biskoti.bild}" alt=""></div>`;
+  el.addEventListener("pointerdown", (e) => druecken(e, k));
+  tisch.appendChild(el);
+  return k;
+}
+
+// Leere Plätze (gestrichelte Rahmen) anlegen
+const plaetze = { stapel: null, ablage: null, ziel: [], spalten: [] };
+function platzBauen(text, extraKlasse) {
+  const p = document.createElement("div");
+  p.className = "platz" + (extraKlasse ? " " + extraKlasse : "");
+  p.textContent = text;
+  tisch.appendChild(p);
+  return p;
+}
+plaetze.stapel = platzBauen("↻", "stapel");
+plaetze.stapel.addEventListener("click", stapelKlick);
+plaetze.ablage = platzBauen("");
+for (let i = 0; i < 4; i++) plaetze.ziel.push(platzBauen(FARBEN[i]));
+for (let i = 0; i < 7; i++) plaetze.spalten.push(platzBauen("K"));
+
+for (let f = 0; f < 4; f++)
+  for (let w = 1; w <= 13; w++) karten.push(karteBauen(f, w, f * 13 + w - 1));
+
+// =====================================================================
+//  3) Neues Spiel austeilen
+// =====================================================================
+function neuesSpiel(anzahl) {
+  ziehAnzahl = anzahl;
+  // Mischen (Fisher-Yates: jede Reihenfolge ist gleich wahrscheinlich)
+  const mix = [...karten];
+  for (let i = mix.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [mix[i], mix[j]] = [mix[j], mix[i]];
+  }
+  mix.forEach((k) => (k.offen = false));
+  spalten = [[], [], [], [], [], [], []];
+  // Spalte 1 bekommt 1 Karte, Spalte 2 bekommt 2 … Spalte 7 bekommt 7
+  for (let s = 0; s < 7; s++) {
+    for (let n = 0; n <= s; n++) spalten[s].push(mix.pop());
+    spalten[s][s].offen = true;      // die unterste Karte wird aufgedeckt
+  }
+  stapel = mix;
+  ablage = [];
+  ziel = [[], [], [], []];
+  verlauf = [];
+  zuege = 0; startZeit = null; vorbei = false;
+  clearInterval(uhr);
+  anzeigeAktualisieren();
+  zeichnen();
+}
+
+// =====================================================================
+//  4) Zeichnen: jede Karte an ihren Platz schieben
+// =====================================================================
+function masseBerechnen() {
+  const breite = Math.min(tisch.clientWidth || window.innerWidth, 920);
+  const luecke = Math.max(4, Math.round(breite * 0.012));
+  const kb = Math.floor((breite - luecke * 8) / 7);   // Kartenbreite
+  masse = { luecke, kb, kh: Math.round(kb * 1.4) };
+  tisch.style.setProperty("--kb", kb + "px");
+}
+const spalteX = (i) => masse.luecke + i * (masse.kb + masse.luecke);
+
+function setze(el, x, y, w, h) {
+  el.style.left = x + "px"; el.style.top = y + "px";
+  if (w) { el.style.width = w + "px"; el.style.height = h + "px"; }
+}
+
+function zeichnen() {
+  const { kb, kh, luecke } = masse;
+  const obenY = luecke;
+  const untenY = obenY + kh + luecke * 3;
+
+  // leere Plätze
+  setze(plaetze.stapel, spalteX(0), obenY, kb, kh);
+  setze(plaetze.ablage, spalteX(1), obenY, kb, kh);
+  plaetze.ziel.forEach((p, i) => setze(p, spalteX(3 + i), obenY, kb, kh));
+  plaetze.spalten.forEach((p, i) => setze(p, spalteX(i), untenY, kb, kh));
+  plaetze.stapel.textContent = stapel.length ? "" : (ablage.length ? "↻" : "");
+
+  let z = 1;
+  const lege = (k, x, y) => {
+    k.x = x; k.y = y;
+    k.el.classList.toggle("offen", k.offen);
+    k.el.style.transform = `translate(${x}px, ${y}px)`;
+    k.el.style.zIndex = z++;
+  };
+
+  stapel.forEach((k) => lege(k, spalteX(0), obenY));
+  // Bei "3 ziehen" werden die obersten 3 Karten der Ablage aufgefaechert
+  const faecher = ziehAnzahl === 3 ? 3 : 1;
+  ablage.forEach((k, i) => {
+    const pos = Math.max(0, i - (ablage.length - faecher));
+    lege(k, spalteX(1) + pos * kb * 0.28, obenY);
+  });
+  ziel.forEach((s, i) => s.forEach((k) => lege(k, spalteX(3 + i), obenY)));
+
+  // Spalten: verdeckte Karten enger, offene weiter auseinander.
+  // Wird eine Spalte zu lang, rücken die Karten näher zusammen.
+  const platzHoehe = Math.max(window.innerHeight - tisch.getBoundingClientRect().top - untenY - kh - 20, kh * 2);
+  let tiefste = untenY + kh;
+  spalten.forEach((s, i) => {
+    let zu = kh * 0.12, auf = kh * 0.26;
+    const bedarf = s.reduce((sum, k, n) => sum + (n < s.length - 1 ? (k.offen ? auf : zu) : 0), 0);
+    if (bedarf > platzHoehe) { const f = platzHoehe / bedarf; zu *= f; auf = Math.max(auf * f, kh * 0.16); }
+    let y = untenY;
+    s.forEach((k) => { lege(k, spalteX(i), y); y += k.offen ? auf : zu; });
+    tiefste = Math.max(tiefste, y - (s.length ? (s[s.length - 1].offen ? auf : zu) : 0) + kh);
+  });
+  tisch.style.height = tiefste + luecke * 2 + "px";
+
+  // "Fertig legen" anbieten, wenn alles aufgedeckt ist
+  const allesOffen = stapel.length === 0 && ablage.length === 0 && spalten.every((s) => s.every((k) => k.offen));
+  document.getElementById("knopfFertig").hidden = !allesOffen || vorbei;
+  document.getElementById("knopfZurueck").disabled = verlauf.length === 0;
+}
+
+// =====================================================================
+//  5) Regeln: Wohin darf eine Karte?
+// =====================================================================
+const oberste = (s) => s[s.length - 1];
+
+function passtAufZiel(k, zielStapel) {
+  const o = oberste(zielStapel);
+  return o ? o.farbe === k.farbe && o.wert === k.wert - 1 : k.wert === 1;
+}
+function passtAufSpalte(k, spalte) {
+  const o = oberste(spalte);
+  return o ? o.offen && istRot(o) !== istRot(k) && o.wert === k.wert + 1 : k.wert === 13;
+}
+
+// Wo liegt eine Karte gerade? (Stapelart + Liste + Position)
+function fundort(k) {
+  if (ablage.includes(k)) return { art: "ablage", liste: ablage };
+  if (stapel.includes(k)) return { art: "stapel", liste: stapel };
+  for (let i = 0; i < 4; i++) if (ziel[i].includes(k)) return { art: "ziel", liste: ziel[i], i };
+  for (let i = 0; i < 7; i++) if (spalten[i].includes(k)) return { art: "spalte", liste: spalten[i], i };
+}
+
+// Welche Karten nimmt man mit, wenn man k anfasst? (in Spalten: k und alles darunter)
+function gruppeVon(k) {
+  const f = fundort(k);
+  if (!f || !k.offen || f.art === "stapel") return null;
+  const pos = f.liste.indexOf(k);
+  if (f.art !== "spalte" && pos !== f.liste.length - 1) return null; // nur die oberste
+  return { ...f, karten: f.liste.slice(pos) };
+}
+
+// =====================================================================
+//  6) Züge ausführen, Zurück-Funktion
+// =====================================================================
+function merken() {
+  const ids = (l) => l.map((k) => k.id);
+  verlauf.push({
+    stapel: ids(stapel), ablage: ids(ablage), ziel: ziel.map(ids), spalten: spalten.map(ids),
+    offen: karten.map((k) => k.offen), zuege,
+  });
+  if (verlauf.length > 300) verlauf.shift();
+}
+function zurueck() {
+  const v = verlauf.pop();
+  if (!v || vorbei) return;
+  const k = (ids) => ids.map((id) => karten[id]);
+  stapel = k(v.stapel); ablage = k(v.ablage); ziel = v.ziel.map(k); spalten = v.spalten.map(k);
+  karten.forEach((kk, i) => (kk.offen = v.offen[i]));
+  zuege = v.zuege;
+  anzeigeAktualisieren();
+  zeichnen();
+}
+
+function zugGemacht() {
+  zuege++;
+  if (!startZeit) { startZeit = Date.now(); uhr = setInterval(anzeigeAktualisieren, 1000); }
+  // Liegt oben in einer Spalte eine verdeckte Karte, wird sie automatisch umgedreht
+  spalten.forEach((s) => { const o = oberste(s); if (o && !o.offen) o.offen = true; });
+  anzeigeAktualisieren();
+  zeichnen();
+  if (ziel.every((s) => s.length === 13)) gewinnen();
+}
+
+// Gruppe (aus gruppeVon) auf ein Ziel verschieben – gibt true zurück, wenn erlaubt
+function verschieben(g, zielArt, i) {
+  const k = g.karten[0];
+  if (zielArt === "ziel") {
+    if (g.karten.length !== 1 || !passtAufZiel(k, ziel[i])) return false;
+    if (g.art === "ziel" && g.i === i) return false;
+  } else {
+    if (g.art === "spalte" && g.i === i) return false;
+    if (!passtAufSpalte(k, spalten[i])) return false;
+  }
+  merken();
+  g.liste.splice(g.liste.length - g.karten.length);
+  (zielArt === "ziel" ? ziel[i] : spalten[i]).push(...g.karten);
+  if (zielArt === "ziel" && Math.random() < 0.35) sagen(...LOB[Math.floor(Math.random() * LOB.length)]);
+  zugGemacht();
+  return true;
+}
+
+// Klick auf den Stapel: Karten aufdecken oder Ablage zurück in den Stapel legen
+function stapelKlick() {
+  if (vorbei) return;
+  if (stapel.length === 0) {
+    if (ablage.length === 0) return;
+    merken();
+    stapel = ablage.reverse(); ablage = [];
+    stapel.forEach((k) => (k.offen = false));
+  } else {
+    merken();
+    for (let n = 0; n < ziehAnzahl && stapel.length; n++) {
+      const k = stapel.pop(); k.offen = true; ablage.push(k);
+    }
+  }
+  zugGemacht();
+}
+
+// Antippen: Karte springt automatisch an den besten erlaubten Platz
+function automatischLegen(k) {
+  const g = gruppeVon(k);
+  if (!g) return false;
+  if (g.karten.length === 1 && g.art !== "ziel")
+    for (let i = 0; i < 4; i++) if (verschieben(g, "ziel", i)) return true;
+  // erst auf Karten legen, dann auf leere Spalten (Könige nur, wenn sie nicht schon ganz unten liegen)
+  const reihenfolge = [...Array(7).keys()].sort((a, b) => (spalten[a].length ? 0 : 1) - (spalten[b].length ? 0 : 1));
+  for (const i of reihenfolge) {
+    if (!spalten[i].length && g.art === "spalte" && g.liste.indexOf(k) === 0) continue;
+    if (verschieben(g, "spalte", i)) return true;
+  }
+  return false;
+}
+
+// =====================================================================
+//  7) Ziehen mit Maus oder Finger
+// =====================================================================
+let zug = null;
+function druecken(e, k) {
+  if (vorbei || e.button > 0) return;
+  if (stapel.includes(k)) { e.preventDefault(); stapelKlick(); return; }
+  const g = gruppeVon(k);
+  if (!g) return;
+  e.preventDefault();
+  zug = { g, startX: e.clientX, startY: e.clientY, bewegt: false };
+  k.el.setPointerCapture(e.pointerId);
+  k.el.onpointermove = bewegen;
+  k.el.onpointerup = k.el.onpointercancel = loslassen;
+}
+function bewegen(e) {
+  if (!zug) return;
+  const dx = e.clientX - zug.startX, dy = e.clientY - zug.startY;
+  if (!zug.bewegt && Math.hypot(dx, dy) < 6) return;
+  zug.bewegt = true; zug.dx = dx; zug.dy = dy;
+  zug.g.karten.forEach((k, n) => {
+    k.el.classList.add("zieht");
+    k.el.style.zIndex = 1000 + n;
+    k.el.style.transform = `translate(${k.x + dx}px, ${k.y + dy}px)`;
+  });
+}
+function loslassen(e) {
+  if (!zug) return;
+  const { g, bewegt } = zug;
+  const el = g.karten[0].el;
+  el.onpointermove = el.onpointerup = el.onpointercancel = null;
+  zug = null;
+  g.karten.forEach((k) => k.el.classList.remove("zieht"));
+  if (!bewegt) { if (!automatischLegen(g.karten[0])) wackeln(g.karten[0]); return; }
+
+  // Wo wurde die Karte losgelassen? Wir suchen den Platz mit der größten Überlappung.
+  const { kb, kh } = masse;
+  const kx = g.karten[0].el.getBoundingClientRect().left - tisch.getBoundingClientRect().left;
+  const ky = g.karten[0].el.getBoundingClientRect().top - tisch.getBoundingClientRect().top;
+  const ueberlappung = (px, py, ph) =>
+    Math.max(0, Math.min(kx + kb, px + kb) - Math.max(kx, px)) *
+    Math.max(0, Math.min(ky + kh, py + ph) - Math.max(ky, py));
+
+  const ziele = [];
+  ziel.forEach((s, i) => ziele.push({ art: "ziel", i, f: ueberlappung(spalteX(3 + i), masse.luecke, kh) }));
+  spalten.forEach((s, i) => {
+    const o = oberste(s);
+    const py = o ? o.y : parseFloat(plaetze.spalten[i].style.top);
+    ziele.push({ art: "spalte", i, f: ueberlappung(spalteX(i), py, kh) });
+  });
+  ziele.sort((a, b) => b.f - a.f);
+  const bestes = ziele.find((z) => z.f > 0 && verschieben(g, z.art, z.i));
+  if (!bestes) zeichnen(); // nicht erlaubt: Karte gleitet zurück
+}
+
+function wackeln(k) {
+  k.el.animate(
+    [{ transform: `translate(${k.x}px,${k.y}px)` }, { transform: `translate(${k.x - 5}px,${k.y}px)` },
+     { transform: `translate(${k.x + 5}px,${k.y}px)` }, { transform: `translate(${k.x}px,${k.y}px)` }],
+    { duration: 220 });
+}
+
+// =====================================================================
+//  8) Tipp, Fertig legen, Gewinnen
+// =====================================================================
+function tippGeben() {
+  if (vorbei) return;
+  // Alle offenen Karten durchprobieren: Gibt es einen sinnvollen Zug?
+  const kandidaten = [oberste(ablage), ...spalten.flatMap((s) => s.filter((k) => k.offen))].filter(Boolean);
+  for (const k of kandidaten) {
+    const g = gruppeVon(k);
+    if (g.karten.length === 1 && ziel.some((s) => passtAufZiel(k, s))) return zeigeTipp(k);
+    const ganzUnten = g.art === "spalte" && g.liste.indexOf(k) === 0;
+    // Nur sinnvoll, wenn dadurch eine Karte aufgedeckt wird oder die Karte aus der Ablage kommt
+    const nuetzlich = g.art === "ablage" || (g.art === "spalte" && g.liste.indexOf(k) > 0 && !g.liste[g.liste.indexOf(k) - 1].offen);
+    if (!nuetzlich) continue;
+    for (let i = 0; i < 7; i++) {
+      if (g.art === "spalte" && g.i === i) continue;
+      if (!spalten[i].length && ganzUnten) continue;
+      if (passtAufSpalte(k, spalten[i])) return zeigeTipp(k);
+    }
+  }
+  if (stapel.length || ablage.length) {
+    sagen("mick", "Tipp: Deck eine neue Karte vom Stapel auf! 👆");
+    plaetze.stapel.animate([{ boxShadow: "0 0 0 0 #f2c14e" }, { boxShadow: "0 0 18px 6px #f2c14e" }, { boxShadow: "0 0 0 0 #f2c14e" }], { duration: 900 });
+  } else sagen("joti", "Hmm, ich sehe keinen Zug mehr. Probier „Zurück“!");
+}
+function zeigeTipp(k) {
+  k.el.classList.remove("tipp"); void k.el.offsetWidth; k.el.classList.add("tipp");
+  sagen("kiki", "Schau mal hier – die leuchtende Karte! ✨");
+}
+
+function fertigLegen() {
+  document.getElementById("knopfFertig").hidden = true;
+  const schritt = () => {
+    if (vorbei) return;
+    for (const s of spalten) {
+      const k = oberste(s);
+      if (!k) continue;
+      for (let i = 0; i < 4; i++) if (verschieben(gruppeVon(k), "ziel", i)) { setTimeout(schritt, 90); return; }
+    }
+  };
+  schritt();
+}
+
+function gewinnen() {
+  vorbei = true;
+  clearInterval(uhr);
+  document.getElementById("knopfFertig").hidden = true;
+  const sek = Math.round((Date.now() - startZeit) / 1000);
+  const schluessel = "solitaer-bestzeit-" + ziehAnzahl;
+  const alt = Number(localStorage.getItem(schluessel)) || Infinity;
+  const rekord = sek < alt;
+  if (rekord) localStorage.setItem(schluessel, sek);
+  document.getElementById("gewinnText").innerHTML =
+    `Geschafft in <b>${zeit(sek)}</b> mit <b>${zuege}</b> Zügen.<br>` +
+    (rekord ? "🏆 Neue Bestzeit!" : `Deine Bestzeit: ${zeit(alt)}`);
+  setTimeout(() => { document.getElementById("gewonnen").classList.add("zeigen"); konfetti(); }, 500);
+}
+
+function konfetti() {
+  const farben = ["#f2c14e", "#3a7bff", "#2fb36a", "#7b3fd0", "#ff5f7e"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("div");
+    c.className = "konfetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = farben[i % farben.length];
+    c.style.animationDuration = 2 + Math.random() * 2.5 + "s";
+    c.style.animationDelay = Math.random() * 0.8 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
+}
+
+// =====================================================================
+//  9) Kleinigkeiten: Anzeige, Sprechblase, Knöpfe
+// =====================================================================
+const zeit = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function anzeigeAktualisieren() {
+  const sek = startZeit ? Math.round((Date.now() - startZeit) / 1000) : 0;
+  document.getElementById("anzeige").textContent = `Züge: ${zuege} · ${zeit(sek)}`;
+}
+
+let sprechTimer;
+function sagen(figur, text) {
+  const s = document.getElementById("sprecher");
+  s.querySelector("img").src = FIGUREN[figur].bild;
+  s.querySelector("div").textContent = `${FIGUREN[figur].name}: ${text}`;
+  s.classList.add("zeigen");
+  clearTimeout(sprechTimer);
+  sprechTimer = setTimeout(() => s.classList.remove("zeigen"), 2600);
+}
+
+document.querySelectorAll("[data-ziehen]").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.getElementById("start").classList.remove("zeigen");
+    neuesSpiel(Number(b.dataset.ziehen));
+    sagen("biskoti", "Los geht's! Viel Glück! 🍀");
+  }));
+document.getElementById("knopfNeu").onclick = () => document.getElementById("start").classList.add("zeigen");
+document.getElementById("knopfNochmal").onclick = () => {
+  document.getElementById("gewonnen").classList.remove("zeigen");
+  document.getElementById("start").classList.add("zeigen");
+};
+document.getElementById("knopfZurueck").onclick = zurueck;
+document.getElementById("knopfTipp").onclick = tippGeben;
+document.getElementById("knopfFertig").onclick = fertigLegen;
+window.addEventListener("resize", () => { masseBerechnen(); zeichnen(); });
+
+masseBerechnen();
+neuesSpiel(1);  // im Hintergrund schon mal austeilen
+</script>
+</body>
+</html>
