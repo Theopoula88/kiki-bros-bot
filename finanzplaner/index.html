@@ -126,14 +126,42 @@
   .kachel h3 { margin: 0 0 6px; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px;
     border-bottom: 1.5px dashed #cfd8d4; padding-bottom: 5px; color: var(--gruen-dunkel); }
   .kachel h3 small { font-weight: 400; color: var(--text); font-variant-numeric: tabular-nums; }
-  .posten { display: grid; grid-template-columns: 18px 1fr auto auto; gap: 2px 6px; align-items: baseline; padding: 3px 0; font-size: .92rem; }
-  .posten .wann { grid-column: 2 / -1; font-size: .78rem; color: var(--leise); margin-top: -2px; }
-  .posten .geld { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Eine Zeile zum Ausfüllen: ☐ Name  Betrag €  ✕  – darunter: wie oft, am Tag, Notiz */
+  .posten { display: grid; grid-template-columns: 20px 1fr auto auto; gap: 2px 4px; align-items: center;
+    padding: 4px 0; border-bottom: 1px dotted #dfe6e3; }
+  .posten .wann { grid-column: 2 / -1; font-size: .8rem; color: var(--leise); display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .eingabe { font: inherit; border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 3px 5px; color: var(--text); min-width: 0; }
+  .eingabe:hover { border-color: var(--rand); }
+  .eingabe:focus { border-color: var(--gruen); background: #fff; outline: none; }
+  .eingabe::placeholder { color: #a9b4b0; }
+  .posten .name { width: 100%; font-weight: 600; }
+  .posten .geld { width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+  .betrag-feld { white-space: nowrap; }
+  .posten .tag { width: 44px; text-align: center; -moz-appearance: textfield; }
+  .posten .tag::-webkit-inner-spin-button { display: none; }
+  .posten .notiz { flex: 1; min-width: 70px; font-style: italic; }
+  .posten select.eingabe { font-size: .8rem; color: var(--leise); cursor: pointer; }
   .posten.bezahlt .name, .posten.bezahlt .geld { text-decoration: line-through; color: var(--leise); }
-  .posten .knoepfe { white-space: nowrap; }
-  .posten .knoepfe .mini { padding: 0 3px; font-size: .85rem; }
-  .kasten { width: 13px; height: 13px; border: 1.5px solid var(--text); border-radius: 3px; display: inline-block; }
-  @media (max-width: 640px) { .summen-kacheln { grid-template-columns: repeat(2, 1fr); } }
+  .haken { width: 17px; height: 17px; margin: 0; accent-color: var(--gruen); cursor: pointer; }
+  .haken:disabled { opacity: .35; cursor: default; }
+  .posten .mini { color: var(--leise); font-size: .85rem; }
+  .plus { margin-top: 6px; width: 100%; border: 1.5px dashed #cfd8d4; background: none; border-radius: 8px;
+    padding: 6px; font: inherit; font-size: .88rem; color: var(--gruen-dunkel); cursor: pointer; }
+  .plus:hover { background: var(--gruen-hell); border-color: var(--gruen); }
+  .leer-kachel h3 { color: var(--leise); }
+  @media (max-width: 640px) {
+    .summen-kacheln { grid-template-columns: repeat(2, 1fr); }
+    .kacheln { grid-template-columns: 1fr; }
+    .eingabe { font-size: 16px; padding: 6px; }          /* 16px: sonst zoomt das iPhone beim Antippen */
+    .posten select.eingabe { font-size: 14px; }
+    .posten .geld { width: 92px; }
+    .haken { width: 22px; height: 22px; }
+    /* Handy: Name bekommt die ganze Breite, Betrag und ✕ rutschen in die Zeile darunter */
+    .posten { grid-template-columns: 30px 1fr auto; }
+    .posten .name { grid-column: 2 / -1; }
+    .betrag-feld { grid-column: 2; justify-self: start; }
+    .posten .geld { text-align: left; }
+  }
 
   .nur-druck { display: none; }
 
@@ -160,8 +188,19 @@
     .kacheln { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .kachel { padding: 6px 8px; }
     .kachel h3 { font-size: 10pt; }
-    .posten { font-size: 8.5pt; padding: 1px 0; }
+    .posten { font-size: 8.5pt; padding: 1px 0; grid-template-columns: 14px 1fr auto; }
     .posten .wann { font-size: 7pt; }
+    .eingabe { border: 0 !important; padding: 0 2px; font-size: inherit; -webkit-appearance: none; appearance: none; background: none !important; }
+    .eingabe { line-height: 1.15; height: auto; margin: 0; }
+    .eingabe:placeholder-shown { visibility: hidden; }   /* leere Felder nicht drucken */
+    .posten .notiz:placeholder-shown { display: none; }
+    .posten .notiz { flex: 0 1 auto; min-width: 0; width: auto; field-sizing: content; }
+    .posten .wann { gap: 0 2px; line-height: 1.1; }
+    .posten select.eingabe { font-size: 7pt; padding: 0; }
+    .plus { display: none; }
+    .posten .geld { width: 62px; }
+    .haken { width: 11px; height: 11px; }
+    .leer-kachel { display: none; }                      /* Kategorien ohne Posten weglassen */
     .nur-druck { display: block; }
   }
 </style>
@@ -205,28 +244,9 @@
 
   <!-- ===== Fixkosten-Zettel ===== -->
   <section class="bereich" id="b-zettel" hidden>
-    <div class="karte kein-druck">
-      <h2>Fixkosten eintragen</h2>
-      <p class="leise">Alles, was regelmäßig abgebucht wird: Miete, Strom, Versicherungen, Handy, Abos … Jährliche Beträge rechnet der Planer automatisch auf den Monat um.</p>
-      <form class="zeile" id="fixForm">
-        <input type="hidden" name="id">
-        <label class="feld">Was?<input name="name" required placeholder="z. B. Miete" size="14"></label>
-        <label class="feld">Betrag €<input name="betrag" required inputmode="decimal" placeholder="0,00" size="8"></label>
-        <label class="feld">Wie oft?
-          <select name="rhythmus">
-            <option value="1">monatlich</option><option value="3">vierteljährlich</option>
-            <option value="6">halbjährlich</option><option value="12">jährlich</option>
-          </select>
-        </label>
-        <label class="feld" id="monatFeld" hidden>Fällig im
-          <select name="monat"></select>
-        </label>
-        <label class="feld">Am Tag<input name="tag" type="number" min="1" max="31" placeholder="1" style="width:70px"></label>
-        <label class="feld">Kategorie<select name="kategorie" class="katAuswahl"></select></label>
-        <label class="feld">Notiz<input name="notiz" placeholder="z. B. Lastschrift" size="12"></label>
-        <button class="knopf" type="submit" id="fixKnopf">Hinzufügen</button>
-        <button class="knopf hell" type="button" id="fixAbbrechen" hidden>Abbrechen</button>
-      </form>
+    <div class="hinweis kein-druck" style="margin:0 0 12px">
+      ✍️ <b>Einfach direkt reintippen:</b> Name und Betrag ins Feld schreiben, mit „➕ Posten“ eine neue Zeile anlegen.
+      Das Kästchen ☐ hakt ab, was diesen Monat schon abgebucht wurde. Gespeichert wird automatisch.
     </div>
 
     <div class="zettel">
@@ -421,41 +441,58 @@ function zeigeUebersicht() {
   $("#ruecklageKarte").hidden = !selten.length;
 }
 
-function zeigeZettel() {
-  const bezahlt = daten.bezahlt[monatsSchluessel()] || [];
+// Betrag fürs Eingabefeld: 1150 → "1.150,00"
+const betragText = (b) => (b ? b.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+
+// Nur die Summen auf dem Zettel neu rechnen (ohne die Eingabefelder neu zu bauen –
+// so bleibt der Cursor beim Tippen, wo er ist)
+function zettelSummen() {
   const proMonatGesamt = summe(daten.fix, proMonat);
+  const ein = summe(daten.einnahmen);
   $("#zettelUnterzeile").textContent = daten.fix.length
     ? `${daten.fix.length} Posten · umgerechnet ${euro.format(proMonatGesamt)} im Monat · ${euro.format(proMonatGesamt * 12)} im Jahr`
-    : "Noch leer – trag oben die erste Fixkosten-Position ein.";
+    : "Noch leer – tipp unten in die Kacheln, was regelmäßig abgebucht wird.";
   $("#druckDatum").textContent = "Stand: " + new Date().toLocaleDateString("de-DE");
-
-  const ein = summe(daten.einnahmen);
-  $("#summenKacheln").innerHTML = daten.fix.length ? `
+  $("#summenKacheln").innerHTML = `
     <div><span>Fixkosten / Monat</span><b>${euro.format(proMonatGesamt)}</b></div>
     <div><span>Fixkosten / Jahr</span><b>${euro.format(proMonatGesamt * 12)}</b></div>
     <div class="gut"><span>Einnahmen / Monat</span><b>${ein ? euro.format(ein) : "–"}</b></div>
-    <div class="${ein - proMonatGesamt >= 0 ? "gut" : "schlecht"}"><span>Bleibt nach Fixkosten</span><b>${ein ? euro.format(ein - proMonatGesamt) : "–"}</b></div>` : "";
+    <div class="${ein - proMonatGesamt >= 0 ? "gut" : "schlecht"}"><span>Bleibt nach Fixkosten</span><b>${ein ? euro.format(ein - proMonatGesamt) : "–"}</b></div>`;
+  document.querySelectorAll("[data-kat-summe]").forEach((el) => {
+    const s = summe(daten.fix.filter((f) => f.kategorie === el.dataset.katSumme), proMonat);
+    el.textContent = s ? euro.format(s) + "/Mon." : "";
+  });
+}
 
-  // Eine Kachel je Kategorie, Posten nach Abbuchungstag sortiert
+// Den ganzen Zettel bauen: eine Kachel je Kategorie, jede Zeile zum Ausfüllen
+function zeigeZettel() {
+  const bezahlt = daten.bezahlt[monatsSchluessel()] || [];
+  const monatsAuswahl = (gewaehlt) => MONATE.map((m, i) => `<option value="${i + 1}" ${Number(gewaehlt) === i + 1 ? "selected" : ""}>${m.slice(0, 3)}</option>`).join("");
+  const rhythmusAuswahl = (gewaehlt) => Object.entries(RHYTHMUS).map(([w, t]) => `<option value="${w}" ${Number(gewaehlt) === Number(w) ? "selected" : ""}>${t}</option>`).join("");
+
   $("#zettelKacheln").innerHTML = KATEGORIEN.map((kat) => {
-    const posten = daten.fix.filter((f) => f.kategorie === kat).sort((a, b) => (a.tag || 0) - (b.tag || 0));
-    if (!posten.length) return "";
-    return `<div class="kachel">
-      <h3>${kat} <small>${euro.format(summe(posten, proMonat))}/Mon.</small></h3>
+    const posten = daten.fix.filter((f) => f.kategorie === kat);
+    return `<div class="kachel ${posten.length ? "" : "leer-kachel"}">
+      <h3>${kat} <small data-kat-summe="${kat}"></small></h3>
       ${posten.map((f) => {
-        const r = Number(f.rhythmus);
-        const wann = (r === 1 ? "monatlich" : `${RHYTHMUS[r]} ab ${MONATE[(f.monat || 1) - 1].slice(0, 3)}`)
-          + (f.tag ? `, am ${f.tag}.` : "") + (f.notiz ? ` · ${sicher(f.notiz)}` : "")
-          + (r > 1 ? ` · ≈ ${euro.format(proMonat(f))}/Mon.` : "");
-        const fertig = istFaellig(f) && bezahlt.includes(f.id);
-        return `<div class="posten ${fertig ? "bezahlt" : ""}">
-          <span class="kasten" title="zum Abhaken auf Papier"></span>
-          <span class="name">${sicher(f.name)}</span>
-          <span class="geld">${euro.format(f.betrag)}</span>
-          <span class="knoepfe kein-druck"><button class="mini" data-bearbeiten="${f.id}" title="Bearbeiten">✏️</button><button class="mini" data-loeschen-fix="${f.id}" title="Löschen">🗑️</button></span>
-          <span class="wann">${wann}</span></div>`;
-      }).join("")}</div>`;
+        const r = Number(f.rhythmus) || 1, faellig = istFaellig(f);
+        return `<div class="posten ${faellig && bezahlt.includes(f.id) ? "bezahlt" : ""}">
+          <input type="checkbox" class="haken" data-bezahlt="${f.id}" ${faellig && bezahlt.includes(f.id) ? "checked" : ""}
+            ${faellig ? 'title="diesen Monat abgebucht?"' : 'disabled title="diesen Monat nicht fällig"'} aria-label="bezahlt">
+          <input class="eingabe name" data-fix="name" data-id="${f.id}" value="${sicher(f.name)}" placeholder="Was?" aria-label="Was?">
+          <span class="betrag-feld"><input class="eingabe geld" data-fix="betrag" data-id="${f.id}" value="${betragText(f.betrag)}" inputmode="decimal" placeholder="0,00" aria-label="Betrag in Euro"> €</span>
+          <button class="mini kein-druck" data-loeschen-fix="${f.id}" title="Zeile löschen" aria-label="Zeile löschen">✕</button>
+          <div class="wann">
+            <select class="eingabe" data-fix="rhythmus" data-id="${f.id}" aria-label="Wie oft?">${rhythmusAuswahl(r)}</select>
+            ${r > 1 ? `ab <select class="eingabe" data-fix="monat" data-id="${f.id}" aria-label="Erstmals fällig im Monat">${monatsAuswahl(f.monat || 1)}</select>` : ""}
+            am <input class="eingabe tag" data-fix="tag" data-id="${f.id}" type="number" min="1" max="31" value="${f.tag || ""}" placeholder="–" aria-label="Tag der Abbuchung">.
+            <input class="eingabe notiz" data-fix="notiz" data-id="${f.id}" value="${sicher(f.notiz)}" placeholder="Notiz" aria-label="Notiz">
+          </div></div>`;
+      }).join("")}
+      <button class="plus kein-druck" data-neu-fix="${kat}">➕ Posten</button>
+    </div>`;
   }).join("");
+  zettelSummen();
 }
 
 function zeigeAusgaben() {
@@ -509,7 +546,6 @@ function zeigeZiele() {
    ===================================================================== */
 // Auswahllisten füllen
 document.querySelectorAll(".katAuswahl").forEach((s) => (s.innerHTML = KATEGORIEN.map((k) => `<option>${k}</option>`).join("")));
-document.querySelector('#fixForm [name="monat"]').innerHTML = MONATE.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
 
 // Reiter umschalten
 $("#reiter").addEventListener("click", (e) => {
@@ -524,25 +560,29 @@ $("#vorMonat").onclick = () => monatPlus(-1);
 $("#naechsterMonat").onclick = () => monatPlus(1);
 $("#heute").onclick = () => { jahr = jetzt.getFullYear(); monat = jetzt.getMonth(); allesZeigen(); };
 
-// Fixkosten: "Fällig im"-Monat nur bei nicht-monatlichen Kosten zeigen
-const fixForm = $("#fixForm");
-fixForm.rhythmus.onchange = () => ($("#monatFeld").hidden = fixForm.rhythmus.value === "1");
-function fixFormLeeren() {
-  fixForm.reset(); fixForm.id.value = ""; $("#monatFeld").hidden = true;
-  $("#fixKnopf").textContent = "Hinzufügen"; $("#fixAbbrechen").hidden = true;
+// Fixkosten direkt auf dem Zettel ausfüllen: jede Eingabe wird sofort gespeichert
+function fixFeldUebernehmen(t) {
+  const f = daten.fix.find((x) => x.id === t.dataset.id); if (!f) return;
+  const feld = t.dataset.fix;
+  if (feld === "betrag") f.betrag = zahl(t.value);
+  else if (feld === "tag") f.tag = Math.min(Math.max(Number(t.value) || 0, 0), 31) || null;
+  else if (feld === "rhythmus" || feld === "monat") f[feld] = Number(t.value);
+  else f[feld] = t.value;
+  speichern();
 }
-fixForm.onsubmit = (e) => {
-  e.preventDefault();
-  const eintrag = {
-    id: fixForm.id.value || neueId(), name: fixForm.name.value.trim(), betrag: zahl(fixForm.betrag.value),
-    rhythmus: Number(fixForm.rhythmus.value), monat: Number(fixForm.monat.value),
-    tag: Number(fixForm.tag.value) || null, kategorie: fixForm.kategorie.value, notiz: fixForm.notiz.value.trim(),
-  };
-  const i = daten.fix.findIndex((f) => f.id === eintrag.id);
-  if (i >= 0) daten.fix[i] = eintrag; else daten.fix.push(eintrag);
-  speichern(); fixFormLeeren(); allesZeigen();
-};
-$("#fixAbbrechen").onclick = fixFormLeeren;
+// Beim Tippen: nur Summen und Übersicht auffrischen (Cursor bleibt im Feld)
+document.addEventListener("input", (e) => {
+  const t = e.target; if (!t.dataset.fix) return;
+  fixFeldUebernehmen(t); zettelSummen(); zeigeUebersicht();
+});
+// Beim Verlassen des Feldes: Betrag schön formatieren, bei "Wie oft?" den Zettel neu bauen
+document.addEventListener("change", (e) => {
+  const t = e.target; if (!t.dataset.fix) return;
+  fixFeldUebernehmen(t);
+  if (t.dataset.fix === "betrag") t.value = betragText(zahl(t.value));
+  if (t.dataset.fix === "name") t.value = t.value.trim();
+  if (t.dataset.fix === "rhythmus" || t.dataset.fix === "monat") allesZeigen();
+});
 
 $("#ausgabeForm").onsubmit = (e) => {
   e.preventDefault(); const f = e.target;
@@ -568,19 +608,21 @@ function datumVorbelegen() {
 
 // Ein Klick-Verteiler für alle kleinen Knöpfe in den Listen
 document.addEventListener("click", (e) => {
-  const z = e.target.closest("[data-bearbeiten],[data-loeschen-fix],[data-loeschen-ausgabe],[data-loeschen-einnahme],[data-loeschen-ziel],[data-ziel-plus]");
+  const z = e.target.closest("[data-neu-fix],[data-loeschen-fix],[data-loeschen-ausgabe],[data-loeschen-einnahme],[data-loeschen-ziel],[data-ziel-plus]");
   if (!z) return;
   const d = z.dataset;
-  if (d.bearbeiten) {
-    const f = daten.fix.find((x) => x.id === d.bearbeiten);
-    Object.entries({ id: f.id, name: f.name, betrag: String(f.betrag).replace(".", ","), rhythmus: f.rhythmus, monat: f.monat || 1, tag: f.tag || "", kategorie: f.kategorie, notiz: f.notiz || "" })
-      .forEach(([k, v]) => (fixForm[k].value = v));
-    $("#monatFeld").hidden = Number(f.rhythmus) === 1;
-    $("#fixKnopf").textContent = "Speichern"; $("#fixAbbrechen").hidden = false;
-    fixForm.scrollIntoView({ behavior: "smooth", block: "center" }); fixForm.name.focus();
+  if (d.neuFix) {
+    // Neue leere Zeile in dieser Kachel – beliebig viele pro Kategorie möglich
+    const id = neueId();
+    daten.fix.push({ id, name: "", betrag: 0, rhythmus: 1, monat: 1, tag: null, kategorie: d.neuFix, notiz: "" });
+    speichern(); allesZeigen();
+    document.querySelector(`[data-fix="name"][data-id="${id}"]`).focus();
     return;
   }
-  if (d.loeschenFix && confirm("Diese Fixkosten-Position löschen?")) daten.fix = daten.fix.filter((x) => x.id !== d.loeschenFix);
+  if (d.loeschenFix) {
+    const f = daten.fix.find((x) => x.id === d.loeschenFix);
+    if (!f.name && !f.betrag || confirm(`„${f.name || "Diese Zeile"}“ löschen?`)) daten.fix = daten.fix.filter((x) => x.id !== d.loeschenFix);
+  }
   if (d.loeschenAusgabe) daten.ausgaben = daten.ausgaben.filter((x) => x.id !== d.loeschenAusgabe);
   if (d.loeschenEinnahme && confirm("Diese Einnahme löschen?")) daten.einnahmen = daten.einnahmen.filter((x) => x.id !== d.loeschenEinnahme);
   if (d.loeschenZiel && confirm("Dieses Sparziel löschen?")) daten.ziele = daten.ziele.filter((x) => x.id !== d.loeschenZiel);
