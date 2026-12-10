@@ -41,7 +41,13 @@
     background: linear-gradient(135deg, var(--gruen-dunkel), var(--gruen) 60%, #2f8f6f);
     box-shadow: 0 10px 28px rgba(31,111,92,.25);
   }
-  .kopf h1 { margin: 0; font-size: 1.6rem; }
+  .kopf { position: relative; }
+  .kopf h1 { margin: 0; font-size: 1.6rem; padding-right: 90px; }
+  /* Sprachumschalter DE / ΕΛ oben rechts */
+  .sprache { position: absolute; top: 16px; right: 16px; display: flex; background: rgba(255,255,255,.15); border-radius: 999px; padding: 3px; }
+  .sprache button { border: 0; background: none; color: #fff; font: inherit; font-weight: 700; font-size: .85rem;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer; opacity: .75; }
+  .sprache button.aktiv { background: #fff; color: var(--gruen-dunkel); opacity: 1; }
   .kopf p { margin: 4px 0 0; opacity: .85; }
   .monat-nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
   .monat-nav button { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 10px; padding: 8px 12px; font-size: 1rem; cursor: pointer; }
@@ -209,34 +215,38 @@
 <div class="seite">
 
   <header class="kopf">
-    <h1>💶 Finanzplaner</h1>
-    <p>Einnahmen, Fixkosten und Ausgaben im Blick – für die ganze Familie.</p>
+    <div class="sprache kein-druck" role="group" aria-label="Sprache / Γλώσσα">
+      <button data-sprache="de" aria-label="Deutsch">DE</button>
+      <button data-sprache="el" aria-label="Ελληνικά">ΕΛ</button>
+    </div>
+    <h1 data-t="titel"></h1>
+    <p data-t="untertitel"></p>
     <div class="monat-nav">
-      <button id="vorMonat" aria-label="Vorheriger Monat">◀</button>
+      <button id="vorMonat" data-t-aria="vorMonat">◀</button>
       <strong id="monatName"></strong>
-      <button id="naechsterMonat" aria-label="Nächster Monat">▶</button>
-      <button id="heute">Heute</button>
+      <button id="naechsterMonat" data-t-aria="naechsterMonat">▶</button>
+      <button id="heute" data-t="heute"></button>
     </div>
   </header>
 
   <nav class="reiter" id="reiter">
-    <button data-b="uebersicht" class="aktiv">📊 Übersicht</button>
-    <button data-b="zettel">📝 Fixkosten-Zettel</button>
-    <button data-b="ausgaben">🛒 Ausgaben</button>
-    <button data-b="einnahmen">💰 Einnahmen</button>
-    <button data-b="sparen">🐷 Sparziele</button>
-    <button data-b="daten">⚙️ Daten</button>
+    <button data-b="uebersicht" class="aktiv" data-t="tabUebersicht"></button>
+    <button data-b="zettel" data-t="tabZettel"></button>
+    <button data-b="ausgaben" data-t="tabAusgaben"></button>
+    <button data-b="einnahmen" data-t="tabEinnahmen"></button>
+    <button data-b="sparen" data-t="tabSparen"></button>
+    <button data-b="daten" data-t="tabDaten"></button>
   </nav>
 
   <!-- ===== Übersicht ===== -->
   <section class="bereich" id="b-uebersicht">
     <div class="zahlen" id="kennzahlen"></div>
     <div class="karte">
-      <h2>Wohin geht das Geld diesen Monat?</h2>
+      <h2 data-t="wohin"></h2>
       <div id="kategorieBalken"></div>
     </div>
     <div class="karte">
-      <h2>Fällig diesen Monat</h2>
+      <h2 data-t="faelligTitel"></h2>
       <div id="faelligListe"></div>
     </div>
     <div class="karte" id="ruecklageKarte"></div>
@@ -244,13 +254,10 @@
 
   <!-- ===== Fixkosten-Zettel ===== -->
   <section class="bereich" id="b-zettel" hidden>
-    <div class="hinweis kein-druck" style="margin:0 0 12px">
-      ✍️ <b>Einfach direkt reintippen:</b> Name und Betrag ins Feld schreiben, mit „➕ Posten“ eine neue Zeile anlegen.
-      Das Kästchen ☐ hakt ab, was diesen Monat schon abgebucht wurde. Gespeichert wird automatisch.
-    </div>
+    <div class="hinweis kein-druck" style="margin:0 0 12px" data-t="zettelHinweis"></div>
 
     <div class="zettel">
-      <h2>📝 Unsere Fixkosten</h2>
+      <h2 data-t="zettelTitel"></h2>
       <p class="leise" id="zettelUnterzeile"></p>
       <div class="summen-kacheln" id="summenKacheln"></div>
       <div class="kacheln" id="zettelKacheln"></div>
@@ -258,28 +265,27 @@
     </div>
 
     <div class="knopfreihe kein-druck">
-      <button class="knopf" onclick="window.print()">🖨️ Zettel drucken / als PDF speichern</button>
+      <button class="knopf" onclick="window.print()" data-t="drucken"></button>
     </div>
-    <p class="leise kein-druck">Tipp: Mit dem Häkchen ✔ hakst du ab, was in diesem Monat schon abgebucht wurde.</p>
   </section>
 
   <!-- ===== Ausgaben ===== -->
   <section class="bereich" id="b-ausgaben" hidden>
     <div class="karte">
-      <h2>Ausgaben im <span class="monatText"></span></h2>
-      <p class="leise">Einkäufe, Tanken, Ausflüge … alles, was nicht jeden Monat gleich ist.</p>
+      <h2><span data-t="ausgabenIm"></span> <span class="monatText"></span></h2>
+      <p class="leise" data-t="ausgabenText"></p>
       <form class="zeile" id="ausgabeForm">
-        <label class="feld">Datum<input name="datum" type="date" required></label>
-        <label class="feld">Wofür?<input name="text" required placeholder="z. B. Wocheneinkauf" size="16"></label>
-        <label class="feld">Kategorie<select name="kategorie" class="katAuswahl"></select></label>
-        <label class="feld">Betrag €<input name="betrag" required inputmode="decimal" placeholder="0,00" size="8"></label>
-        <button class="knopf" type="submit">Eintragen</button>
+        <label class="feld"><span data-t="datum"></span><input name="datum" type="date" required></label>
+        <label class="feld"><span data-t="wofuer"></span><input name="text" required data-t-ph="wofuerBeispiel" size="16"></label>
+        <label class="feld"><span data-t="kategorie"></span><select name="kategorie" class="katAuswahl"></select></label>
+        <label class="feld"><span data-t="betragEuro"></span><input name="betrag" required inputmode="decimal" placeholder="0,00" size="8"></label>
+        <button class="knopf" type="submit" data-t="eintragen"></button>
       </form>
       <div class="tabelle-rahmen" style="margin-top:14px"><table id="ausgabenTabelle"></table></div>
     </div>
     <div class="karte">
-      <h2>Monatsbudgets</h2>
-      <p class="leise">Wie viel darf pro Kategorie im Monat ausgegeben werden? Leer lassen = kein Budget.</p>
+      <h2 data-t="budgetsTitel"></h2>
+      <p class="leise" data-t="budgetsText"></p>
       <div id="budgetListe"></div>
     </div>
   </section>
@@ -287,12 +293,12 @@
   <!-- ===== Einnahmen ===== -->
   <section class="bereich" id="b-einnahmen" hidden>
     <div class="karte">
-      <h2>Feste Einnahmen pro Monat</h2>
-      <p class="leise">Gehalt, Kindergeld, Nebenjob … (netto, also was wirklich aufs Konto kommt).</p>
+      <h2 data-t="einnahmenTitel"></h2>
+      <p class="leise" data-t="einnahmenText"></p>
       <form class="zeile" id="einnahmeForm">
-        <label class="feld">Was?<input name="name" required placeholder="z. B. Gehalt" size="16"></label>
-        <label class="feld">Betrag €<input name="betrag" required inputmode="decimal" placeholder="0,00" size="8"></label>
-        <button class="knopf" type="submit">Hinzufügen</button>
+        <label class="feld"><span data-t="was"></span><input name="name" required data-t-ph="gehaltBeispiel" size="16"></label>
+        <label class="feld"><span data-t="betragEuro"></span><input name="betrag" required inputmode="decimal" placeholder="0,00" size="8"></label>
+        <button class="knopf" type="submit" data-t="hinzufuegen"></button>
       </form>
       <div class="tabelle-rahmen" style="margin-top:14px"><table id="einnahmenTabelle"></table></div>
     </div>
@@ -301,12 +307,12 @@
   <!-- ===== Sparziele ===== -->
   <section class="bereich" id="b-sparen" hidden>
     <div class="karte">
-      <h2>Sparziele</h2>
+      <h2 data-t="sparTitel"></h2>
       <form class="zeile" id="zielForm">
-        <label class="feld">Ziel<input name="name" required placeholder="z. B. Urlaub" size="14"></label>
-        <label class="feld">Zielbetrag €<input name="ziel" required inputmode="decimal" placeholder="0,00" size="8"></label>
-        <label class="feld">Schon gespart €<input name="stand" inputmode="decimal" placeholder="0,00" size="8"></label>
-        <button class="knopf" type="submit">Anlegen</button>
+        <label class="feld"><span data-t="ziel"></span><input name="name" required data-t-ph="urlaubBeispiel" size="14"></label>
+        <label class="feld"><span data-t="zielBetrag"></span><input name="ziel" required inputmode="decimal" placeholder="0,00" size="8"></label>
+        <label class="feld"><span data-t="schonGespart"></span><input name="stand" inputmode="decimal" placeholder="0,00" size="8"></label>
+        <button class="knopf" type="submit" data-t="anlegen"></button>
       </form>
       <div id="zielListe" style="margin-top:10px"></div>
     </div>
@@ -315,47 +321,195 @@
   <!-- ===== Daten ===== -->
   <section class="bereich" id="b-daten" hidden>
     <div class="karte">
-      <h2>Daten sichern & laden</h2>
-      <p class="leise">Alles wird nur in diesem Browser gespeichert. Mit einer Sicherung kannst du die Daten auf ein anderes Gerät mitnehmen.</p>
+      <h2 data-t="datenTitel"></h2>
+      <p class="leise" data-t="datenText"></p>
       <div class="knopfreihe">
-        <button class="knopf" id="exportKnopf">⬇️ Sicherung herunterladen</button>
-        <label class="knopf hell">⬆️ Sicherung laden<input type="file" id="importDatei" accept=".json" hidden></label>
-        <button class="knopf hell" id="beispielKnopf">🧪 Beispieldaten laden</button>
-        <button class="knopf hell" id="loeschKnopf" style="color:var(--rot)">🗑️ Alles löschen</button>
+        <button class="knopf" id="exportKnopf" data-t="export"></button>
+        <label class="knopf hell"><span data-t="import"></span><input type="file" id="importDatei" accept=".json" hidden></label>
+        <button class="knopf hell" id="beispielKnopf" data-t="beispiel"></button>
+        <button class="knopf hell" id="loeschKnopf" style="color:var(--rot)" data-t="allesLoeschen"></button>
       </div>
-      <div class="hinweis">🔒 Bitte keine IBAN, PINs oder Passwörter eintragen – der Planer braucht nur Namen und Beträge.</div>
+      <div class="hinweis" data-t="sicherheit"></div>
     </div>
   </section>
 </div>
 
 <script>
 /* =====================================================================
-   1. Grundeinstellungen
+   1. Sprachen: Deutsch (de) und Griechisch (el)
+   Jeder Text hat einen Namen (Schlüssel). t("heute") liefert ihn in der
+   gerade gewählten Sprache. Texte mit Zahlen darin sind kleine Funktionen.
+   ===================================================================== */
+const TEXTE = {
+  de: {
+    seitenTitel: "Finanzplaner kiki.bros.bot",
+    titel: "💶 Finanzplaner",
+    untertitel: "Einnahmen, Fixkosten und Ausgaben im Blick – für die ganze Familie.",
+    vorMonat: "Vorheriger Monat", naechsterMonat: "Nächster Monat", heute: "Heute",
+    tabUebersicht: "📊 Übersicht", tabZettel: "📝 Fixkosten-Zettel", tabAusgaben: "🛒 Ausgaben",
+    tabEinnahmen: "💰 Einnahmen", tabSparen: "🐷 Sparziele", tabDaten: "⚙️ Daten",
+    wohin: "Wohin geht das Geld diesen Monat?", faelligTitel: "Fällig diesen Monat",
+    zettelHinweis: "✍️ <b>Einfach direkt reintippen:</b> Name und Betrag ins Feld schreiben, mit „➕ Posten“ eine neue Zeile anlegen – so viele, wie du willst. Das Kästchen ☐ hakt ab, was diesen Monat schon abgebucht wurde. Gespeichert wird automatisch.",
+    zettelTitel: "📝 Unsere Fixkosten",
+    drucken: "🖨️ Zettel drucken / als PDF speichern",
+    ausgabenIm: "Ausgaben im",
+    ausgabenText: "Einkäufe, Tanken, Ausflüge … alles, was nicht jeden Monat gleich ist.",
+    datum: "Datum", wofuer: "Wofür?", wofuerBeispiel: "z. B. Wocheneinkauf", kategorie: "Kategorie",
+    betragEuro: "Betrag €", eintragen: "Eintragen",
+    budgetsTitel: "Monatsbudgets",
+    budgetsText: "Wie viel darf pro Kategorie im Monat ausgegeben werden? Leer lassen = kein Budget.",
+    einnahmenTitel: "Feste Einnahmen pro Monat",
+    einnahmenText: "Gehalt, Kindergeld, Nebenjob … (netto, also was wirklich aufs Konto kommt).",
+    was: "Was?", gehaltBeispiel: "z. B. Gehalt", hinzufuegen: "Hinzufügen",
+    sparTitel: "Sparziele", ziel: "Ziel", urlaubBeispiel: "z. B. Urlaub", zielBetrag: "Zielbetrag €",
+    schonGespart: "Schon gespart €", anlegen: "Anlegen",
+    datenTitel: "Daten sichern & laden",
+    datenText: "Alles wird nur in diesem Browser gespeichert. Mit einer Sicherung kannst du die Daten auf ein anderes Gerät mitnehmen.",
+    export: "⬇️ Sicherung herunterladen", import: "⬆️ Sicherung laden", beispiel: "🧪 Beispieldaten laden",
+    allesLoeschen: "🗑️ Alles löschen",
+    sicherheit: "🔒 Bitte keine IBAN, Kartennummern, PINs oder Passwörter eintragen – der Planer braucht nur Namen und Beträge.",
+    // Übersicht
+    kzEin: "Einnahmen", kzFix: "Fixkosten (fällig)", kzAus: "Ausgaben", kzRest: "Bleibt übrig", kzFehlt: "Fehlt noch",
+    leerUebersicht: "Noch nichts eingetragen. Lege unter „📝 Fixkosten-Zettel“ los – oder lade unter „⚙️ Daten“ Beispieldaten.",
+    nochOffen: (b, n) => `Noch offen: <b>${b}</b> (${n} Posten)`, allesBezahlt: "✅ Alles abgebucht!",
+    nichtsFaellig: "Diesen Monat ist nichts fällig.", bezahlt: "bezahlt",
+    ruecklageTitel: "🐷 Rücklage für seltene Kosten",
+    ruecklageText: (b) => `Versicherungen & Co., die nur ein paar Mal im Jahr kommen, kosten umgerechnet <b>${b}</b> pro Monat. Lege diesen Betrag jeden Monat zur Seite, dann tun die großen Abbuchungen nicht weh.`,
+    // Zettel
+    unterzeile: (n, m, j) => `${n} Posten · umgerechnet ${m} im Monat · ${j} im Jahr`,
+    zettelLeer: "Noch leer – tipp unten in die Kacheln, was regelmäßig abgebucht wird.",
+    stand: "Stand: ", fixMonat: "Fixkosten / Monat", fixJahr: "Fixkosten / Jahr", einMonat: "Einnahmen / Monat",
+    bleibt: "Bleibt nach Fixkosten", proMon: "/Mon.",
+    hakenFaellig: "diesen Monat abgebucht?", hakenNicht: "diesen Monat nicht fällig",
+    betragAria: "Betrag in Euro", zeileLoeschen: "Zeile löschen", wieOft: "Wie oft?", ab: "ab",
+    erstmals: "Erstmals fällig im Monat", am: "am", tagAria: "Tag der Abbuchung", notiz: "Notiz", plus: "➕ Posten",
+    // Ausgaben, Einnahmen, Ziele
+    betrag: "Betrag", summe: "Summe", loeschen: "Löschen", keineAusgaben: "Noch keine Ausgaben in diesem Monat.",
+    von: "von", keinBudget: "kein Budget", budget: "Budget", drueber: (b) => `${b} drüber`,
+    keineEinnahmen: "Noch keine Einnahmen eingetragen.", dazulegen: "Betrag dazulegen", keineZiele: "Noch keine Sparziele.",
+    // Rückfragen
+    zeileFrage: (n) => `„${n || "Diese Zeile"}“ löschen?`, einnahmeFrage: "Diese Einnahme löschen?",
+    zielFrage: "Dieses Sparziel löschen?",
+    zielPrompt: (n) => `Wie viel legst du für „${n}“ dazu? (Minus zum Abheben)`,
+    importFrage: "Aktuelle Daten durch die Sicherung ersetzen?",
+    importFehler: "Diese Datei ist keine gültige Finanzplaner-Sicherung.",
+    loeschFrage: "Wirklich ALLE Daten löschen? Das kann nicht rückgängig gemacht werden.",
+    beispielFrage: "Beispieldaten ersetzen deine jetzigen Daten. Weiter?",
+    monate: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    rhythmus: { 1: "monatlich", 3: "vierteljährlich", 6: "halbjährlich", 12: "jährlich" },
+    kategorien: {},   // Deutsch: Kategorie-Namen bleiben, wie sie sind
+  },
+  el: {
+    seitenTitel: "Οικονομικός Προγραμματισμός kiki.bros.bot",
+    titel: "💶 Οικονομικός Προγραμματισμός",
+    untertitel: "Έσοδα, πάγια και έξοδα με μια ματιά – για όλη την οικογένεια.",
+    vorMonat: "Προηγούμενος μήνας", naechsterMonat: "Επόμενος μήνας", heute: "Σήμερα",
+    tabUebersicht: "📊 Επισκόπηση", tabZettel: "📝 Λίστα πάγιων", tabAusgaben: "🛒 Έξοδα",
+    tabEinnahmen: "💰 Έσοδα", tabSparen: "🐷 Αποταμίευση", tabDaten: "⚙️ Δεδομένα",
+    wohin: "Πού πάνε τα χρήματα αυτόν τον μήνα;", faelligTitel: "Πληρωτέα αυτόν τον μήνα",
+    zettelHinweis: "✍️ <b>Γράψτε απευθείας:</b> όνομα και ποσό στο πεδίο, με «➕ Νέα γραμμή» προσθέτετε όσες γραμμές θέλετε. Με το κουτάκι ☐ σημειώνετε ό,τι έχει ήδη χρεωθεί αυτόν τον μήνα. Η αποθήκευση γίνεται αυτόματα.",
+    zettelTitel: "📝 Τα πάγια έξοδά μας",
+    drucken: "🖨️ Εκτύπωση / αποθήκευση ως PDF",
+    ausgabenIm: "Έξοδα –",
+    ausgabenText: "Ψώνια, βενζίνη, εκδρομές … ό,τι δεν είναι ίδιο κάθε μήνα.",
+    datum: "Ημερομηνία", wofuer: "Για τι;", wofuerBeispiel: "π.χ. ψώνια εβδομάδας", kategorie: "Κατηγορία",
+    betragEuro: "Ποσό €", eintragen: "Καταχώριση",
+    budgetsTitel: "Μηνιαία όρια",
+    budgetsText: "Πόσα επιτρέπεται να ξοδευτούν ανά κατηγορία τον μήνα; Κενό = χωρίς όριο.",
+    einnahmenTitel: "Σταθερά μηνιαία έσοδα",
+    einnahmenText: "Μισθός, επίδομα παιδιών, δεύτερη δουλειά … (καθαρά, δηλαδή ό,τι μπαίνει πραγματικά στον λογαριασμό).",
+    was: "Τι;", gehaltBeispiel: "π.χ. μισθός", hinzufuegen: "Προσθήκη",
+    sparTitel: "Στόχοι αποταμίευσης", ziel: "Στόχος", urlaubBeispiel: "π.χ. διακοπές", zielBetrag: "Ποσό στόχου €",
+    schonGespart: "Ήδη αποταμιευμένα €", anlegen: "Δημιουργία",
+    datenTitel: "Αποθήκευση & φόρτωση δεδομένων",
+    datenText: "Όλα αποθηκεύονται μόνο σε αυτόν τον browser. Με ένα αντίγραφο ασφαλείας μεταφέρετε τα δεδομένα σε άλλη συσκευή.",
+    export: "⬇️ Λήψη αντιγράφου", import: "⬆️ Φόρτωση αντιγράφου", beispiel: "🧪 Φόρτωση παραδειγμάτων",
+    allesLoeschen: "🗑️ Διαγραφή όλων",
+    sicherheit: "🔒 Μην καταχωρίζετε IBAN, αριθμούς καρτών, PIN ή κωδικούς – αρκούν ονόματα και ποσά.",
+    kzEin: "Έσοδα", kzFix: "Πάγια (πληρωτέα)", kzAus: "Έξοδα", kzRest: "Περισσεύουν", kzFehlt: "Λείπουν",
+    leerUebersicht: "Δεν υπάρχει τίποτα ακόμα. Ξεκινήστε στη «📝 Λίστα πάγιων» – ή φορτώστε παραδείγματα στα «⚙️ Δεδομένα».",
+    nochOffen: (b, n) => `Απομένουν: <b>${b}</b> (${n} ${n === 1 ? "θέση" : "θέσεις"})`, allesBezahlt: "✅ Όλα έχουν χρεωθεί!",
+    nichtsFaellig: "Αυτόν τον μήνα δεν υπάρχει τίποτα πληρωτέο.", bezahlt: "πληρώθηκε",
+    ruecklageTitel: "🐷 Αποθεματικό για σπάνια έξοδα",
+    ruecklageText: (b) => `Ασφάλειες κ.λπ. που έρχονται λίγες φορές τον χρόνο κοστίζουν αναλογικά <b>${b}</b> τον μήνα. Βάλτε αυτό το ποσό στην άκρη κάθε μήνα και οι μεγάλες χρεώσεις δεν θα πονάνε.`,
+    unterzeile: (n, m, j) => `${n} ${n === 1 ? "θέση" : "θέσεις"} · αναλογικά ${m} τον μήνα · ${j} τον χρόνο`,
+    zettelLeer: "Ακόμα άδειο – γράψτε στα πλακίδια από κάτω τι χρεώνεται τακτικά.",
+    stand: "Ημερομηνία: ", fixMonat: "Πάγια / μήνα", fixJahr: "Πάγια / χρόνο", einMonat: "Έσοδα / μήνα",
+    bleibt: "Μένουν μετά τα πάγια", proMon: "/μήνα",
+    hakenFaellig: "χρεώθηκε αυτόν τον μήνα;", hakenNicht: "δεν είναι πληρωτέο αυτόν τον μήνα",
+    betragAria: "Ποσό σε ευρώ", zeileLoeschen: "Διαγραφή γραμμής", wieOft: "Πόσο συχνά;", ab: "από",
+    erstmals: "Πρώτη χρέωση τον μήνα", am: "στις", tagAria: "Ημέρα χρέωσης", notiz: "Σημείωση", plus: "➕ Νέα γραμμή",
+    betrag: "Ποσό", summe: "Σύνολο", loeschen: "Διαγραφή", keineAusgaben: "Δεν υπάρχουν ακόμα έξοδα αυτόν τον μήνα.",
+    von: "από", keinBudget: "χωρίς όριο", budget: "Όριο", drueber: (b) => `${b} πάνω από το όριο`,
+    keineEinnahmen: "Δεν έχουν καταχωριστεί ακόμα έσοδα.", dazulegen: "Προσθήκη ποσού", keineZiele: "Δεν υπάρχουν ακόμα στόχοι.",
+    zeileFrage: (n) => n ? `Να διαγραφεί το «${n}»;` : "Να διαγραφεί αυτή η γραμμή;",
+    einnahmeFrage: "Να διαγραφεί αυτό το έσοδο;", zielFrage: "Να διαγραφεί αυτός ο στόχος;",
+    zielPrompt: (n) => `Πόσα προσθέτετε για «${n}»; (αρνητικό ποσό για ανάληψη)`,
+    importFrage: "Να αντικατασταθούν τα τρέχοντα δεδομένα από το αντίγραφο;",
+    importFehler: "Αυτό το αρχείο δεν είναι έγκυρο αντίγραφο ασφαλείας.",
+    loeschFrage: "Σίγουρα διαγραφή ΟΛΩΝ των δεδομένων; Αυτό δεν αναιρείται.",
+    beispielFrage: "Τα παραδείγματα θα αντικαταστήσουν τα τωρινά σας δεδομένα. Συνέχεια;",
+    monate: ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"],
+    kurzMonate: ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"],
+    rhythmus: { 1: "μηνιαία", 3: "ανά τρίμηνο", 6: "ανά εξάμηνο", 12: "ετήσια" },
+    kategorien: {
+      "Wohnen": "Κατοικία", "Energie": "Ενέργεια", "Versicherung": "Ασφάλειες", "Mobilität": "Μετακίνηση",
+      "Handy & Internet": "Κινητό & Internet", "Abos": "Συνδρομές", "Kreditkarten": "Πιστωτικές κάρτες",
+      "Kinder": "Παιδιά", "Lebensmittel": "Τρόφιμα", "Gesundheit": "Υγεία", "Freizeit": "Ελεύθερος χρόνος",
+      "Drugs & Rock'n'Roll": "Drugs & Rock'n'Roll", "Sparen": "Αποταμίευση", "Sonstiges": "Διάφορα",
+    },
+  },
+};
+const SPRACH_SPEICHER = "kiki-finanzplaner-sprache";
+let sprache = localStorage.getItem(SPRACH_SPEICHER) || (navigator.language.startsWith("el") ? "el" : "de");
+const t = (schluessel, ...werte) => {
+  const x = TEXTE[sprache][schluessel] ?? TEXTE.de[schluessel];
+  return typeof x === "function" ? x(...werte) : x;
+};
+// Kategorien werden intern immer deutsch gespeichert – angezeigt wird die Übersetzung
+const katName = (k) => TEXTE[sprache].kategorien[k] || k;
+const monatsName = (i) => t("monate")[i];
+const kurzMonat = (i) => (TEXTE[sprache].kurzMonate || t("monate").map((m) => m.slice(0, 3)))[i];
+
+// Alle festen Texte im HTML (data-t, data-t-ph, data-t-aria) in der gewählten Sprache setzen
+function texteSetzen() {
+  document.documentElement.lang = sprache;
+  document.title = t("seitenTitel");
+  document.querySelectorAll("[data-t]").forEach((el) => (el.innerHTML = t(el.dataset.t)));
+  document.querySelectorAll("[data-t-ph]").forEach((el) => (el.placeholder = t(el.dataset.tPh)));
+  document.querySelectorAll("[data-t-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.tAria)));
+  document.querySelectorAll("[data-sprache]").forEach((b) => b.classList.toggle("aktiv", b.dataset.sprache === sprache));
+  document.querySelectorAll(".katAuswahl").forEach((s) => {
+    const alt = s.value;
+    s.innerHTML = KATEGORIEN.map((k) => `<option value="${sicher(k)}">${sicher(katName(k))}</option>`).join("");
+    if (alt) s.value = alt;
+  });
+}
+
+/* =====================================================================
+   2. Grundeinstellungen
    ===================================================================== */
 const SPEICHER = "kiki-finanzplaner-v1";
 const KATEGORIEN = ["Wohnen", "Energie", "Versicherung", "Mobilität", "Handy & Internet", "Abos",
   "Kreditkarten", "Kinder", "Lebensmittel", "Gesundheit", "Freizeit", "Drugs & Rock'n'Roll", "Sparen", "Sonstiges"];
-const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
-  "September", "Oktober", "November", "Dezember"];
-const RHYTHMUS = { 1: "monatlich", 3: "vierteljährlich", 6: "halbjährlich", 12: "jährlich" };
 
-const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });  // in DE und GR gleich: 1.150,00 €
 const $ = (s) => document.querySelector(s);
 const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-// "12,50" oder "12.50" → 12.5   (deutsche Schreibweise mit Komma erlaubt)
+// "12,50" oder "12.50" → 12.5   (Schreibweise mit Komma erlaubt)
 function zahl(text) {
   if (text == null || text === "") return 0;
-  let t = String(text).trim().replace(/\s|€/g, "");
-  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
-  const n = parseFloat(t);
+  let s = String(text).trim().replace(/\s|€/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  const n = parseFloat(s);
   return isNaN(n) ? 0 : Math.round(n * 100) / 100;
 }
 // Schutz vor eingeschleustem HTML in Texten
-const sicher = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function sicher(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 /* =====================================================================
-   2. Daten laden & speichern (localStorage = Speicher im Browser)
+   3. Daten laden & speichern (localStorage = Speicher im Browser)
    ===================================================================== */
 function leereDaten() {
   return { einnahmen: [], fix: [], bezahlt: {}, ausgaben: [], budgets: {}, ziele: [] };
@@ -371,7 +525,7 @@ let jahr = jetzt.getFullYear(), monat = jetzt.getMonth(); // monat: 0–11
 const monatsSchluessel = () => `${jahr}-${String(monat + 1).padStart(2, "0")}`;
 
 /* =====================================================================
-   3. Rechnen
+   4. Rechnen
    ===================================================================== */
 // Ist eine Fixkosten-Position im angezeigten Monat fällig?
 function istFaellig(f) {
@@ -385,11 +539,11 @@ const summe = (liste, fn = (x) => x.betrag) => liste.reduce((s, x) => s + fn(x),
 const ausgabenDiesesMonats = () => daten.ausgaben.filter((a) => a.datum.startsWith(monatsSchluessel()));
 
 /* =====================================================================
-   4. Anzeigen
+   5. Anzeigen
    ===================================================================== */
 function allesZeigen() {
-  $("#monatName").textContent = `${MONATE[monat]} ${jahr}`;
-  document.querySelectorAll(".monatText").forEach((e) => (e.textContent = `${MONATE[monat]} ${jahr}`));
+  $("#monatName").textContent = `${monatsName(monat)} ${jahr}`;
+  document.querySelectorAll(".monatText").forEach((e) => (e.textContent = `${monatsName(monat)} ${jahr}`));
   zeigeUebersicht(); zeigeZettel(); zeigeAusgaben(); zeigeEinnahmen(); zeigeZiele(); datumVorbelegen();
 }
 
@@ -401,43 +555,40 @@ function zeigeUebersicht() {
   const rest = ein - fixDiesenMonat - variabel;
 
   $("#kennzahlen").innerHTML = `
-    <div class="zahl gut"><span>Einnahmen</span><b>${euro.format(ein)}</b></div>
-    <div class="zahl"><span>Fixkosten (fällig)</span><b>${euro.format(fixDiesenMonat)}</b></div>
-    <div class="zahl"><span>Ausgaben</span><b>${euro.format(variabel)}</b></div>
-    <div class="zahl ${rest >= 0 ? "gut" : "schlecht"}"><span>${rest >= 0 ? "Bleibt übrig" : "Fehlt noch"}</span><b>${euro.format(rest)}</b></div>`;
+    <div class="zahl gut"><span>${t("kzEin")}</span><b>${euro.format(ein)}</b></div>
+    <div class="zahl"><span>${t("kzFix")}</span><b>${euro.format(fixDiesenMonat)}</b></div>
+    <div class="zahl"><span>${t("kzAus")}</span><b>${euro.format(variabel)}</b></div>
+    <div class="zahl ${rest >= 0 ? "gut" : "schlecht"}"><span>${rest >= 0 ? t("kzRest") : t("kzFehlt")}</span><b>${euro.format(rest)}</b></div>`;
 
   // Ausgaben je Kategorie (Fixkosten + variable Ausgaben)
   const jeKat = {};
   faellig.forEach((f) => (jeKat[f.kategorie] = (jeKat[f.kategorie] || 0) + f.betrag));
   ausgabenDiesesMonats().forEach((a) => (jeKat[a.kategorie] = (jeKat[a.kategorie] || 0) + a.betrag));
-  const eintraege = Object.entries(jeKat).sort((a, b) => b[1] - a[1]);
+  const eintraege = Object.entries(jeKat).filter((e) => e[1]).sort((a, b) => b[1] - a[1]);
   const max = Math.max(...eintraege.map((e) => e[1]), 1);
   $("#kategorieBalken").innerHTML = eintraege.length ? eintraege.map(([k, b]) => `
-      <div class="balken-zeile"><span>${sicher(k)}</span>
+      <div class="balken-zeile"><span>${sicher(katName(k))}</span>
         <div class="balken"><i style="width:${(b / max) * 100}%"></i></div>
         <span class="betrag">${euro.format(b)}</span></div>`).join("")
-    : `<p class="leer">Noch nichts eingetragen. Lege unter „📝 Fixkosten-Zettel“ los – oder lade unter „⚙️ Daten“ Beispieldaten.</p>`;
+    : `<p class="leer">${t("leerUebersicht")}</p>`;
 
   // Fällig diesen Monat, nach Tag sortiert
   const bezahlt = daten.bezahlt[monatsSchluessel()] || [];
   const sortiert = [...faellig].sort((a, b) => (a.tag || 0) - (b.tag || 0));
   const offen = sortiert.filter((f) => !bezahlt.includes(f.id));
   $("#faelligListe").innerHTML = sortiert.length ? `
-    <p class="leise">${offen.length ? `Noch offen: <b>${euro.format(summe(offen))}</b> (${offen.length} Posten)` : "✅ Alles abgebucht!"}</p>
+    <p class="leise">${offen.length ? t("nochOffen", euro.format(summe(offen)), offen.length) : t("allesBezahlt")}</p>
     <div class="tabelle-rahmen"><table><tbody>${sortiert.map((f) => `
       <tr class="${bezahlt.includes(f.id) ? "bezahlt" : ""}">
-        <td style="width:36px"><input type="checkbox" data-bezahlt="${f.id}" ${bezahlt.includes(f.id) ? "checked" : ""} aria-label="bezahlt"></td>
+        <td style="width:36px"><input type="checkbox" data-bezahlt="${f.id}" ${bezahlt.includes(f.id) ? "checked" : ""} aria-label="${t("bezahlt")}"></td>
         <td>${f.tag ? f.tag + "." : "–"}</td><td>${sicher(f.name)}</td>
-        <td class="nicht-handy leise">${sicher(f.kategorie)}</td><td class="geld">${euro.format(f.betrag)}</td></tr>`).join("")}
-    </tbody></table></div>` : `<p class="leer">Diesen Monat ist nichts fällig.</p>`;
+        <td class="nicht-handy leise">${sicher(katName(f.kategorie))}</td><td class="geld">${euro.format(f.betrag)}</td></tr>`).join("")}
+    </tbody></table></div>` : `<p class="leer">${t("nichtsFaellig")}</p>`;
 
   // Rücklage für seltene Kosten
   const selten = daten.fix.filter((f) => Number(f.rhythmus) > 1);
   $("#ruecklageKarte").innerHTML = selten.length ? `
-    <h2>🐷 Rücklage für seltene Kosten</h2>
-    <p>Versicherungen & Co., die nur ein paar Mal im Jahr kommen, kosten umgerechnet
-       <b>${euro.format(summe(selten, proMonat))}</b> pro Monat.
-       Lege diesen Betrag jeden Monat zur Seite, dann tun die großen Abbuchungen nicht weh.</p>` : "";
+    <h2>${t("ruecklageTitel")}</h2><p>${t("ruecklageText", euro.format(summe(selten, proMonat)))}</p>` : "";
   $("#ruecklageKarte").hidden = !selten.length;
 }
 
@@ -450,46 +601,46 @@ function zettelSummen() {
   const proMonatGesamt = summe(daten.fix, proMonat);
   const ein = summe(daten.einnahmen);
   $("#zettelUnterzeile").textContent = daten.fix.length
-    ? `${daten.fix.length} Posten · umgerechnet ${euro.format(proMonatGesamt)} im Monat · ${euro.format(proMonatGesamt * 12)} im Jahr`
-    : "Noch leer – tipp unten in die Kacheln, was regelmäßig abgebucht wird.";
-  $("#druckDatum").textContent = "Stand: " + new Date().toLocaleDateString("de-DE");
+    ? t("unterzeile", daten.fix.length, euro.format(proMonatGesamt), euro.format(proMonatGesamt * 12))
+    : t("zettelLeer");
+  $("#druckDatum").textContent = t("stand") + new Date().toLocaleDateString(sprache === "el" ? "el-GR" : "de-DE");
   $("#summenKacheln").innerHTML = `
-    <div><span>Fixkosten / Monat</span><b>${euro.format(proMonatGesamt)}</b></div>
-    <div><span>Fixkosten / Jahr</span><b>${euro.format(proMonatGesamt * 12)}</b></div>
-    <div class="gut"><span>Einnahmen / Monat</span><b>${ein ? euro.format(ein) : "–"}</b></div>
-    <div class="${ein - proMonatGesamt >= 0 ? "gut" : "schlecht"}"><span>Bleibt nach Fixkosten</span><b>${ein ? euro.format(ein - proMonatGesamt) : "–"}</b></div>`;
+    <div><span>${t("fixMonat")}</span><b>${euro.format(proMonatGesamt)}</b></div>
+    <div><span>${t("fixJahr")}</span><b>${euro.format(proMonatGesamt * 12)}</b></div>
+    <div class="gut"><span>${t("einMonat")}</span><b>${ein ? euro.format(ein) : "–"}</b></div>
+    <div class="${ein - proMonatGesamt >= 0 ? "gut" : "schlecht"}"><span>${t("bleibt")}</span><b>${ein ? euro.format(ein - proMonatGesamt) : "–"}</b></div>`;
   document.querySelectorAll("[data-kat-summe]").forEach((el) => {
     const s = summe(daten.fix.filter((f) => f.kategorie === el.dataset.katSumme), proMonat);
-    el.textContent = s ? euro.format(s) + "/Mon." : "";
+    el.textContent = s ? euro.format(s) + t("proMon") : "";
   });
 }
 
 // Den ganzen Zettel bauen: eine Kachel je Kategorie, jede Zeile zum Ausfüllen
 function zeigeZettel() {
   const bezahlt = daten.bezahlt[monatsSchluessel()] || [];
-  const monatsAuswahl = (gewaehlt) => MONATE.map((m, i) => `<option value="${i + 1}" ${Number(gewaehlt) === i + 1 ? "selected" : ""}>${m.slice(0, 3)}</option>`).join("");
-  const rhythmusAuswahl = (gewaehlt) => Object.entries(RHYTHMUS).map(([w, t]) => `<option value="${w}" ${Number(gewaehlt) === Number(w) ? "selected" : ""}>${t}</option>`).join("");
+  const monatsAuswahl = (gewaehlt) => t("monate").map((m, i) => `<option value="${i + 1}" ${Number(gewaehlt) === i + 1 ? "selected" : ""}>${kurzMonat(i)}</option>`).join("");
+  const rhythmusAuswahl = (gewaehlt) => Object.entries(t("rhythmus")).map(([w, txt]) => `<option value="${w}" ${Number(gewaehlt) === Number(w) ? "selected" : ""}>${txt}</option>`).join("");
 
   $("#zettelKacheln").innerHTML = KATEGORIEN.map((kat) => {
     const posten = daten.fix.filter((f) => f.kategorie === kat);
     return `<div class="kachel ${posten.length ? "" : "leer-kachel"}">
-      <h3>${kat} <small data-kat-summe="${kat}"></small></h3>
+      <h3>${sicher(katName(kat))} <small data-kat-summe="${sicher(kat)}"></small></h3>
       ${posten.map((f) => {
         const r = Number(f.rhythmus) || 1, faellig = istFaellig(f);
         return `<div class="posten ${faellig && bezahlt.includes(f.id) ? "bezahlt" : ""}">
           <input type="checkbox" class="haken" data-bezahlt="${f.id}" ${faellig && bezahlt.includes(f.id) ? "checked" : ""}
-            ${faellig ? 'title="diesen Monat abgebucht?"' : 'disabled title="diesen Monat nicht fällig"'} aria-label="bezahlt">
-          <input class="eingabe name" data-fix="name" data-id="${f.id}" value="${sicher(f.name)}" placeholder="Was?" aria-label="Was?">
-          <span class="betrag-feld"><input class="eingabe geld" data-fix="betrag" data-id="${f.id}" value="${betragText(f.betrag)}" inputmode="decimal" placeholder="0,00" aria-label="Betrag in Euro"> €</span>
-          <button class="mini kein-druck" data-loeschen-fix="${f.id}" title="Zeile löschen" aria-label="Zeile löschen">✕</button>
+            ${faellig ? `title="${t("hakenFaellig")}"` : `disabled title="${t("hakenNicht")}"`} aria-label="${t("bezahlt")}">
+          <input class="eingabe name" data-fix="name" data-id="${f.id}" value="${sicher(f.name)}" placeholder="${t("was")}" aria-label="${t("was")}">
+          <span class="betrag-feld"><input class="eingabe geld" data-fix="betrag" data-id="${f.id}" value="${betragText(f.betrag)}" inputmode="decimal" placeholder="0,00" aria-label="${t("betragAria")}"> €</span>
+          <button class="mini kein-druck" data-loeschen-fix="${f.id}" title="${t("zeileLoeschen")}" aria-label="${t("zeileLoeschen")}">✕</button>
           <div class="wann">
-            <select class="eingabe" data-fix="rhythmus" data-id="${f.id}" aria-label="Wie oft?">${rhythmusAuswahl(r)}</select>
-            ${r > 1 ? `ab <select class="eingabe" data-fix="monat" data-id="${f.id}" aria-label="Erstmals fällig im Monat">${monatsAuswahl(f.monat || 1)}</select>` : ""}
-            am <input class="eingabe tag" data-fix="tag" data-id="${f.id}" type="number" min="1" max="31" value="${f.tag || ""}" placeholder="–" aria-label="Tag der Abbuchung">.
-            <input class="eingabe notiz" data-fix="notiz" data-id="${f.id}" value="${sicher(f.notiz)}" placeholder="Notiz" aria-label="Notiz">
+            <select class="eingabe" data-fix="rhythmus" data-id="${f.id}" aria-label="${t("wieOft")}">${rhythmusAuswahl(r)}</select>
+            ${r > 1 ? `${t("ab")} <select class="eingabe" data-fix="monat" data-id="${f.id}" aria-label="${t("erstmals")}">${monatsAuswahl(f.monat || 1)}</select>` : ""}
+            ${t("am")} <input class="eingabe tag" data-fix="tag" data-id="${f.id}" type="number" min="1" max="31" value="${f.tag || ""}" placeholder="–" aria-label="${t("tagAria")}">.
+            <input class="eingabe notiz" data-fix="notiz" data-id="${f.id}" value="${sicher(f.notiz)}" placeholder="${t("notiz")}" aria-label="${t("notiz")}">
           </div></div>`;
       }).join("")}
-      <button class="plus kein-druck" data-neu-fix="${kat}">➕ Posten</button>
+      <button class="plus kein-druck" data-neu-fix="${sicher(kat)}">${t("plus")}</button>
     </div>`;
   }).join("");
   zettelSummen();
@@ -497,15 +648,16 @@ function zeigeZettel() {
 
 function zeigeAusgaben() {
   const liste = ausgabenDiesesMonats().sort((a, b) => b.datum.localeCompare(a.datum));
+  const datumsSprache = sprache === "el" ? "el-GR" : "de-DE";
   $("#ausgabenTabelle").innerHTML = liste.length ? `
-    <thead><tr><th>Datum</th><th>Wofür</th><th class="nicht-handy">Kategorie</th><th class="geld">Betrag</th><th></th></tr></thead>
+    <thead><tr><th>${t("datum")}</th><th>${t("wofuer")}</th><th class="nicht-handy">${t("kategorie")}</th><th class="geld">${t("betrag")}</th><th></th></tr></thead>
     <tbody>${liste.map((a) => `<tr>
-      <td>${new Date(a.datum + "T12:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</td>
-      <td>${sicher(a.text)}</td><td class="nicht-handy leise">${sicher(a.kategorie)}</td>
+      <td>${new Date(a.datum + "T12:00").toLocaleDateString(datumsSprache, { day: "2-digit", month: "2-digit" })}</td>
+      <td>${sicher(a.text)}</td><td class="nicht-handy leise">${sicher(katName(a.kategorie))}</td>
       <td class="geld">${euro.format(a.betrag)}</td>
-      <td class="aktion"><button class="mini" data-loeschen-ausgabe="${a.id}" title="Löschen">🗑️</button></td></tr>`).join("")}</tbody>
-    <tfoot><tr><td colspan="3">Summe</td><td class="geld">${euro.format(summe(liste))}</td><td></td></tr></tfoot>`
-    : `<tbody><tr><td class="leer">Noch keine Ausgaben in diesem Monat.</td></tr></tbody>`;
+      <td class="aktion"><button class="mini" data-loeschen-ausgabe="${a.id}" title="${t("loeschen")}">🗑️</button></td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="3">${t("summe")}</td><td class="geld">${euro.format(summe(liste))}</td><td></td></tr></tfoot>`
+    : `<tbody><tr><td class="leer">${t("keineAusgaben")}</td></tr></tbody>`;
 
   // Budgets: Ausgaben dieses Monats je Kategorie gegen das Budget
   const jeKat = {};
@@ -514,38 +666,41 @@ function zeigeAusgaben() {
     const budget = daten.budgets[k] || 0, ist = jeKat[k] || 0;
     const anteil = budget ? Math.min(ist / budget, 1) * 100 : 0;
     return `<div class="balken-zeile">
-      <span>${k}</span>
-      <div class="balken" title="${budget ? euro.format(ist) + " von " + euro.format(budget) : "kein Budget"}"><i class="${budget && ist > budget ? "drueber" : ""}" style="width:${anteil}%"></i></div>
-      <input data-budget="${k}" inputmode="decimal" placeholder="Budget" value="${budget ? String(budget).replace(".", ",") : ""}" style="width:95px;padding:5px 8px">
-    </div>${budget ? `<div class="leise" style="margin:-4px 0 6px 140px">${euro.format(ist)} von ${euro.format(budget)}${ist > budget ? ` – <b style="color:var(--rot)">${euro.format(ist - budget)} drüber</b>` : ""}</div>` : ""}`;
+      <span>${sicher(katName(k))}</span>
+      <div class="balken" title="${budget ? euro.format(ist) + " " + t("von") + " " + euro.format(budget) : t("keinBudget")}"><i class="${budget && ist > budget ? "drueber" : ""}" style="width:${anteil}%"></i></div>
+      <input data-budget="${sicher(k)}" inputmode="decimal" placeholder="${t("budget")}" value="${budget ? String(budget).replace(".", ",") : ""}" style="width:95px;padding:5px 8px">
+    </div>${budget ? `<div class="leise" style="margin:-4px 0 6px 140px">${euro.format(ist)} ${t("von")} ${euro.format(budget)}${ist > budget ? ` – <b style="color:var(--rot)">${t("drueber", euro.format(ist - budget))}</b>` : ""}</div>` : ""}`;
   }).join("");
 }
 
 function zeigeEinnahmen() {
   $("#einnahmenTabelle").innerHTML = daten.einnahmen.length ? `
     <tbody>${daten.einnahmen.map((e) => `<tr><td>${sicher(e.name)}</td><td class="geld">${euro.format(e.betrag)}</td>
-      <td class="aktion" style="width:40px"><button class="mini" data-loeschen-einnahme="${e.id}" title="Löschen">🗑️</button></td></tr>`).join("")}</tbody>
-    <tfoot><tr><td>Summe</td><td class="geld">${euro.format(summe(daten.einnahmen))}</td><td></td></tr></tfoot>`
-    : `<tbody><tr><td class="leer">Noch keine Einnahmen eingetragen.</td></tr></tbody>`;
+      <td class="aktion" style="width:40px"><button class="mini" data-loeschen-einnahme="${e.id}" title="${t("loeschen")}">🗑️</button></td></tr>`).join("")}</tbody>
+    <tfoot><tr><td>${t("summe")}</td><td class="geld">${euro.format(summe(daten.einnahmen))}</td><td></td></tr></tfoot>`
+    : `<tbody><tr><td class="leer">${t("keineEinnahmen")}</td></tr></tbody>`;
 }
 
 function zeigeZiele() {
   $("#zielListe").innerHTML = daten.ziele.length ? daten.ziele.map((z) => {
     const p = z.ziel ? Math.min(z.stand / z.ziel, 1) * 100 : 0;
     return `<div class="ziel">
-      <div><b>${sicher(z.name)}</b> <span class="leise">${euro.format(z.stand)} von ${euro.format(z.ziel)} (${Math.round(p)} %)</span></div>
+      <div><b>${sicher(z.name)}</b> <span class="leise">${euro.format(z.stand)} ${t("von")} ${euro.format(z.ziel)} (${Math.round(p)} %)</span></div>
       <div style="white-space:nowrap">
-        <button class="mini" data-ziel-plus="${z.id}" title="Betrag dazulegen">➕</button>
-        <button class="mini" data-loeschen-ziel="${z.id}" title="Löschen">🗑️</button></div>
+        <button class="mini" data-ziel-plus="${z.id}" title="${t("dazulegen")}">➕</button>
+        <button class="mini" data-loeschen-ziel="${z.id}" title="${t("loeschen")}">🗑️</button></div>
       <div class="balken"><i style="width:${p}%"></i></div></div>`;
-  }).join("") : `<p class="leer">Noch keine Sparziele.</p>`;
+  }).join("") : `<p class="leer">${t("keineZiele")}</p>`;
 }
 
 /* =====================================================================
-   5. Eingaben & Knöpfe
+   6. Eingaben & Knöpfe
    ===================================================================== */
-// Auswahllisten füllen
-document.querySelectorAll(".katAuswahl").forEach((s) => (s.innerHTML = KATEGORIEN.map((k) => `<option>${k}</option>`).join("")));
+// Sprache umschalten (wird im Browser gemerkt)
+document.querySelectorAll("[data-sprache]").forEach((b) => (b.onclick = () => {
+  sprache = b.dataset.sprache; localStorage.setItem(SPRACH_SPEICHER, sprache);
+  texteSetzen(); allesZeigen();
+}));
 
 // Reiter umschalten
 $("#reiter").addEventListener("click", (e) => {
@@ -561,27 +716,27 @@ $("#naechsterMonat").onclick = () => monatPlus(1);
 $("#heute").onclick = () => { jahr = jetzt.getFullYear(); monat = jetzt.getMonth(); allesZeigen(); };
 
 // Fixkosten direkt auf dem Zettel ausfüllen: jede Eingabe wird sofort gespeichert
-function fixFeldUebernehmen(t) {
-  const f = daten.fix.find((x) => x.id === t.dataset.id); if (!f) return;
-  const feld = t.dataset.fix;
-  if (feld === "betrag") f.betrag = zahl(t.value);
-  else if (feld === "tag") f.tag = Math.min(Math.max(Number(t.value) || 0, 0), 31) || null;
-  else if (feld === "rhythmus" || feld === "monat") f[feld] = Number(t.value);
-  else f[feld] = t.value;
+function fixFeldUebernehmen(el) {
+  const f = daten.fix.find((x) => x.id === el.dataset.id); if (!f) return;
+  const feld = el.dataset.fix;
+  if (feld === "betrag") f.betrag = zahl(el.value);
+  else if (feld === "tag") f.tag = Math.min(Math.max(Number(el.value) || 0, 0), 31) || null;
+  else if (feld === "rhythmus" || feld === "monat") f[feld] = Number(el.value);
+  else f[feld] = el.value;
   speichern();
 }
 // Beim Tippen: nur Summen und Übersicht auffrischen (Cursor bleibt im Feld)
 document.addEventListener("input", (e) => {
-  const t = e.target; if (!t.dataset.fix) return;
-  fixFeldUebernehmen(t); zettelSummen(); zeigeUebersicht();
+  const el = e.target; if (!el.dataset.fix) return;
+  fixFeldUebernehmen(el); zettelSummen(); zeigeUebersicht();
 });
 // Beim Verlassen des Feldes: Betrag schön formatieren, bei "Wie oft?" den Zettel neu bauen
 document.addEventListener("change", (e) => {
-  const t = e.target; if (!t.dataset.fix) return;
-  fixFeldUebernehmen(t);
-  if (t.dataset.fix === "betrag") t.value = betragText(zahl(t.value));
-  if (t.dataset.fix === "name") t.value = t.value.trim();
-  if (t.dataset.fix === "rhythmus" || t.dataset.fix === "monat") allesZeigen();
+  const el = e.target; if (!el.dataset.fix) return;
+  fixFeldUebernehmen(el);
+  if (el.dataset.fix === "betrag") el.value = betragText(zahl(el.value));
+  if (el.dataset.fix === "name") el.value = el.value.trim();
+  if (el.dataset.fix === "rhythmus" || el.dataset.fix === "monat") allesZeigen();
 });
 
 $("#ausgabeForm").onsubmit = (e) => {
@@ -621,14 +776,14 @@ document.addEventListener("click", (e) => {
   }
   if (d.loeschenFix) {
     const f = daten.fix.find((x) => x.id === d.loeschenFix);
-    if (!f.name && !f.betrag || confirm(`„${f.name || "Diese Zeile"}“ löschen?`)) daten.fix = daten.fix.filter((x) => x.id !== d.loeschenFix);
+    if (!f.name && !f.betrag || confirm(t("zeileFrage", f.name))) daten.fix = daten.fix.filter((x) => x.id !== d.loeschenFix);
   }
   if (d.loeschenAusgabe) daten.ausgaben = daten.ausgaben.filter((x) => x.id !== d.loeschenAusgabe);
-  if (d.loeschenEinnahme && confirm("Diese Einnahme löschen?")) daten.einnahmen = daten.einnahmen.filter((x) => x.id !== d.loeschenEinnahme);
-  if (d.loeschenZiel && confirm("Dieses Sparziel löschen?")) daten.ziele = daten.ziele.filter((x) => x.id !== d.loeschenZiel);
+  if (d.loeschenEinnahme && confirm(t("einnahmeFrage"))) daten.einnahmen = daten.einnahmen.filter((x) => x.id !== d.loeschenEinnahme);
+  if (d.loeschenZiel && confirm(t("zielFrage"))) daten.ziele = daten.ziele.filter((x) => x.id !== d.loeschenZiel);
   if (d.zielPlus) {
     const ziel = daten.ziele.find((x) => x.id === d.zielPlus);
-    const plus = zahl(prompt(`Wie viel legst du für „${ziel.name}“ dazu? (Minus zum Abheben)`, "50"));
+    const plus = zahl(prompt(t("zielPrompt", ziel.name), "50"));
     if (plus) ziel.stand = Math.round((ziel.stand + plus) * 100) / 100;
   }
   speichern(); allesZeigen();
@@ -636,21 +791,21 @@ document.addEventListener("click", (e) => {
 
 // Häkchen "bezahlt" & Budget-Eingaben
 document.addEventListener("change", (e) => {
-  const t = e.target;
-  if (t.dataset.bezahlt) {
+  const el = e.target;
+  if (el.dataset.bezahlt) {
     const k = monatsSchluessel(), liste = new Set(daten.bezahlt[k] || []);
-    t.checked ? liste.add(t.dataset.bezahlt) : liste.delete(t.dataset.bezahlt);
+    el.checked ? liste.add(el.dataset.bezahlt) : liste.delete(el.dataset.bezahlt);
     daten.bezahlt[k] = [...liste]; speichern(); allesZeigen();
   }
-  if (t.dataset.budget) {
-    const b = zahl(t.value);
-    if (b) daten.budgets[t.dataset.budget] = b; else delete daten.budgets[t.dataset.budget];
+  if (el.dataset.budget) {
+    const b = zahl(el.value);
+    if (b) daten.budgets[el.dataset.budget] = b; else delete daten.budgets[el.dataset.budget];
     speichern(); allesZeigen();
   }
 });
 
 /* =====================================================================
-   6. Sichern, Laden, Beispieldaten
+   7. Sichern, Laden, Beispieldaten
    ===================================================================== */
 $("#exportKnopf").onclick = () => {
   const blob = new Blob([JSON.stringify(daten, null, 2)], { type: "application/json" });
@@ -663,46 +818,54 @@ $("#importDatei").onchange = async (e) => {
   try {
     const neu = JSON.parse(await datei.text());
     if (!Array.isArray(neu.fix)) throw new Error();
-    if (confirm("Aktuelle Daten durch die Sicherung ersetzen?")) { daten = Object.assign(leereDaten(), neu); speichern(); allesZeigen(); }
-  } catch { alert("Diese Datei ist keine gültige Finanzplaner-Sicherung."); }
+    if (confirm(t("importFrage"))) { daten = Object.assign(leereDaten(), neu); speichern(); allesZeigen(); }
+  } catch { alert(t("importFehler")); }
   e.target.value = "";
 };
 $("#loeschKnopf").onclick = () => {
-  if (confirm("Wirklich ALLE Daten löschen? Das kann nicht rückgängig gemacht werden.")) { daten = leereDaten(); speichern(); allesZeigen(); }
+  if (confirm(t("loeschFrage"))) { daten = leereDaten(); speichern(); allesZeigen(); }
 };
-// Erfundene Beispielwerte zum Ausprobieren
+
+// Erfundene Beispielwerte zum Ausprobieren – Namen in der gewählten Sprache
+// Aufbau: [deutscher Name, griechischer Name, Betrag, Rhythmus, Startmonat, Tag, Kategorie]
+const BEISPIEL_FIX = [
+  ["Miete (warm)", "Ενοίκιο", 1150, 1, 1, 1, "Wohnen"],
+  ["Strom", "Ρεύμα", 85, 1, 1, 15, "Energie"],
+  ["Handy (2 Verträge)", "Κινητό (2 συμβόλαια)", 39.98, 1, 1, 5, "Handy & Internet"],
+  ["Internet", "Internet", 34.99, 1, 1, 5, "Handy & Internet"],
+  ["Streaming", "Streaming", 13.99, 1, 1, 20, "Abos"],
+  ["Fitnessstudio", "Γυμναστήριο", 29.9, 1, 1, 1, "Freizeit"],
+  ["Sportverein Kinder", "Αθλητικός σύλλογος παιδιών", 60, 3, 1, 15, "Kinder"],
+  ["Taschengeld", "Χαρτζιλίκι", 40, 1, 1, 1, "Kinder"],
+  ["Haftpflicht", "Ασφάλεια αστικής ευθύνης", 62, 12, 3, 1, "Versicherung"],
+  ["Hausrat", "Ασφάλεια σπιτιού", 96, 12, 7, 1, "Versicherung"],
+  ["Kfz-Versicherung", "Ασφάλεια αυτοκινήτου", 210, 6, 1, 1, "Mobilität"],
+  ["Kfz-Steuer", "Τέλη κυκλοφορίας", 120, 12, 9, 10, "Mobilität"],
+  ["Monatsticket", "Μηνιαία κάρτα συγκοινωνιών", 58, 1, 1, 1, "Mobilität"],
+  ["Kreditkarte (Rate)", "Πιστωτική κάρτα (δόση)", 75, 1, 1, 25, "Kreditkarten"],
+  ["Sparplan", "Πρόγραμμα αποταμίευσης", 100, 1, 1, 2, "Sparen"],
+];
 $("#beispielKnopf").onclick = () => {
-  if ((daten.fix.length || daten.einnahmen.length) && !confirm("Beispieldaten ersetzen deine jetzigen Daten. Weiter?")) return;
-  const k = monatsSchluessel(), id = neueId;
+  if ((daten.fix.length || daten.einnahmen.length) && !confirm(t("beispielFrage"))) return;
+  const k = monatsSchluessel(), id = neueId, gr = sprache === "el";
   daten = leereDaten();
-  daten.einnahmen = [{ id: id(), name: "Gehalt", betrag: 2850 }, { id: id(), name: "Kindergeld (2 Kinder)", betrag: 510 }, { id: id(), name: "Minijob", betrag: 450 }];
-  daten.fix = [
-    { name: "Miete (warm)", betrag: 1150, rhythmus: 1, tag: 1, kategorie: "Wohnen", notiz: "Dauerauftrag" },
-    { name: "Strom", betrag: 85, rhythmus: 1, tag: 15, kategorie: "Energie" },
-    { name: "Handy (2 Verträge)", betrag: 39.98, rhythmus: 1, tag: 5, kategorie: "Handy & Internet" },
-    { name: "Internet", betrag: 34.99, rhythmus: 1, tag: 5, kategorie: "Handy & Internet" },
-    { name: "Streaming", betrag: 13.99, rhythmus: 1, tag: 20, kategorie: "Abos" },
-    { name: "Fitnessstudio", betrag: 29.9, rhythmus: 1, tag: 1, kategorie: "Freizeit" },
-    { name: "Sportverein Kinder", betrag: 60, rhythmus: 3, monat: 1, tag: 15, kategorie: "Kinder" },
-    { name: "Taschengeld", betrag: 40, rhythmus: 1, tag: 1, kategorie: "Kinder" },
-    { name: "Haftpflicht", betrag: 62, rhythmus: 12, monat: 3, tag: 1, kategorie: "Versicherung" },
-    { name: "Hausrat", betrag: 96, rhythmus: 12, monat: 7, tag: 1, kategorie: "Versicherung" },
-    { name: "Kfz-Versicherung", betrag: 210, rhythmus: 6, monat: 1, tag: 1, kategorie: "Mobilität" },
-    { name: "Kfz-Steuer", betrag: 120, rhythmus: 12, monat: 9, tag: 10, kategorie: "Mobilität" },
-    { name: "Deutschlandticket", betrag: 58, rhythmus: 1, tag: 1, kategorie: "Mobilität" },
-    { name: "Rundfunkbeitrag", betrag: 55.08, rhythmus: 3, monat: 1, tag: 15, kategorie: "Wohnen" },
-    { name: "Sparplan", betrag: 100, rhythmus: 1, tag: 2, kategorie: "Sparen" },
-  ].map((f) => ({ id: id(), monat: 1, notiz: "", ...f }));
+  daten.einnahmen = (gr ? [["Μισθός", 2850], ["Επίδομα παιδιών", 510], ["Δεύτερη δουλειά", 450]]
+    : [["Gehalt", 2850], ["Kindergeld (2 Kinder)", 510], ["Minijob", 450]]).map(([name, betrag]) => ({ id: id(), name, betrag }));
+  daten.fix = BEISPIEL_FIX.map(([de, el, betrag, rhythmus, mon, tag, kategorie]) =>
+    ({ id: id(), name: gr ? el : de, betrag, rhythmus, monat: mon, tag, kategorie, notiz: "" }));
   daten.ausgaben = [
-    ["03", "Wocheneinkauf", "Lebensmittel", 124.5], ["05", "Tanken", "Mobilität", 68], ["07", "Apotheke", "Gesundheit", 18.9],
-    ["10", "Wocheneinkauf", "Lebensmittel", 98.3], ["12", "Kino mit den Kindern", "Freizeit", 42], ["14", "Schulsachen", "Kinder", 27.6],
-  ].map(([t, text, kategorie, betrag]) => ({ id: id(), datum: `${k}-${t}`, text, kategorie, betrag }));
+    ["03", "Wocheneinkauf", "Ψώνια εβδομάδας", "Lebensmittel", 124.5], ["05", "Tanken", "Βενζίνη", "Mobilität", 68],
+    ["07", "Apotheke", "Φαρμακείο", "Gesundheit", 18.9], ["10", "Wocheneinkauf", "Ψώνια εβδομάδας", "Lebensmittel", 98.3],
+    ["12", "Kino mit den Kindern", "Σινεμά με τα παιδιά", "Freizeit", 42], ["14", "Konzert", "Συναυλία", "Drugs & Rock'n'Roll", 55],
+  ].map(([tag, de, el, kategorie, betrag]) => ({ id: id(), datum: `${k}-${tag}`, text: gr ? el : de, kategorie, betrag }));
   daten.budgets = { Lebensmittel: 500, Freizeit: 120, Mobilität: 150, Kinder: 100 };
-  daten.ziele = [{ id: id(), name: "Sommerurlaub", ziel: 2000, stand: 650 }, { id: id(), name: "Notgroschen", ziel: 5000, stand: 2300 }];
+  daten.ziele = gr ? [{ id: id(), name: "Καλοκαιρινές διακοπές", ziel: 2000, stand: 650 }, { id: id(), name: "Αποθεματικό έκτακτης ανάγκης", ziel: 5000, stand: 2300 }]
+    : [{ id: id(), name: "Sommerurlaub", ziel: 2000, stand: 650 }, { id: id(), name: "Notgroschen", ziel: 5000, stand: 2300 }];
   speichern(); allesZeigen();
 };
 
 /* Start */
+texteSetzen();
 allesZeigen();
 </script>
 </body>
