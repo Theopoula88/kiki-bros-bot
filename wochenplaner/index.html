@@ -78,6 +78,40 @@
   .figur-knopf:active { transform: scale(.96); }
   .figur-knopf img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; }
   .figur-knopf.aus { opacity: .45; }
+  .figur-knopf.aktiv { background: #fff; color: var(--blau-dunkel); box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(242,193,78,.7); }
+  .figur-knopf.plus { padding: 4px 14px; border: 2px dashed rgba(255,255,255,.6); background: transparent; }
+  .figur-knopf.plus:hover { background: rgba(255,255,255,.18); }
+  .figur-knopf .avatar { border: 2px solid #fff; }
+
+  /* Rundes Bildchen einer Person: Foto oder Emoji auf Farbe */
+  .avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border-radius: 50%; overflow: hidden; color: #fff; line-height: 1; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border: 0 !important; }
+
+  /* Hinweis „Ansicht: Mick“ */
+  .ansicht { display: none; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 10px 8px 8px;
+    background: rgba(255,255,255,.95); color: var(--text); border-radius: 16px; font-weight: 600; }
+  .ansicht.da { display: flex; }
+  #ansichtText { flex: 1; }
+  .ansicht button { background: var(--blau); color: #fff; padding: 6px 12px; }
+
+  /* Fenster „Personen“ */
+  dialog { border: 0; border-radius: 22px; padding: 0; width: min(440px, 94vw); color: var(--text);
+    box-shadow: 0 20px 60px rgba(29,63,143,.35); }
+  dialog::backdrop { background: rgba(29,40,90,.45); }
+  .dlg-kopf { background: linear-gradient(135deg, var(--blau), var(--lila)); color: #fff; padding: 16px 18px; display: flex; align-items: center; }
+  .dlg-kopf h3 { margin: 0; flex: 1; font-size: 1.15rem; }
+  .dlg-inhalt { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .wahl { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wahl button { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: #f0f2ff; font-size: 1.3rem; color: inherit; }
+  .wahl button.an { box-shadow: 0 0 0 3px var(--neon); background: #dce8ff; }
+  .wahl.farben button { border: 3px solid #fff; }
+  .vorschau { display: flex; align-items: center; gap: 12px; }
+  .personen-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .personen-liste li { display: flex; align-items: center; gap: 10px; background: #f7f8ff; border-radius: 12px; padding: 6px 8px; }
+  .personen-liste li > span:not(.avatar) { flex: 1; font-weight: 600; }
+  .knopf-blau { background: var(--blau); color: #fff; }
+  .knopf-blau:hover { background: var(--blau-dunkel); }
 
   .wochen-nav { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   .wochen-nav .datum { font-weight: 700; font-size: 1.05rem; flex: 1; min-width: 200px; }
@@ -229,6 +263,10 @@
       <div class="neon-schild">GOOD VIBES ♡</div>
     </div>
     <div class="bande" id="bande"></div>
+    <div class="ansicht" id="ansicht">
+      <span id="ansichtBild"></span><span id="ansichtText"></span>
+      <button id="ansichtAus">Alle zeigen</button>
+    </div>
     <div class="wochen-nav">
       <button id="zurueck" aria-label="Vorige Woche">◀</button>
       <div class="datum" id="datum"></div>
@@ -326,19 +364,58 @@
   </div>
 </div>
 
-<div id="sprecher"><img id="sprecherBild" src="bilder/kiki.png" alt=""><span id="sprecherText"></span></div>
+<div id="sprecher"><span id="sprecherBild"></span><span id="sprecherText"></span></div>
+
+<!-- Fenster: weitere Personen anlegen (z. B. Mama, Papa, Oma, Haustier) -->
+<dialog id="personDlg">
+  <div class="dlg-kopf"><h3>👨‍👩‍👧‍👦 Wer gehört noch dazu?</h3><button id="personZu" aria-label="Schließen">✕</button></div>
+  <div class="dlg-inhalt">
+    <div class="vorschau"><span id="personVorschau"></span>
+      <input type="text" id="personName" maxlength="20" placeholder="Name, z. B. Mama oder Oma">
+    </div>
+    <div class="feld-titel">Bildchen</div>
+    <div class="wahl" id="emojiWahl"></div>
+    <div class="feld-titel">Farbe</div>
+    <div class="wahl farben" id="farbWahl"></div>
+    <div class="feld-titel">… oder ein eigenes Foto <small style="font-weight:400;color:var(--leise)">(bleibt nur auf diesem Gerät)</small></div>
+    <input type="file" id="personFoto" accept="image/*">
+    <button class="knopf-blau" id="personSpeichern">➕ Hinzufügen</button>
+    <div class="feld-titel" id="personListeTitel">Schon dabei:</div>
+    <ul class="personen-liste" id="personListe"></ul>
+  </div>
+</dialog>
 
 <script>
 /* =====================================================================
    1) Die Figuren
    ===================================================================== */
-const FIGUREN = {
-  kiki:    { name: "Kiki",    bild: "bilder/kiki.png",    farbe: "#7b3fd0" },
-  mick:    { name: "Mick",    bild: "bilder/mick.png",    farbe: "#2c62c9" },
-  joti:    { name: "Joti",    bild: "bilder/joti.png",    farbe: "#1f9d8a" },
-  biskoti: { name: "Biskoti", bild: "bilder/boskoti.png", farbe: "#d9a400" },
+// Die vier Kinder sind fest eingebaut …
+const KINDER = {
+  kiki:    { name: "Kiki",    bild: "bilder/kiki.png",    farbe: "#7b3fd0", hallo: "Hi! Das sind meine Aufgaben diese Woche. 💚" },
+  mick:    { name: "Mick",    bild: "bilder/mick.png",    farbe: "#2c62c9", hallo: "Yes! Hier ist alles, was ich vorhabe. ⭐" },
+  joti:    { name: "Joti",    bild: "bilder/joti.png",    farbe: "#1f9d8a", hallo: "Okay, zeig her – was steht bei mir an? 😎" },
+  biskoti: { name: "Biskoti", bild: "bilder/boskoti.png", farbe: "#d9a400", hallo: "Piep piep! Meine Missionen diese Woche! 🤖" },
 };
+// … und weitere Personen (Mama, Papa, Oma …) legt man selbst an.
+// Sie werden geräteweit gespeichert, nicht pro Woche.
+const PERSONEN_KEY = "kbb-wochenplaner-personen";
+let extraPersonen = {};
+try { extraPersonen = JSON.parse(localStorage.getItem(PERSONEN_KEY)) || {}; } catch (e) {}
+let FIGUREN = {};
+function figurenAktualisieren() { FIGUREN = Object.assign({}, KINDER, extraPersonen); }
+figurenAktualisieren();
+
 const ALLE = "alle";   // Aufgabe für alle zusammen
+const UNBEKANNT = { name: "Jemand", emoji: "💙", farbe: "#9aa3c7" };   // z. B. wenn eine Person gelöscht wurde
+const figur = k => FIGUREN[k] || UNBEKANNT;
+
+// Rundes Bildchen: Foto/Figurenbild oder Emoji auf farbigem Kreis
+function avatar(k, px) {
+  if (k === ALLE) return `<span class="avatar" title="Alle zusammen" style="width:${px}px;height:${px}px;background:linear-gradient(135deg,#2c62c9,#7b3fd0);font-size:${px * .55}px">💙</span>`;
+  const f = figur(k);
+  const inhalt = f.bild ? `<img src="${f.bild}" alt="">` : (f.emoji || "🙂");
+  return `<span class="avatar" title="${esc(f.name)}" style="width:${px}px;height:${px}px;background:${f.farbe};box-shadow:0 0 0 2px ${f.farbe};font-size:${px * .55}px">${inhalt}</span>`;
+}
 
 const TAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const KURZ = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -441,22 +518,33 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function figurAuswahl(sel, wert) {
-  sel.innerHTML = Object.entries(FIGUREN).map(([k, f]) => `<option value="${k}">${f.name}</option>`).join("")
+  sel.innerHTML = Object.entries(FIGUREN).map(([k, f]) => `<option value="${k}">${esc(f.name)}</option>`).join("")
     + `<option value="${ALLE}">Alle 💙</option>`;
-  if (wert) sel.value = wert;
+  if (wert && (wert === ALLE || FIGUREN[wert])) sel.value = wert;
 }
-function figurBild(wer) {
-  if (wer === ALLE) return `<span title="Alle zusammen" style="width:24px;text-align:center">💙</span>`;
-  const f = FIGUREN[wer] || FIGUREN.biskoti;
-  return `<img class="mini" src="${f.bild}" alt="${f.name}" title="${f.name}" style="box-shadow:0 0 0 2px ${f.farbe}">`;
-}
+const figurBild = wer => avatar(wer, 24);
 
-let filter = null;   // Figur, nach der die Tage gefiltert werden (null = alle)
+let filter = null;   // Person, deren Ansicht gerade gezeigt wird (null = alle)
 
 function bandeZeigen() {
   $("bande").innerHTML = Object.entries(FIGUREN).map(([k, f]) =>
-    `<button class="figur-knopf ${filter && filter !== k ? "aus" : ""}" data-figur="${k}" title="Nur Aufgaben von ${f.name} zeigen">
-       <img src="${f.bild}" alt="">${f.name}</button>`).join("");
+    `<button class="figur-knopf ${filter ? (filter === k ? "aktiv" : "aus") : ""}" data-figur="${k}" title="Ansicht von ${esc(f.name)}">
+       ${avatar(k, 34)}${esc(f.name)}</button>`).join("")
+    + `<button class="figur-knopf plus" id="personPlus" title="Weitere Person anlegen">➕ Person</button>`;
+  ansichtZeigen();
+}
+
+// Hinweis-Leiste: „Ansicht: Mick – 3 von 5 erledigt“
+function ansichtZeigen() {
+  if (!filter || !FIGUREN[filter]) { filter = null; $("ansicht").classList.remove("da"); return; }
+  const meine = daten.tage.flat().filter(a => a.wer === filter);
+  const fertig = meine.filter(a => a.ok).length;
+  const aemter = daten.aemter.filter(a => a.wer === filter).length;
+  $("ansichtBild").innerHTML = avatar(filter, 36);
+  $("ansichtText").textContent = `Ansicht: ${FIGUREN[filter].name} · ` +
+    (meine.length ? `${fertig} von ${meine.length} Aufgaben erledigt` : "noch keine Aufgaben") +
+    (aemter ? ` · ${aemter} Ämtchen` : "");
+  $("ansicht").classList.add("da");
 }
 
 function kopfZeigen() {
@@ -516,8 +604,9 @@ function tabelleKopf() {
   return `<tr><th></th>${KURZ.map(k => `<th>${k}</th>`).join("")}<th></th></tr>`;
 }
 function aemterZeigen() {
-  $("aemter").innerHTML = daten.aemter.length
-    ? tabelleKopf() + daten.aemter.map((a, j) => `
+  const sichtbar = daten.aemter.map((a, j) => ({ a, j })).filter(({ a }) => !filter || a.wer === filter || a.wer === ALLE);
+  $("aemter").innerHTML = sichtbar.length
+    ? tabelleKopf() + sichtbar.map(({ a, j }) => `
         <tr><td><div class="name">${figurBild(a.wer)}<span>${esc(a.t)}</span></div></td>
         ${a.tage.map((v, i) => `<td><button class="punkt ${v ? "an" : ""}" data-amt="${j}" data-tag="${i}" aria-label="${KURZ[i]}">${v ? "✓" : ""}</button></td>`).join("")}
         <td><button class="weg" data-weg-amt="${j}" aria-label="Löschen">✕</button></td></tr>`).join("")
@@ -547,6 +636,7 @@ function fortschrittZeigen() {
   const p = alle ? Math.round(fertig / alle * 100) : 0;
   $("balken").style.width = p + "%";
   $("prozent").textContent = alle ? `${fertig}/${alle} · ${p} %` : "0 %";
+  ansichtZeigen();
 }
 
 let grussNr = 0;
@@ -573,13 +663,18 @@ function allesZeigen() {
    ===================================================================== */
 let sprecherTimer;
 function sagen(wer, text) {
-  $("sprecherBild").src = FIGUREN[wer].bild;
-  $("sprecherText").textContent = `${FIGUREN[wer].name}: ${text}`;
+  $("sprecherBild").innerHTML = avatar(wer, 44);
+  $("sprecherText").textContent = `${figur(wer).name}: ${text}`;
   $("sprecher").classList.add("da");
   clearTimeout(sprecherTimer);
   sprecherTimer = setTimeout(() => $("sprecher").classList.remove("da"), 2600);
 }
 function loben(wer) {
+  // Selbst angelegte Personen freuen sich mit eigenen Worten
+  if (extraPersonen[wer] && Math.random() < .6) {
+    const t = ["Geschafft! 💙", "Juhu, erledigt! 🌼", "Danke dir! 💚", "Super, weiter so! ⭐"];
+    return sagen(wer, t[Math.floor(Math.random() * t.length)]);
+  }
   // Meistens lobt die Figur, der die Aufgabe gehört – manchmal jemand anderes
   const passend = LOB.filter(([w]) => w === wer);
   const auswahl = passend.length && Math.random() < .6 ? passend : LOB;
@@ -607,7 +702,17 @@ document.addEventListener("click", e => {
   if (!z) return;
   const d = z.dataset;
 
-  if (d.figur) { filter = filter === d.figur ? null : d.figur; bandeZeigen(); tageZeigen(); return; }
+  // Figur antippen: ihre Ansicht zeigen (nochmal antippen = wieder alle)
+  if (d.figur) {
+    filter = filter === d.figur ? null : d.figur;
+    bandeZeigen(); tageZeigen(); aemterZeigen();
+    if (filter) {
+      sagen(filter, figur(filter).hallo || `Hallo! Hier ist meine Woche. 💙`);
+      if (innerWidth < 820) $("tage").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return;
+  }
+  if (z.id === "personPlus") { personFensterOeffnen(); return; }
 
   if (d.tag !== undefined && d.nr !== undefined && z.type === "checkbox") {
     const a = daten.tage[d.tag][d.nr];
@@ -706,7 +811,85 @@ $("wocheLeeren").addEventListener("click", () => {
 });
 
 /* =====================================================================
-   7) Start
+   7) Weitere Personen anlegen (Fenster „➕ Person“)
+   ===================================================================== */
+const EMOJIS = ["👩", "👨", "👵", "👴", "👧", "👦", "👶", "🧑", "🐶", "🐱", "🐰", "🦄", "🌼", "⭐"];
+const FARBEN = ["#e2508a", "#f08a24", "#2fae6b", "#1f9d8a", "#4fa3ff", "#7b3fd0", "#8d6e63", "#5c6bc0"];
+let neuePerson;
+
+function personVorschau() {
+  const p = neuePerson;
+  $("personVorschau").innerHTML =
+    `<span class="avatar" style="width:56px;height:56px;background:${p.farbe};font-size:30px">${p.bild ? `<img src="${p.bild}" alt="">` : p.emoji}</span>`;
+  $("emojiWahl").innerHTML = EMOJIS.map(e => `<button class="${!p.bild && p.emoji === e ? "an" : ""}" data-emoji="${e}">${e}</button>`).join("");
+  $("farbWahl").innerHTML = FARBEN.map(f => `<button class="${p.farbe === f ? "an" : ""}" data-farbe="${f}" style="background:${f}" aria-label="Farbe"></button>`).join("");
+}
+function personListeZeigen() {
+  const eintraege = Object.entries(extraPersonen);
+  $("personListeTitel").style.display = eintraege.length ? "" : "none";
+  $("personListe").innerHTML = eintraege.map(([k, p]) =>
+    `<li>${avatar(k, 32)}<span>${esc(p.name)}</span><button class="weg" data-person-weg="${k}" aria-label="${esc(p.name)} entfernen">✕</button></li>`).join("");
+}
+function personFensterOeffnen() {
+  neuePerson = { name: "", emoji: EMOJIS[0], farbe: FARBEN[0], bild: "" };
+  $("personName").value = ""; $("personFoto").value = "";
+  personVorschau(); personListeZeigen();
+  $("personDlg").showModal();
+  setTimeout(() => $("personName").focus(), 50);
+}
+function personenSpeichern() {
+  localStorage.setItem(PERSONEN_KEY, JSON.stringify(extraPersonen));
+  figurenAktualisieren();
+  figurAuswahl($("amtWer"), $("amtWer").value);
+  allesZeigen();
+}
+
+$("personDlg").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (e.target === $("personDlg") || (b && b.id === "personZu")) { $("personDlg").close(); return; }
+  if (!b) return;
+  if (b.dataset.emoji) { neuePerson.emoji = b.dataset.emoji; neuePerson.bild = ""; $("personFoto").value = ""; personVorschau(); }
+  if (b.dataset.farbe) { neuePerson.farbe = b.dataset.farbe; personVorschau(); }
+  if (b.dataset.personWeg) {
+    const k = b.dataset.personWeg;
+    if (!confirm(`${extraPersonen[k].name} wirklich entfernen? Die Aufgaben bleiben, bekommen aber ein 💙.`)) return;
+    delete extraPersonen[k];
+    if (filter === k) filter = null;
+    personenSpeichern(); personListeZeigen();
+  }
+});
+// Eigenes Foto: wird verkleinert (160 × 160 Pixel), damit es in den Browser-Speicher passt
+$("personFoto").addEventListener("change", () => {
+  const datei = $("personFoto").files[0];
+  if (!datei) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = c.height = 160;
+    const s = Math.min(img.width, img.height);
+    c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160);
+    neuePerson.bild = c.toDataURL("image/jpeg", .82);
+    URL.revokeObjectURL(img.src);
+    personVorschau();
+  };
+  img.onerror = () => alert("Dieses Bild konnte leider nicht gelesen werden.");
+  img.src = URL.createObjectURL(datei);
+});
+function personHinzufuegen() {
+  const name = $("personName").value.trim();
+  if (!name) { $("personName").focus(); $("personName").placeholder = "Bitte zuerst einen Namen eintippen 😊"; return; }
+  const k = "p" + Date.now().toString(36);
+  extraPersonen[k] = { name, emoji: neuePerson.emoji, farbe: neuePerson.farbe, bild: neuePerson.bild || undefined };
+  try { personenSpeichern(); }
+  catch (e) { delete extraPersonen[k]; figurenAktualisieren(); alert("Der Speicher ist voll – probier es ohne Foto."); return; }
+  $("personDlg").close();
+  sagen(k, `Hallo, ich bin jetzt auch dabei! 💙`);
+}
+$("personSpeichern").addEventListener("click", personHinzufuegen);
+$("personName").addEventListener("keydown", e => { if (e.key === "Enter") personHinzufuegen(); });
+$("ansichtAus").addEventListener("click", () => { filter = null; bandeZeigen(); tageZeigen(); aemterZeigen(); });
+
+/* =====================================================================
+   8) Start
    ===================================================================== */
 figurAuswahl($("amtWer"), "kiki");
 laden();
