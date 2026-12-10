@@ -401,8 +401,10 @@
     <div class="feld-titel">… oder ein eigenes Foto <small style="font-weight:400;color:var(--leise)">(bleibt nur auf diesem Gerät)</small></div>
     <input type="file" id="personFoto" accept="image/*">
     <button class="knopf-blau" id="personSpeichern">➕ Hinzufügen</button>
+    <div id="personMeldung" style="display:none;text-align:center;font-weight:600;color:var(--gruen)"></div>
     <div class="feld-titel" id="personListeTitel">Schon dabei:</div>
     <ul class="personen-liste" id="personListe"></ul>
+    <button class="hell" id="personFertig">✔ Fertig</button>
   </div>
 </dialog>
 
@@ -851,12 +853,19 @@ function personListeZeigen() {
   $("personListe").innerHTML = eintraege.map(([k, p]) =>
     `<li>${avatar(k, 32)}<span>${esc(p.name)}</span><button class="weg" data-person-weg="${k}" aria-label="${esc(p.name)} entfernen">✕</button></li>`).join("");
 }
-function personFensterOeffnen() {
-  neuePerson = { name: "", emoji: EMOJIS[0], farbe: FARBEN[0], bild: "" };
+// Formular leeren für die nächste Person (Farbe wechselt automatisch, damit Geschwister verschieden aussehen)
+function personFormularLeeren() {
+  const n = Object.keys(extraPersonen).length;
+  neuePerson = { name: "", emoji: EMOJIS[0], farbe: FARBEN[n % FARBEN.length], bild: "" };
   $("personName").value = ""; $("personFoto").value = "";
+  $("personName").placeholder = n ? "Noch jemand? z. B. Bruder oder Schwester" : "Name, z. B. Mama oder Oma";
   personVorschau(); personListeZeigen();
-  $("personDlg").showModal();
   setTimeout(() => $("personName").focus(), 50);
+}
+function personFensterOeffnen() {
+  $("personMeldung").style.display = "none";
+  $("personDlg").showModal();
+  personFormularLeeren();
 }
 function personenSpeichern() {
   localStorage.setItem(PERSONEN_KEY, JSON.stringify(extraPersonen));
@@ -902,9 +911,13 @@ function personHinzufuegen() {
   extraPersonen[k] = { name, emoji: neuePerson.emoji, farbe: neuePerson.farbe, bild: neuePerson.bild || undefined };
   try { personenSpeichern(); }
   catch (e) { delete extraPersonen[k]; figurenAktualisieren(); alert("Der Speicher ist voll – probier es ohne Foto."); return; }
-  $("personDlg").close();
+  // Fenster bleibt offen, damit man gleich die nächste Person (z. B. Geschwister) eintragen kann
+  $("personMeldung").textContent = `${name} ist dabei! 💙 Noch jemand? Sonst auf „Fertig“ tippen.`;
+  $("personMeldung").style.display = "";
+  personFormularLeeren();
   sagen(k, `Hallo, ich bin jetzt auch dabei! 💙`);
 }
+$("personFertig").addEventListener("click", () => $("personDlg").close());
 $("personSpeichern").addEventListener("click", personHinzufuegen);
 $("personName").addEventListener("keydown", e => { if (e.key === "Enter") personHinzufuegen(); });
 $("ansichtAus").addEventListener("click", () => { filter = null; bandeZeigen(); tageZeigen(); aemterZeigen(); });
