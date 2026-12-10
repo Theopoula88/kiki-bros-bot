@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Wochenplaner kiki.bros.bot</title>
+<meta name="theme-color" content="#2c62c9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wochenplaner">
+<link rel="apple-touch-icon" href="bilder/boskoti.png">
+<link rel="icon" href="bilder/boskoti.png">
+<!--
+  Wochenplaner kiki.bros.bot – ein liebevoller Familien-Wochenplaner
+  mit Kiki, Mick, Joti und Biskoti.
+  Alles steckt in dieser einen Datei: oben das Aussehen (CSS),
+  in der Mitte das Grundgerüst (HTML), unten die Logik (JavaScript).
+  Gespeichert wird nur im eigenen Browser (localStorage) – nichts geht ins Internet.
+-->
+<style>
+  :root {
+    --blau: #2c62c9;        /* Micks Hoodie */
+    --blau-dunkel: #1d3f8f;
+    --neon: #4fa3ff;        /* Neon-Leuchten aus dem Gaming-Zimmer */
+    --lila: #7b3fd0;        /* Kikis Hoodie */
+    --gruen: #2fae6b;       /* Kikis Haare */
+    --gold: #f2c14e;        /* Biskotis Lorbeerkranz */
+    --rosa: #e2508a;
+    --papier: #fffdf8;
+    --text: #23284a;
+    --leise: #6b7193;
+    --rand: #e4e6f5;
+    --r: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 10% 0%, #dfe9ff 0, transparent 40%),
+      radial-gradient(circle at 90% 10%, #efe3ff 0, transparent 40%),
+      radial-gradient(circle at 50% 100%, #e2f6ea 0, transparent 45%),
+      #f6f7ff;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  .seite { max-width: 1100px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 14px 90px; }
+
+  /* ---------- Kopf ---------- */
+  .kopf {
+    position: relative; overflow: hidden;
+    border-radius: 26px; padding: 22px 22px 18px;
+    background: linear-gradient(135deg, var(--blau-dunkel), var(--blau) 55%, var(--lila));
+    color: #fff; box-shadow: 0 10px 30px rgba(44,98,201,.25);
+  }
+  .kopf::after {           /* kleine Lichterkette wie die LED-Leiste im Regal */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+    background: repeating-linear-gradient(90deg, var(--neon) 0 8px, transparent 8px 22px);
+    filter: drop-shadow(0 0 6px var(--neon)); opacity: .9;
+  }
+  .kopf-zeile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .kopf h1 { margin: 0; font-size: clamp(1.4rem, 4vw, 2.1rem); letter-spacing: .3px; flex: 1; min-width: 220px; }
+  .kopf h1 small { display: block; font-size: .5em; font-weight: 500; opacity: .85; letter-spacing: 1px; }
+  .neon-schild {
+    font-weight: 800; font-size: .85rem; letter-spacing: 2px; padding: 6px 12px;
+    border: 2px solid var(--neon); border-radius: 12px; color: #cfe5ff;
+    text-shadow: 0 0 8px var(--neon); box-shadow: 0 0 12px rgba(79,163,255,.6), inset 0 0 8px rgba(79,163,255,.4);
+  }
+  .bande { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .figur-knopf {
+    display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px;
+    background: rgba(255,255,255,.14); border: 0; border-radius: 999px; color: #fff;
+    font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s;
+  }
+  .figur-knopf:hover { background: rgba(255,255,255,.26); }
+  .figur-knopf:active { transform: scale(.96); }
+  .figur-knopf img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; }
+  .figur-knopf.aus { opacity: .45; }
+
+  .wochen-nav { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .wochen-nav .datum { font-weight: 700; font-size: 1.05rem; flex: 1; min-width: 200px; }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 999px; cursor: pointer;
+    padding: 8px 14px; background: rgba(255,255,255,.18); color: #fff; transition: background .15s, transform .1s;
+  }
+  button:hover { background: rgba(255,255,255,.3); }
+  button:active { transform: scale(.96); }
+  .hell button, button.hell { background: #eef1ff; color: var(--blau-dunkel); }
+  .hell button:hover, button.hell:hover { background: #dfe5ff; }
+
+  /* ---------- Fortschritt (Herz) ---------- */
+  .fortschritt { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .balken { flex: 1; height: 12px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .balken i { display: block; height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--gruen), var(--neon), var(--gold)); transition: width .5s; }
+  .fortschritt .herz { font-size: 1.3rem; filter: drop-shadow(0 0 6px var(--neon)); }
+
+  /* ---------- Karten ---------- */
+  .raster { display: grid; gap: 14px; margin-top: 16px; grid-template-columns: repeat(12, 1fr); }
+  .karte {
+    grid-column: span 12; background: var(--papier); border-radius: var(--r);
+    padding: 16px; box-shadow: 0 4px 16px rgba(35,40,74,.07); border: 1px solid var(--rand);
+    position: relative;
+  }
+  .karte h2 { margin: 0 0 10px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+  .karte h2 .tipp { margin-left: auto; font-size: .78rem; font-weight: 500; color: var(--leise); }
+  @media (min-width: 820px) {
+    .halb { grid-column: span 6; }
+    .drittel { grid-column: span 4; }
+  }
+
+  .fokus { display: flex; gap: 14px; align-items: center; }
+  .fokus img { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    border: 3px solid #fff; box-shadow: 0 0 0 3px var(--neon); }
+  .fokus textarea { flex: 1; }
+
+  textarea, input[type=text] {
+    width: 100%; font: inherit; color: var(--text); background: #fff;
+    border: 1.5px solid var(--rand); border-radius: 12px; padding: 9px 11px; resize: vertical;
+  }
+  textarea:focus, input[type=text]:focus, select:focus { outline: none; border-color: var(--neon); box-shadow: 0 0 0 3px rgba(79,163,255,.2); }
+  select { font: inherit; border: 1.5px solid var(--rand); border-radius: 12px; padding: 8px; background: #fff; color: var(--text); }
+
+  /* ---------- Tage ---------- */
+  .tage { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .tag { background: #fff; border: 1.5px solid var(--rand); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .tag.heute { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(79,163,255,.25), 0 0 18px rgba(79,163,255,.25); }
+  .tag-kopf { display: flex; align-items: baseline; gap: 6px; }
+  .tag-kopf b { font-size: 1.05rem; }
+  .tag-kopf span { color: var(--leise); font-size: .85rem; }
+  .tag-kopf .heute-schild { margin-left: auto; font-size: .7rem; background: var(--neon); color: #fff; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
+  ul.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  ul.liste li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: #f7f8ff; }
+  ul.liste li.erledigt .txt { text-decoration: line-through; color: var(--leise); }
+  ul.liste .txt { flex: 1; word-break: break-word; }
+  ul.liste img.mini { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; }
+  .weg { background: none; color: #b5b9d3; padding: 2px 6px; font-size: 1rem; }
+  .weg:hover { background: #ffe8ef; color: var(--rosa); }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--gruen); cursor: pointer; flex-shrink: 0; }
+  .neu { display: flex; gap: 6px; }
+  .neu input { flex: 1; min-width: 0; }
+  .neu select { max-width: 110px; }
+  .neu button { padding: 8px 12px; background: var(--blau); color: #fff; }
+  .neu button:hover { background: var(--blau-dunkel); }
+  .leer { color: var(--leise); font-size: .88rem; font-style: italic; padding: 2px 4px; }
+
+  /* ---------- Essensplan ---------- */
+  .bild-band { height: 130px; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+  .bild-band img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .essen { display: grid; grid-template-columns: 52px 1fr; gap: 6px 10px; align-items: center; }
+  .essen label { font-weight: 700; color: var(--blau); }
+
+  /* ---------- Ämtchen & Gewohnheiten (Tabellen) ---------- */
+  .tabelle { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+  .tabelle th { font-size: .78rem; color: var(--leise); font-weight: 600; text-align: center; padding: 0 2px; }
+  .tabelle th:first-child { text-align: left; }
+  .tabelle td { background: #f7f8ff; padding: 6px 4px; text-align: center; }
+  .tabelle td:first-child { text-align: left; border-radius: 10px 0 0 10px; padding-left: 8px; }
+  .tabelle td:last-child { border-radius: 0 10px 10px 0; }
+  .tabelle .name { display: flex; align-items: center; gap: 6px; }
+  .tabelle .name img { width: 24px; height: 24px; border-radius: 50%; }
+  .punkt { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #cdd3f0; background: #fff; padding: 0; cursor: pointer; font-size: .8rem; line-height: 1; color: #fff; }
+  .punkt:hover { background: #eef1ff; }
+  .punkt.an { background: var(--gruen); border-color: var(--gruen); }
+  .gew .punkt.an { background: var(--lila); border-color: var(--lila); }
+  .scroll { overflow-x: auto; }
+
+  /* ---------- Rückblick ---------- */
+  .stimmung { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .stimmung button { background: #f0f2ff; font-size: 1.5rem; padding: 6px 10px; }
+  .stimmung button.an { background: #dce8ff; box-shadow: 0 0 0 2px var(--neon); }
+  .feld-titel { font-weight: 600; font-size: .9rem; margin: 8px 0 4px; color: var(--blau-dunkel); }
+
+  /* ---------- Liebe Nachricht von einer Figur ---------- */
+  .gruss { display: flex; gap: 12px; align-items: center; }
+  .gruss img { width: 64px; height: 64px; border-radius: 50%; }
+  .gruss .blase { position: relative; background: #eef4ff; border-radius: 16px; padding: 10px 14px; flex: 1; }
+  .gruss .blase::before { content: ""; position: absolute; left: -8px; top: 22px; border: 8px solid transparent; border-right-color: #eef4ff; border-left: 0; }
+
+  /* Sprechblase unten, wenn etwas abgehakt wird */
+  #sprecher {
+    position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translate(-50%, 140%);
+    display: flex; align-items: center; gap: 10px; background: #fff; color: var(--text);
+    padding: 8px 16px 8px 8px; border-radius: 999px; box-shadow: 0 8px 30px rgba(35,40,74,.25);
+    transition: transform .35s cubic-bezier(.2,1.4,.4,1); z-index: 50; max-width: 92vw; font-weight: 600;
+  }
+  #sprecher.da { transform: translate(-50%, 0); }
+  #sprecher img { width: 44px; height: 44px; border-radius: 50%; }
+
+  .fuss { text-align: center; color: var(--leise); font-size: .85rem; margin-top: 22px; }
+  .fuss button { margin: 4px; }
+
+  /* Herzchen-Konfetti, wenn ein Tag komplett erledigt ist */
+  .flieg { position: fixed; pointer-events: none; font-size: 1.4rem; z-index: 60; animation: flieg 1.4s ease-out forwards; }
+  @keyframes flieg { to { transform: translate(var(--dx), -180px) rotate(var(--rot)); opacity: 0; } }
+
+  /* ---------- Handy ---------- */
+  @media (max-width: 560px) {
+    .kopf { padding: 18px 14px 14px; }
+    .neon-schild { font-size: .7rem; padding: 4px 8px; }
+    .bande { gap: 6px; }
+    .figur-knopf { padding: 3px 10px 3px 3px; font-size: .9rem; }
+    .figur-knopf img { width: 30px; height: 30px; }
+    .wochen-nav .datum { order: -1; flex-basis: 100%; font-size: .95rem; }
+    .wochen-nav #heuteKnopf { flex: 1; }
+    .fokus img { width: 60px; height: 60px; }
+    .karte h2 { flex-wrap: wrap; }
+    .karte h2 .tipp { flex-basis: 100%; margin-left: 0; }
+  }
+
+  /* ---------- Drucken ---------- */
+  @media print {
+    body { background: #fff; }
+    .kopf { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .wochen-nav button, .bande, .neu, .weg, .fuss, #sprecher, .karte h2 .tipp { display: none !important; }
+    .karte { break-inside: avoid; box-shadow: none; }
+    .seite { padding-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="seite">
+
+  <header class="kopf">
+    <div class="kopf-zeile">
+      <h1><small>kiki.bros.bot</small>Unser Wochenplaner 💙</h1>
+      <div class="neon-schild">GOOD VIBES ♡</div>
+    </div>
+    <div class="bande" id="bande"></div>
+    <div class="wochen-nav">
+      <button id="zurueck" aria-label="Vorige Woche">◀</button>
+      <div class="datum" id="datum"></div>
+      <button id="heuteKnopf">Diese Woche</button>
+      <button id="vor" aria-label="Nächste Woche">▶</button>
+    </div>
+    <div class="fortschritt">
+      <span class="herz">💙</span>
+      <div class="balken"><i id="balken"></i></div>
+      <span id="prozent">0 %</span>
+    </div>
+  </header>
+
+  <main class="raster">
+
+    <section class="karte halb">
+      <h2>✨ Wochenfokus</h2>
+      <div class="fokus">
+        <img src="bilder/ki-frage.webp" alt="Kiki, Mick, Joti und Biskoti in der Bibliothek">
+        <textarea id="fokus" rows="3" placeholder="Was ist uns diese Woche wichtig? Zum Beispiel: Mehr zusammen lachen 😊"></textarea>
+      </div>
+    </section>
+
+    <section class="karte halb">
+      <h2>💌 Gruß der Woche <span class="tipp">Tippen für einen neuen</span></h2>
+      <div class="gruss" id="gruss" role="button" tabindex="0" style="cursor:pointer">
+        <img id="grussBild" src="bilder/boskoti.png" alt="">
+        <div class="blase"><b id="grussName">Biskoti</b><br><span id="grussText"></span></div>
+      </div>
+    </section>
+
+    <section class="karte">
+      <h2>📅 Unsere Woche <span class="tipp">Aufgabe eintippen, Figur wählen, ➕</span></h2>
+      <div class="tage" id="tage"></div>
+    </section>
+
+    <section class="karte halb">
+      <h2>🍝 Essensplan</h2>
+      <div class="bild-band"><img src="bilder/abendessen.webp" alt="Joti, Kiki und Mick beim gemeinsamen Abendessen"></div>
+      <div class="essen" id="essen"></div>
+    </section>
+
+    <section class="karte halb">
+      <h2>🛒 Einkaufsliste</h2>
+      <ul class="liste" id="einkauf"></ul>
+      <div class="neu" style="margin-top:8px">
+        <input type="text" id="einkaufNeu" placeholder="z. B. Tomaten, Paprika, Basilikum">
+        <button id="einkaufPlus" aria-label="Hinzufügen">➕</button>
+      </div>
+      <div class="hell" style="margin-top:8px; text-align:right"><button id="einkaufAufraeumen">Gekauftes entfernen</button></div>
+    </section>
+
+    <section class="karte halb">
+      <h2>🧹 Ämtchen <span class="tipp">wer hilft wann?</span></h2>
+      <div class="scroll"><table class="tabelle" id="aemter"></table></div>
+      <div class="neu" style="margin-top:8px">
+        <input type="text" id="amtNeu" placeholder="z. B. Spülmaschine ausräumen">
+        <select id="amtWer"></select>
+        <button id="amtPlus" aria-label="Hinzufügen">➕</button>
+      </div>
+    </section>
+
+    <section class="karte halb gew">
+      <h2>🌱 Gewohnheiten <span class="tipp">jeden Tag ein Pünktchen</span></h2>
+      <div class="scroll"><table class="tabelle" id="gewohnheiten"></table></div>
+      <div class="neu" style="margin-top:8px">
+        <input type="text" id="gewNeu" placeholder="z. B. 15 Minuten lesen">
+        <button id="gewPlus" aria-label="Hinzufügen">➕</button>
+      </div>
+    </section>
+
+    <section class="karte halb">
+      <h2>📝 Notizen & Ideen</h2>
+      <textarea id="notizen" rows="6" placeholder="Termine, Geburtstage, Ideen fürs Wochenende …"></textarea>
+    </section>
+
+    <section class="karte halb">
+      <h2>🌟 Wochenrückblick</h2>
+      <div class="feld-titel">Wie war die Woche?</div>
+      <div class="stimmung" id="stimmung"></div>
+      <div class="feld-titel">Das war schön:</div>
+      <textarea id="schoen" rows="2" placeholder="Unser schönster Moment …"></textarea>
+      <div class="feld-titel">Danke sagen wir für:</div>
+      <textarea id="danke" rows="2" placeholder="Wofür sind wir dankbar?"></textarea>
+    </section>
+
+  </main>
+
+  <div class="fuss">
+    <div class="hell">
+      <button id="drucken">🖨️ Drucken</button>
+      <button id="wocheLeeren">🧽 Woche leeren</button>
+    </div>
+    <p>Alles bleibt nur auf diesem Gerät gespeichert. Mit 💙 von Kiki, Mick, Joti & Biskoti.</p>
+  </div>
+</div>
+
+<div id="sprecher"><img id="sprecherBild" src="bilder/kiki.png" alt=""><span id="sprecherText"></span></div>
+
+<script>
+/* =====================================================================
+   1) Die Figuren
+   ===================================================================== */
+const FIGUREN = {
+  kiki:    { name: "Kiki",    bild: "bilder/kiki.png",    farbe: "#7b3fd0" },
+  mick:    { name: "Mick",    bild: "bilder/mick.png",    farbe: "#2c62c9" },
+  joti:    { name: "Joti",    bild: "bilder/joti.png",    farbe: "#1f9d8a" },
+  biskoti: { name: "Biskoti", bild: "bilder/boskoti.png", farbe: "#d9a400" },
+};
+const ALLE = "alle";   // Aufgabe für alle zusammen
+
+const TAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+const KURZ = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+// Liebe Sprüche: [Figur, Text]
+const GRUESSE = [
+  ["kiki", "Du musst nicht alles schaffen. Hauptsache, wir sind zusammen. 💚"],
+  ["mick", "Kleine Schritte sind auch Schritte! Ich glaub an dich. ⭐"],
+  ["joti", "Erst Pflicht, dann Popcorn und Zocken. Deal? 🍿🎮"],
+  ["biskoti", "Piep piep! Heute ist ein guter Tag für gute Laune. 🤖💙"],
+  ["kiki", "Vergiss nicht, Wasser zu trinken und mal rauszugehen. 🌼"],
+  ["mick", "Wer zusammen kocht, lacht auch zusammen. 🍅"],
+  ["joti", "Du bist stärker, als du denkst. Echt jetzt. 😎"],
+  ["biskoti", "Meine Rechnung sagt: 100 % liebenswert. Piep! ✨"],
+  ["kiki", "Lies heute ein paar Seiten in einem schönen Buch. 📚"],
+  ["mick", "Fehler sind okay – daraus lernen wir am meisten. 💡"],
+  ["joti", "Pause machen ist auch produktiv. Glaub mir. 🛋️"],
+  ["biskoti", "Ich hab dir ein virtuelles Gänseblümchen gebracht: 🌼"],
+];
+const LOB = [
+  ["kiki", "Super gemacht! 💚"], ["mick", "Yes, abgehakt! ⭐"], ["joti", "Stark! 😎"],
+  ["biskoti", "Piep piep – erledigt! 🤖"], ["kiki", "Ich bin stolz auf dich! 🌼"],
+  ["mick", "Weiter so! 💙"], ["joti", "Läuft bei dir! 🔥"], ["biskoti", "Mission erfüllt! ✨"],
+];
+
+/* =====================================================================
+   2) Datum-Hilfen: jede Woche beginnt am Montag
+   ===================================================================== */
+function montagVon(d) {
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const wt = (m.getDay() + 6) % 7;        // Montag = 0 … Sonntag = 6
+  m.setDate(m.getDate() - wt);
+  return m;
+}
+function plusTage(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function schluessel(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function kalenderwoche(d) {   // ISO-Kalenderwoche
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const tag = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - tag);
+  const jahrStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - jahrStart) / 86400000 + 1) / 7);
+}
+const kurzDatum = d => d.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+
+/* =====================================================================
+   3) Speichern & Laden (nur im Browser, pro Woche ein Eintrag)
+   ===================================================================== */
+const PREFIX = "kbb-wochenplaner-";
+let montag = montagVon(new Date());
+let daten;
+
+function leereWoche() {
+  return {
+    fokus: "", notizen: "", schoen: "", danke: "", stimmung: 0,
+    tage: [[], [], [], [], [], [], []],
+    essen: ["", "", "", "", "", "", ""],
+    einkauf: [], aemter: [], gewohnheiten: [],
+  };
+}
+function laden() {
+  let roh = null;
+  try { roh = JSON.parse(localStorage.getItem(PREFIX + schluessel(montag))); } catch (e) {}
+  daten = Object.assign(leereWoche(), roh || {});
+  if (!roh) vorlageUebernehmen();
+}
+// Neue Woche: Ämtchen und Gewohnheiten der Vorwoche übernehmen (ohne Häkchen)
+function vorlageUebernehmen() {
+  let alt = null;
+  try { alt = JSON.parse(localStorage.getItem(PREFIX + schluessel(plusTage(montag, -7)))); } catch (e) {}
+  if (alt) {
+    daten.aemter = (alt.aemter || []).map(a => ({ t: a.t, wer: a.wer, tage: [0,0,0,0,0,0,0] }));
+    daten.gewohnheiten = (alt.gewohnheiten || []).map(g => ({ t: g.t, tage: [0,0,0,0,0,0,0] }));
+  } else if (!localStorage.getItem(PREFIX + "gestartet")) {
+    // Allererster Start: ein paar Beispiele, damit es nicht so leer aussieht
+    daten.aemter = [
+      { t: "Tisch decken", wer: "joti", tage: [0,0,0,0,0,0,0] },
+      { t: "Pflanzen gießen", wer: "kiki", tage: [0,0,0,0,0,0,0] },
+      { t: "Müll rausbringen", wer: "mick", tage: [0,0,0,0,0,0,0] },
+    ];
+    daten.gewohnheiten = [
+      { t: "💧 Genug Wasser trinken", tage: [0,0,0,0,0,0,0] },
+      { t: "📚 15 Minuten lesen", tage: [0,0,0,0,0,0,0] },
+      { t: "🚶 Raus an die frische Luft", tage: [0,0,0,0,0,0,0] },
+    ];
+  }
+}
+function speichern() {
+  localStorage.setItem(PREFIX + schluessel(montag), JSON.stringify(daten));
+  localStorage.setItem(PREFIX + "gestartet", "ja");
+  fortschrittZeigen();
+}
+
+/* =====================================================================
+   4) Anzeigen
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function figurAuswahl(sel, wert) {
+  sel.innerHTML = Object.entries(FIGUREN).map(([k, f]) => `<option value="${k}">${f.name}</option>`).join("")
+    + `<option value="${ALLE}">Alle 💙</option>`;
+  if (wert) sel.value = wert;
+}
+function figurBild(wer) {
+  if (wer === ALLE) return `<span title="Alle zusammen" style="width:24px;text-align:center">💙</span>`;
+  const f = FIGUREN[wer] || FIGUREN.biskoti;
+  return `<img class="mini" src="${f.bild}" alt="${f.name}" title="${f.name}" style="box-shadow:0 0 0 2px ${f.farbe}">`;
+}
+
+let filter = null;   // Figur, nach der die Tage gefiltert werden (null = alle)
+
+function bandeZeigen() {
+  $("bande").innerHTML = Object.entries(FIGUREN).map(([k, f]) =>
+    `<button class="figur-knopf ${filter && filter !== k ? "aus" : ""}" data-figur="${k}" title="Nur Aufgaben von ${f.name} zeigen">
+       <img src="${f.bild}" alt="">${f.name}</button>`).join("");
+}
+
+function kopfZeigen() {
+  const so = plusTage(montag, 6);
+  $("datum").textContent = `KW ${kalenderwoche(montag)} · ${kurzDatum(montag)} – ${kurzDatum(so)} ${so.getFullYear()}`;
+  $("heuteKnopf").style.visibility = schluessel(montag) === schluessel(montagVon(new Date())) ? "hidden" : "visible";
+}
+
+function tageZeigen() {
+  const heute = schluessel(new Date());
+  $("tage").innerHTML = TAGE.map((name, i) => {
+    const d = plusTage(montag, i);
+    const istHeute = schluessel(d) === heute;
+    const liste = daten.tage[i]
+      .map((a, j) => ({ a, j }))
+      .filter(({ a }) => !filter || a.wer === filter || a.wer === ALLE);
+    const eintraege = liste.length
+      ? liste.map(({ a, j }) => `
+          <li class="${a.ok ? "erledigt" : ""}">
+            <input type="checkbox" data-tag="${i}" data-nr="${j}" ${a.ok ? "checked" : ""} aria-label="erledigt">
+            ${figurBild(a.wer)}
+            <span class="txt">${esc(a.t)}</span>
+            <button class="weg" data-weg-tag="${i}" data-nr="${j}" aria-label="Löschen">✕</button>
+          </li>`).join("")
+      : `<li class="leer" style="background:none">${i >= 5 ? "Wochenende – Zeit für Good Vibes 🎮" : "Noch nichts geplant 🌼"}</li>`;
+    return `
+      <div class="tag ${istHeute ? "heute" : ""}">
+        <div class="tag-kopf"><b>${name}</b><span>${kurzDatum(d)}</span>${istHeute ? '<span class="heute-schild">HEUTE</span>' : ""}</div>
+        <ul class="liste">${eintraege}</ul>
+        <form class="neu" data-neu-tag="${i}">
+          <input type="text" placeholder="Neue Aufgabe …" maxlength="120">
+          <select aria-label="Für wen?"></select>
+          <button aria-label="Hinzufügen">➕</button>
+        </form>
+      </div>`;
+  }).join("");
+  document.querySelectorAll("#tage select").forEach(s => figurAuswahl(s, filter || ALLE));
+}
+
+function essenZeigen() {
+  $("essen").innerHTML = KURZ.map((k, i) =>
+    `<label for="essen${i}">${k}</label><input type="text" id="essen${i}" data-essen="${i}" value="${esc(daten.essen[i])}" placeholder="${["Nudeln mit Tomatensoße", "Bunter Salat", "Suppe", "Gemüsepfanne", "Pizza-Abend 🍕", "Kochen mit allen 👩‍🍳", "Lieblingsessen 💙"][i]}">`).join("");
+}
+
+function einkaufZeigen() {
+  $("einkauf").innerHTML = daten.einkauf.length
+    ? daten.einkauf.map((e, j) => `
+        <li class="${e.ok ? "erledigt" : ""}">
+          <input type="checkbox" data-einkauf="${j}" ${e.ok ? "checked" : ""} aria-label="gekauft">
+          <span class="txt">${esc(e.t)}</span>
+          <button class="weg" data-weg-einkauf="${j}" aria-label="Löschen">✕</button>
+        </li>`).join("")
+    : `<li class="leer" style="background:none">Der Kühlschrank ist glücklich 🧺</li>`;
+}
+
+function tabelleKopf() {
+  return `<tr><th></th>${KURZ.map(k => `<th>${k}</th>`).join("")}<th></th></tr>`;
+}
+function aemterZeigen() {
+  $("aemter").innerHTML = daten.aemter.length
+    ? tabelleKopf() + daten.aemter.map((a, j) => `
+        <tr><td><div class="name">${figurBild(a.wer)}<span>${esc(a.t)}</span></div></td>
+        ${a.tage.map((v, i) => `<td><button class="punkt ${v ? "an" : ""}" data-amt="${j}" data-tag="${i}" aria-label="${KURZ[i]}">${v ? "✓" : ""}</button></td>`).join("")}
+        <td><button class="weg" data-weg-amt="${j}" aria-label="Löschen">✕</button></td></tr>`).join("")
+    : `<tr><td class="leer" style="background:none">Noch keine Ämtchen.</td></tr>`;
+}
+function gewohnheitenZeigen() {
+  $("gewohnheiten").innerHTML = daten.gewohnheiten.length
+    ? tabelleKopf() + daten.gewohnheiten.map((g, j) => `
+        <tr><td>${esc(g.t)}</td>
+        ${g.tage.map((v, i) => `<td><button class="punkt ${v ? "an" : ""}" data-gew="${j}" data-tag="${i}" aria-label="${KURZ[i]}">${v ? "♥" : ""}</button></td>`).join("")}
+        <td><button class="weg" data-weg-gew="${j}" aria-label="Löschen">✕</button></td></tr>`).join("")
+    : `<tr><td class="leer" style="background:none">Noch keine Gewohnheiten.</td></tr>`;
+}
+
+const STIMMUNGEN = ["😴", "😕", "🙂", "😊", "🤩"];
+function rueckblickZeigen() {
+  $("stimmung").innerHTML = STIMMUNGEN.map((s, i) =>
+    `<button class="${daten.stimmung === i + 1 ? "an" : ""}" data-stimmung="${i + 1}" aria-label="Stimmung ${i + 1}">${s}</button>`).join("");
+  $("schoen").value = daten.schoen;
+  $("danke").value = daten.danke;
+}
+
+function fortschrittZeigen() {
+  let alle = 0, fertig = 0;
+  daten.tage.flat().forEach(a => { alle++; if (a.ok) fertig++; });
+  daten.einkauf.forEach(e => { alle++; if (e.ok) fertig++; });
+  const p = alle ? Math.round(fertig / alle * 100) : 0;
+  $("balken").style.width = p + "%";
+  $("prozent").textContent = alle ? `${fertig}/${alle} · ${p} %` : "0 %";
+}
+
+let grussNr = 0;
+function grussZeigen(zufall) {
+  // Ohne Klick: jede Woche ein fester Gruß; mit Klick: ein zufälliger neuer
+  grussNr = zufall ? (grussNr + 1 + Math.floor(Math.random() * (GRUESSE.length - 1))) % GRUESSE.length
+                   : kalenderwoche(montag) % GRUESSE.length;
+  const [wer, text] = GRUESSE[grussNr];
+  $("grussBild").src = FIGUREN[wer].bild;
+  $("grussName").textContent = FIGUREN[wer].name;
+  $("grussText").textContent = text;
+}
+
+function allesZeigen() {
+  kopfZeigen(); bandeZeigen(); tageZeigen(); essenZeigen(); einkaufZeigen();
+  aemterZeigen(); gewohnheitenZeigen(); rueckblickZeigen(); grussZeigen(false);
+  $("fokus").value = daten.fokus;
+  $("notizen").value = daten.notizen;
+  fortschrittZeigen();
+}
+
+/* =====================================================================
+   5) Kleine Freuden: Sprechblase und Herzchen
+   ===================================================================== */
+let sprecherTimer;
+function sagen(wer, text) {
+  $("sprecherBild").src = FIGUREN[wer].bild;
+  $("sprecherText").textContent = `${FIGUREN[wer].name}: ${text}`;
+  $("sprecher").classList.add("da");
+  clearTimeout(sprecherTimer);
+  sprecherTimer = setTimeout(() => $("sprecher").classList.remove("da"), 2600);
+}
+function loben(wer) {
+  // Meistens lobt die Figur, der die Aufgabe gehört – manchmal jemand anderes
+  const passend = LOB.filter(([w]) => w === wer);
+  const auswahl = passend.length && Math.random() < .6 ? passend : LOB;
+  const [w, t] = auswahl[Math.floor(Math.random() * auswahl.length)];
+  sagen(w, t);
+}
+function herzchen(x, y) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  ["💙", "💚", "💜", "🌼", "✨", "💙", "🌼"].forEach(h => {
+    const el = document.createElement("span");
+    el.className = "flieg"; el.textContent = h;
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    el.style.setProperty("--rot", (Math.random() * 60 - 30) + "deg");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  });
+}
+
+/* =====================================================================
+   6) Was passiert bei Klicks und Eingaben
+   ===================================================================== */
+document.addEventListener("click", e => {
+  const z = e.target.closest("button, input[type=checkbox]");
+  if (!z) return;
+  const d = z.dataset;
+
+  if (d.figur) { filter = filter === d.figur ? null : d.figur; bandeZeigen(); tageZeigen(); return; }
+
+  if (d.tag !== undefined && d.nr !== undefined && z.type === "checkbox") {
+    const a = daten.tage[d.tag][d.nr];
+    a.ok = z.checked; speichern(); tageZeigen();
+    if (a.ok) {
+      loben(a.wer === ALLE ? "biskoti" : a.wer);
+      if (daten.tage[d.tag].every(x => x.ok)) herzchen(e.clientX, e.clientY);
+    }
+    return;
+  }
+  if (d.wegTag !== undefined) { daten.tage[d.wegTag].splice(d.nr, 1); speichern(); tageZeigen(); return; }
+
+  if (d.einkauf !== undefined) {
+    daten.einkauf[d.einkauf].ok = z.checked; speichern(); einkaufZeigen();
+    if (z.checked) sagen("mick", "Ab in den Korb! 🧺");
+    return;
+  }
+  if (d.wegEinkauf !== undefined) { daten.einkauf.splice(d.wegEinkauf, 1); speichern(); einkaufZeigen(); return; }
+
+  if (d.amt !== undefined) {
+    const a = daten.aemter[d.amt];
+    a.tage[d.tag] = a.tage[d.tag] ? 0 : 1; speichern(); aemterZeigen();
+    if (a.tage[d.tag]) loben(a.wer === ALLE ? "biskoti" : a.wer);
+    return;
+  }
+  if (d.wegAmt !== undefined) { daten.aemter.splice(d.wegAmt, 1); speichern(); aemterZeigen(); return; }
+
+  if (d.gew !== undefined) {
+    const g = daten.gewohnheiten[d.gew];
+    g.tage[d.tag] = g.tage[d.tag] ? 0 : 1; speichern(); gewohnheitenZeigen();
+    if (g.tage[d.tag]) {
+      if (g.tage.every(Boolean)) { sagen("kiki", "Eine ganze Woche geschafft! 🌼🌼🌼"); herzchen(e.clientX, e.clientY); }
+      else sagen("kiki", "Ein Pünktchen mehr! 💜");
+    }
+    return;
+  }
+  if (d.wegGew !== undefined) { daten.gewohnheiten.splice(d.wegGew, 1); speichern(); gewohnheitenZeigen(); return; }
+
+  if (d.stimmung) {
+    daten.stimmung = +d.stimmung; speichern(); rueckblickZeigen();
+    if (daten.stimmung >= 4) sagen("joti", "Good Vibes! 😎"); else sagen("biskoti", "Nächste Woche wird schöner. Piep! 💙");
+    return;
+  }
+});
+
+// Neue Aufgabe in einem Tag (Enter oder ➕)
+document.addEventListener("submit", e => {
+  const f = e.target.closest("form[data-neu-tag]");
+  if (!f) return;
+  e.preventDefault();
+  const t = f.querySelector("input").value.trim();
+  if (!t) return;
+  const i = +f.dataset.neuTag;
+  daten.tage[i].push({ t, wer: f.querySelector("select").value, ok: false });
+  speichern(); tageZeigen();
+  document.querySelector(`form[data-neu-tag="${i}"] input`).focus();
+});
+
+function mitEnter(feldId, knopfId, aktion) {
+  const los = () => { const t = $(feldId).value.trim(); if (!t) return; aktion(t); $(feldId).value = ""; $(feldId).focus(); };
+  $(knopfId).addEventListener("click", los);
+  $(feldId).addEventListener("keydown", e => { if (e.key === "Enter") los(); });
+}
+mitEnter("einkaufNeu", "einkaufPlus", t => {
+  // Mehrere Sachen auf einmal mit Komma trennen
+  t.split(",").map(s => s.trim()).filter(Boolean).forEach(s => daten.einkauf.push({ t: s, ok: false }));
+  speichern(); einkaufZeigen();
+});
+mitEnter("amtNeu", "amtPlus", t => { daten.aemter.push({ t, wer: $("amtWer").value, tage: [0,0,0,0,0,0,0] }); speichern(); aemterZeigen(); });
+mitEnter("gewNeu", "gewPlus", t => { daten.gewohnheiten.push({ t, tage: [0,0,0,0,0,0,0] }); speichern(); gewohnheitenZeigen(); });
+
+$("einkaufAufraeumen").addEventListener("click", () => { daten.einkauf = daten.einkauf.filter(e => !e.ok); speichern(); einkaufZeigen(); });
+
+// Textfelder speichern beim Tippen
+["fokus", "notizen", "schoen", "danke"].forEach(id => $(id).addEventListener("input", () => { daten[id] = $(id).value; speichern(); }));
+$("essen").addEventListener("input", e => { if (e.target.dataset.essen !== undefined) { daten.essen[e.target.dataset.essen] = e.target.value; speichern(); } });
+
+// Gruß antippen
+$("gruss").addEventListener("click", () => grussZeigen(true));
+$("gruss").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); grussZeigen(true); } });
+
+// Wochen wechseln
+function woche(n) { montag = n === 0 ? montagVon(new Date()) : plusTage(montag, n * 7); laden(); allesZeigen(); }
+$("zurueck").addEventListener("click", () => woche(-1));
+$("vor").addEventListener("click", () => woche(1));
+$("heuteKnopf").addEventListener("click", () => woche(0));
+
+$("drucken").addEventListener("click", () => window.print());
+$("wocheLeeren").addEventListener("click", () => {
+  if (!confirm("Wirklich alle Einträge dieser Woche löschen? Das kann man nicht rückgängig machen.")) return;
+  const behalten = { aemter: daten.aemter.map(a => ({ ...a, tage: [0,0,0,0,0,0,0] })),
+                     gewohnheiten: daten.gewohnheiten.map(g => ({ ...g, tage: [0,0,0,0,0,0,0] })) };
+  daten = Object.assign(leereWoche(), behalten);
+  speichern(); allesZeigen();
+  sagen("biskoti", "Alles frisch! Piep! 🧽");
+});
+
+/* =====================================================================
+   7) Start
+   ===================================================================== */
+figurAuswahl($("amtWer"), "kiki");
+laden();
+allesZeigen();
+setTimeout(() => sagen("biskoti", "Hallo! Schön, dass du da bist. 💙"), 600);
+</script>
+</body>
+</html>

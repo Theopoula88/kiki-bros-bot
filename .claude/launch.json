@@ -1,11 +1,79 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "micks-automix",
-      "runtimeExecutable": "powershell",
-      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "micks-automix/vorschau-server.ps1"],
-      "port": 5180
-    }
-  ]
+﻿{
+    "version":  "0.0.1",
+    "configurations":  [
+                           {
+                               "name":  "micks-automix",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "micks-automix/vorschau-server.ps1"
+                                               ],
+                               "port":  5180
+                           },
+                           {
+                               "name":  "neustart-shop",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/Downloads/Cprojekteneustart_griechenland/.claude/server.ps1"
+                                               ],
+                               "port":  8080
+                           },
+                           {
+                               "name":  "frohe-weihnacht",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/AppData/Local/Temp/claude/s/540415298248/scratchpad/vorschau-weihnacht.ps1",
+                                                   "-Port",
+                                                   "5190"
+                                               ],
+                               "port":  5190
+                           },
+                           {
+                               "name":  "avatar-solitaer",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "solitaer/vorschau-server.ps1"
+                                               ],
+                               "port":  5185
+                           },
+                           {
+                               "name":  "joanna-alfi",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "joanna-alfi/vorschau-server.ps1"
+                                               ],
+                               "port":  5186
+                           },
+                           {
+                               "name":  "wochenplaner",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "wochenplaner/vorschau-server.ps1"
+                                               ],
+                               "port":  5187
+                           }
+                       ]
 }
