@@ -1,0 +1,36 @@
+/* Gemeinsamer Stil für Impressum, Datenschutz, AGB, Widerruf, Meine Angaben */
+:root{
+  --petrol:#0e5a63; --petrol-dunkel:#083c44; --blau:#0f2f57; --blau-tief:#0a1f3c;
+  --gold:#c9a24b; --gold-hell:#f0d78c; --creme:#f7f3ea; --text:#e9eef0;
+  --gold-verlauf:linear-gradient(135deg,#a9822f 0%,#f0d78c 45%,#c9a24b 70%,#8f6b23 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:"Jost",system-ui,sans-serif;font-weight:300;line-height:1.7;color:var(--text);
+  background:linear-gradient(180deg,var(--blau-tief),var(--petrol-dunkel) 50%,var(--blau));background-attachment:fixed;min-height:100vh}
+a{color:var(--gold-hell)}
+.script{font-family:"Great Vibes",cursive;font-weight:400}
+.gold{background:var(--gold-verlauf);-webkit-background-clip:text;background-clip:text;color:transparent}
+header{border-bottom:1px solid rgba(201,162,75,.35);background:rgba(8,40,60,.85)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-size:2rem;text-decoration:none}
+.logo img{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold)}
+.zurueck{border:1px solid var(--gold);border-radius:999px;padding:6px 16px;font-size:.9rem;text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+main{padding:60px 0 80px}
+.blatt{background:var(--creme);color:#1c2b36;border-radius:24px;padding:48px 44px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.blatt::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,162,75,.6);border-radius:17px;pointer-events:none}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:3.6rem;line-height:1.1;text-align:center;margin-bottom:8px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px auto 30px;color:var(--gold)}
+.ornament::before,.ornament::after{content:"";height:1px;width:90px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+h2{font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--blau);font-size:1.6rem;margin:30px 0 8px}
+h3{font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--petrol);font-size:1.25rem;margin:18px 0 4px}
+.blatt p,.blatt li{color:#33454f;margin-bottom:8px}
+.blatt ul{padding-left:22px}
+.blatt a{color:var(--petrol)}
+.kasten{border:1px solid rgba(201,162,75,.6);border-radius:14px;padding:18px 22px;background:#fffaf0;margin:16px 0}
+/* Goldener Hinweis für noch fehlende Angaben */
+.fehlt{display:inline-block;background:var(--gold-verlauf);color:var(--blau-tief);font-weight:500;font-size:.85em;padding:1px 10px;border-radius:999px}
+.stand{margin-top:30px;font-size:.85rem;color:#6a7a84;text-align:right}
+footer{text-align:center;padding:30px 0;font-size:.85rem;color:#a9bfc4}
+@media (max-width:600px){.blatt{padding:34px 22px}h1{font-size:2.8rem}}

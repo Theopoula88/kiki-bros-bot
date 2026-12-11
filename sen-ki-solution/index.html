@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEN·KI Solution · next level business</title>
+<link rel="icon" href="icon.png">
+<!-- Schriften: "Great Vibes" = geschwungene Schreibschrift, "Cormorant Garamond" = elegante Serifenschrift, "Jost" = gut lesbarer Fließtext -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Farben an einer Stelle (so kann man sie leicht ändern) ---------- */
+  :root{
+    --petrol:#0e5a63;
+    --petrol-dunkel:#083c44;
+    --blau:#0f2f57;
+    --blau-tief:#0a1f3c;
+    --gold:#c9a24b;
+    --gold-hell:#f0d78c;
+    --creme:#f7f3ea;
+    --text:#e9eef0;
+    --gold-verlauf:linear-gradient(135deg,#a9822f 0%,#f0d78c 45%,#c9a24b 70%,#8f6b23 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Jost",system-ui,sans-serif;font-weight:300;line-height:1.65;color:var(--text);
+    background:linear-gradient(180deg,var(--blau-tief) 0%,var(--petrol-dunkel) 45%,var(--blau) 100%);
+    background-attachment:fixed;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* Schreibschrift + Goldschrift */
+  .script{font-family:"Great Vibes",cursive;font-weight:400}
+  .gold{background:var(--gold-verlauf);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2,h3{font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--creme)}
+  .label{font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+
+  /* Goldene Zierlinie mit Raute in der Mitte */
+  .ornament{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto 26px;color:var(--gold)}
+  .ornament::before,.ornament::after{content:"";height:1px;width:90px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+  /* ---------- Kopfzeile ---------- */
+  header{position:sticky;top:0;z-index:10;background:rgba(8,40,60,.85);backdrop-filter:blur(8px);border-bottom:1px solid rgba(201,162,75,.35)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:10px;font-size:2rem;line-height:1}
+  .logo img{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold)}
+  /* Logo-Medaillon im Hero: helles Logo auf Creme mit Goldrahmen */
+  .logo-gross{display:block;width:min(440px,86%);margin:0 auto 26px;border-radius:26px;padding:8px;background:var(--gold-verlauf);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+  .logo-gross img{display:block;width:100%;border-radius:20px}
+  .nav ul{display:flex;gap:28px;list-style:none;font-size:.95rem}
+  .nav ul a:hover{color:var(--gold-hell)}
+  .korb{border:1px solid var(--gold);border-radius:999px;padding:6px 16px;font-size:.9rem;color:var(--gold-hell)}
+  .korb b{font-weight:500}
+
+  /* ---------- Hero ---------- */
+  .hero{text-align:center;padding:110px 0 90px;position:relative;overflow:hidden}
+  .hero::before{ /* sanfter Lichtschein */
+    content:"";position:absolute;inset:-30% 20% auto;height:520px;
+    background:radial-gradient(circle,rgba(14,90,99,.75),transparent 65%);z-index:-1}
+  .hero h1{font-size:clamp(3.6rem,10vw,7rem);line-height:1.05;margin:14px 0 4px}
+  .hero p.intro{max-width:620px;margin:0 auto 38px;font-size:1.15rem;color:#cfdde0}
+  .btn{display:inline-block;padding:14px 30px;border-radius:999px;font-weight:500;letter-spacing:.03em;transition:transform .2s, box-shadow .2s;cursor:pointer;border:none;font-family:inherit;font-size:1rem}
+  .btn-gold{background:var(--gold-verlauf);color:var(--blau-tief);box-shadow:0 6px 24px rgba(201,162,75,.35)}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(201,162,75,.5)}
+  .btn-rand{border:1px solid var(--gold);color:var(--gold-hell);margin-left:12px;background:transparent}
+  .btn-rand:hover{background:rgba(201,162,75,.12)}
+  .vorteile{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:46px;list-style:none;font-size:.95rem;color:#cfdde0}
+  .vorteile li::before{content:"✦ ";color:var(--gold)}
+
+  /* ---------- Abschnitte ---------- */
+  section{padding:80px 0}
+  .kopf{text-align:center;margin-bottom:20px}
+  .kopf h2{font-size:clamp(2.2rem,4.5vw,3.2rem);line-height:1.15;margin-top:8px}
+  .kopf h2 .script{font-size:1.35em;font-weight:400}
+
+  /* Ziel-Kacheln */
+  .ziele{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+  .ziel{padding:30px 26px;border-radius:22px;background:linear-gradient(160deg,rgba(14,90,99,.55),rgba(15,47,87,.55));border:1px solid rgba(201,162,75,.35);transition:transform .2s,border-color .2s}
+  .ziel:hover{transform:translateY(-4px);border-color:var(--gold)}
+  .ziel .nr{font-family:"Cormorant Garamond",serif;font-size:2.2rem;line-height:1}
+  .ziel h3{font-size:1.5rem;margin:6px 0}
+
+  /* Filter */
+  .filter{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0 14px}
+  .filter button{font-family:inherit;font-size:.92rem;padding:8px 18px;border-radius:999px;border:1px solid rgba(201,162,75,.5);background:transparent;color:var(--text);cursor:pointer}
+  .filter button.aktiv,.filter button:hover{background:var(--gold-verlauf);color:var(--blau-tief);border-color:transparent}
+  .hinweis{text-align:center;font-size:.88rem;color:#a9bfc4;margin-bottom:30px}
+
+  /* Produktkarten */
+  .produkte{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+  .karte{position:relative;display:flex;flex-direction:column;padding:28px 24px 24px;border-radius:20px;
+    background:var(--creme);color:#1c2b36;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+  .karte::before{ /* goldener Rahmen innen */
+    content:"";position:absolute;inset:7px;border:1px solid rgba(201,162,75,.55);border-radius:15px;pointer-events:none}
+  .karte .tags{display:flex;justify-content:space-between;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--petrol);font-weight:500}
+  .karte .tags span:last-child{color:#9a7428}
+  .karte h3{color:var(--blau);font-size:1.55rem;line-height:1.2;margin:12px 0 8px}
+  .karte p{font-size:.95rem;color:#40525e}
+  .karte .nutzen{margin-top:10px;font-style:italic;font-family:"Cormorant Garamond",serif;font-size:1.08rem;color:var(--petrol)}
+  .karte .preis{margin-top:auto;padding-top:18px;font-family:"Cormorant Garamond",serif;font-size:1.9rem;font-weight:600;color:var(--blau)}
+  .karte .preis small{display:block;font-family:"Jost",sans-serif;font-size:.75rem;font-weight:300;color:#6a7a84}
+  .karte .btn{margin-top:14px;padding:11px 20px;font-size:.92rem;background:var(--petrol);color:#fff}
+  .karte .btn:hover{background:var(--blau)}
+  .karte .btn.drin{background:var(--gold-verlauf);color:var(--blau-tief)}
+
+  /* Kombination */
+  .kombi{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:50px;border-radius:28px;
+    background:linear-gradient(135deg,var(--petrol),var(--blau));border:1px solid var(--gold)}
+  .kombi ul{list-style:none}
+  .kombi li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(201,162,75,.35)}
+  .kombi li b{font-family:"Cormorant Garamond",serif;font-size:1.3rem;color:var(--gold-hell);font-weight:600;white-space:nowrap}
+
+  /* Schritte */
+  .schritte{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;text-align:center}
+  .schritt .kreis{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid var(--gold);font-family:"Great Vibes",cursive;font-size:2.6rem;color:var(--gold-hell)}
+  .schritt h3{font-size:1.5rem}
+
+  /* Über uns */
+  .ueber{text-align:center;max-width:720px;margin:0 auto}
+  .ueber p{font-size:1.1rem;color:#cfdde0;margin-bottom:16px}
+
+  /* FAQ */
+  .faq{max-width:760px;margin:0 auto}
+  details{border-bottom:1px solid rgba(201,162,75,.35);padding:18px 4px}
+  summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;font-family:"Cormorant Garamond",serif;font-size:1.35rem;color:var(--creme)}
+  summary::after{content:"+";color:var(--gold);font-size:1.5rem;transition:transform .2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{margin-top:10px;color:#cfdde0}
+
+  /* Schluss */
+  .schluss{text-align:center;padding:90px 0 110px}
+  .schluss h2{font-size:clamp(2.4rem,5vw,3.6rem)}
+  footer{text-align:center;padding:60px 0 40px;font-size:.88rem;color:#a9bfc4;border-top:1px solid rgba(201,162,75,.45);background:rgba(8,30,50,.55)}
+  .fuss-logo{justify-content:center}
+  .fuss-claim{font-size:1.6rem;margin:2px 0 26px}
+  .rechtlich{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:26px}
+  .rechtlich a{padding:9px 20px;border-radius:999px;border:1px solid var(--gold);color:var(--gold-hell);transition:background .2s,color .2s}
+  .rechtlich a:hover{background:var(--gold-verlauf);color:var(--blau-tief)}
+  .meine{margin-bottom:24px}
+  .copy{font-size:.8rem}
+
+  /* Handy */
+  @media (max-width:760px){
+    .nav ul{display:none}
+    .kombi{grid-template-columns:1fr;padding:30px}
+    .btn-rand{margin:12px 0 0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="logo"><img src="icon.png" alt=""><span class="script gold">Sen·KI Solution</span></a>
+    <ul>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#ablauf">So funktioniert's</a></li>
+      <li><a href="#studio">Über uns</a></li>
+    </ul>
+    <a href="#shop" class="korb">Warenkorb · <b id="anzahl">0</b></a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="logo-gross"><img src="logo.jpg" alt="Logo SEN·KI Solution – next level business"></div>
+      <div class="label">SEO · GEO · Content · Strategie</div>
+      <h1 class="script gold">Be found.<br>Be chosen.</h1>
+      <div class="ornament">✦</div>
+      <p class="intro">Du bist richtig gut in dem, was du machst. Aber wenn jemand ChatGPT fragt, wen er beauftragen soll, fällt der Name deiner Konkurrenz. Das ändern wir.</p>
+      <a href="#shop" class="btn btn-gold">Lösungen entdecken</a>
+      <a href="#ziele" class="btn btn-rand">Passenden Einstieg finden</a>
+      <ul class="vorteile">
+        <li>Klarer Leistungsumfang</li>
+        <li>Feste Preise</li>
+        <li>Konkrete Ergebnisse</li>
+        <li>Beratung &amp; Umsetzung</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Ziele ===== -->
+  <section id="ziele">
+    <div class="wrap">
+      <div class="kopf">
+        <div class="label">01 · Dein Ziel</div>
+        <h2>Was möchtest du <span class="script gold">erreichen?</span></h2>
+        <div class="ornament">✦</div>
+      </div>
+      <div class="ziele">
+        <a href="#shop" class="ziel" data-ziel="SEO"><div class="nr gold">01</div><h3>SEO</h3><p>Bei Google besser gefunden werden.</p></a>
+        <a href="#shop" class="ziel" data-ziel="GEO & KI"><div class="nr gold">02</div><h3>GEO &amp; KI</h3><p>In KI-Antworten präsent sein.</p></a>
+        <a href="#shop" class="ziel" data-ziel="Content"><div class="nr gold">03</div><h3>Content</h3><p>Mehr Kunden mit relevanten Inhalten erreichen.</p></a>
+        <a href="#shop" class="ziel" data-ziel="Strategie"><div class="nr gold">04</div><h3>Strategie</h3><p>Digitale Sichtbarkeit strategisch ausbauen.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Shop ===== -->
+  <section id="shop">
+    <div class="wrap">
+      <div class="kopf">
+        <div class="label">02 · Shop</div>
+        <h2>Finde, was dich <span class="script gold">weiterbringt</span></h2>
+        <div class="ornament">✦</div>
+      </div>
+      <div class="filter" id="filter"></div>
+      <p class="hinweis"><span id="zaehler">19</span> Angebote · alle Preise netto zzgl. 19 % MwSt.</p>
+      <div class="produkte" id="produkte"></div>
+    </div>
+  </section>
+
+  <!-- ===== Kombination ===== -->
+  <section>
+    <div class="wrap">
+      <div class="kombi">
+        <div>
+          <div class="label">Better together</div>
+          <h2 style="font-size:2.4rem;margin:8px 0 12px">Ein Ziel. <span class="script gold" style="font-size:1.3em">Mehrere Wege.</span></h2>
+          <p>Verbinde Analyse, Strategie und Umsetzung zu deinem eigenen Projekt. Starte klein oder kombiniere mehrere Angebote.</p>
+        </div>
+        <ul>
+          <li><span>01 · AI Visibility Check</span><b>349 €</b></li>
+          <li><span>02 · Grounding Page</span><b>690 €</b></li>
+          <li><span>03 · AI Search Monitoring (optional)</span><b>249 € / Monat</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Ablauf ===== -->
+  <section id="ablauf">
+    <div class="wrap">
+      <div class="kopf">
+        <div class="label">Easy to start</div>
+        <h2>In drei Schritten zum <span class="script gold">Ergebnis</span></h2>
+        <div class="ornament">✦</div>
+      </div>
+      <div class="schritte">
+        <div class="schritt"><div class="kreis">1</div><h3>Entdecken &amp; buchen</h3><p>Wähle ein Angebot nach Ziel, Umfang und Budget.</p></div>
+        <div class="schritt"><div class="kreis">2</div><h3>Briefing teilen</h3><p>Wir klären die wichtigsten Informationen zu deinem Projekt.</p></div>
+        <div class="schritt"><div class="kreis">3</div><h3>Ergebnisse nutzen</h3><p>Du erhältst die Ergebnisse und konkrete nächste Schritte.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Über ===== -->
+  <section id="studio">
+    <div class="wrap ueber">
+      <div class="label">About SEN·KI Solution</div>
+      <h2 style="font-size:clamp(2.2rem,4.5vw,3.2rem);margin:8px 0">Strategisch gedacht.<br><span class="script gold" style="font-size:1.3em">Praktisch umgesetzt.</span></h2>
+      <div class="ornament">✦</div>
+      <p>SEN·KI Solution verbindet Suchmaschinenoptimierung, generative KI und Content. Unser Ansatz: verständliche Angebote, konkrete Ergebnisse und die Freiheit, Leistungen passend zu deinem Projekt zu kombinieren.</p>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section>
+    <div class="wrap">
+      <div class="kopf">
+        <h2>Gut zu <span class="script gold">wissen</span></h2>
+        <div class="ornament">✦</div>
+      </div>
+      <div class="faq">
+        <details><summary>Kann ich mehrere Leistungen kombinieren?</summary><p>Ja. Lege einfach mehrere Angebote in den Warenkorb – wir stimmen sie im Briefing aufeinander ab.</p></details>
+        <details><summary>Was passiert nach der Buchung?</summary><p>Wir melden uns, klären im Briefing die wichtigsten Infos und legen los.</p></details>
+        <details><summary>Sind die Preise netto?</summary><p>Ja, alle Preise verstehen sich netto zzgl. 19 % MwSt.</p></details>
+        <details><summary>Kann ich auch eine individuelle Beratung anfragen?</summary><p>Sehr gern. Schreib uns, was du erreichen möchtest.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Schluss ===== -->
+  <section class="schluss" id="kontakt">
+    <div class="wrap">
+      <div class="label">Your next move</div>
+      <h2>Bereit für deinen <span class="script gold" style="font-size:1.3em">nächsten Schritt?</span></h2>
+      <div class="ornament">✦</div>
+      <p style="margin-bottom:30px;color:#cfdde0">Erzähl uns, was du erreichen möchtest. Gemeinsam finden wir den passenden Einstieg.</p>
+      <a href="mailto:hallo@example.com" data-mail class="btn btn-gold">Projekt besprechen</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="#top" class="logo fuss-logo"><img src="icon.png" alt=""><span class="script gold">Sen·KI Solution</span></a>
+    <p class="fuss-claim script gold">next level business</p>
+    <nav class="rechtlich" aria-label="Rechtliches">
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+      <a href="agb.html">AGB</a>
+      <a href="widerruf.html">Widerruf</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <!-- Goldener Knopf für deine Angaben: nur auf deinem Rechner sichtbar -->
+    <a href="meine-angaben.html" class="btn btn-gold meine nur-lokal">✎ Meine Angaben eintragen</a>
+    <p class="copy">© 2026 SEN·KI Solution · Alle Preise netto zzgl. 19 % MwSt.</p>
+  </div>
+</footer>
+
+<script>
+  // ---------- Alle Angebote als Liste (so muss man das HTML nicht 19-mal schreiben) ----------
+  const angebote = [
+    ["GEO & KI","Einstieg","AI Visibility Check","Wie oft nennen KI-Assistenten deine Marke? Kurzer Befund mit den wichtigsten Hebeln.","Du siehst, ob KI-Assistenten dich kennen.","349 €"],
+    ["GEO & KI","Analyse","GEO Audit","Die volle Analyse deiner Sichtbarkeit in ChatGPT, Perplexity und Google AI Overviews, inkl. Maßnahmenplan.","Du kennst jeden Hebel für KI-Antworten.","990 €"],
+    ["GEO & KI","Empfehlung","Grounding Page","Eine Seite mit klaren, zitierfähigen Fakten über dich. Die Quelle, aus der KI-Antworten schöpfen.","KI-Assistenten zitieren dich.","690 €"],
+    ["GEO & KI","Analyse","AI Competitor Benchmark","Wer wird statt dir genannt, und warum? Vergleich mit deinen wichtigsten Wettbewerbern.","Du weißt, warum andere genannt werden.","490 €"],
+    ["GEO & KI","Betreuung","AI Search Monitoring","Wir beobachten deine Nennungen in KI-Antworten. Monatlicher Report inklusive.","Du siehst jeden Monat, wo du genannt wirst.","249 € / Monat"],
+    ["GEO & KI","Download","GEO Prompt Library","Erprobte Prompts, mit denen du deine Sichtbarkeit in KI-Assistenten testest.","Du testest deine KI-Sichtbarkeit selbst.","29 €"],
+    ["GEO & KI","Download","Grounding Page Blueprint","Bauplan und Beispieltexte für deine eigene Grounding Page.","Du baust deine Grounding Page selbst.","49 €"],
+    ["SEO","Download","SEO Audit Toolkit","Checklisten und Vorlagen, mit denen du deine Website selbst prüfst.","Du prüfst deine Website selbst.","39 €"],
+    ["SEO","Umsetzung","Landingpage","Eine Seite, die gefunden wird und überzeugt. Text inklusive Struktur und Meta-Daten.","Deine Seite wird gefunden und überzeugt.","490 €"],
+    ["SEO","Umsetzung","Topic Cluster","Ein Themen-Netz aus Pillar-Seite und passenden Unterseiten. So zeigst du echte Expertise.","Du wirst als Experte erkannt.","790 €"],
+    ["Content","Umsetzung","Content Briefing","Keyword, Suchintention, Gliederung und Quellen. Die Vorlage, mit der dein Text gelingt.","Dein Text trifft die Suchintention.","149 €"],
+    ["Content","Umsetzung","Content Refresh","Wir bringen einen bestehenden Artikel auf den neuesten Stand. Mehr Tiefe, frische Fakten.","Alte Artikel bekommen neue Kraft.","290 €"],
+    ["Content","Umsetzung","Scalable AI Content","KI-gestützte Texte in Serie, von Menschen geprüft. Für viele Seiten mit gleichem Anspruch.","Viele Seiten, ein hoher Anspruch.","ab 1.490 €"],
+    ["Content","Umsetzung","Content Sprint","Zwei intensive Wochen: Planung, Texte, Veröffentlichung. Danach steht dein Fundament.","In zwei Wochen steht dein Fundament.","ab 1.990 €"],
+    ["Content","Download","Content Workflow Kit","Vom Briefing bis zur Veröffentlichung: Vorlagen für einen sauberen Redaktionsablauf.","Dein Redaktionsablauf läuft rund.","59 €"],
+    ["Strategie","Beratung","GEO Strategy Session (90 Min.)","Wie wirst du in KI-Antworten genannt? Wir legen gemeinsam den Plan fest.","Du hast deinen GEO-Plan.","190 €"],
+    ["Strategie","Workshop","SEO & GEO Workshop (halbtägig)","Remote oder vor Ort, mit Ergebnisprotokoll. Dein Team lernt, was wirklich zählt.","Dein Team weiß, was zählt.","690 €"],
+    ["Beratung","Beratung","SEO Expert Call (60 Min.)","Eine Stunde, deine Fragen, klare Antworten. Ideal für den schnellen Blick von außen.","Deine Fragen, klar beantwortet.","120 €"],
+    ["Beratung","Betreuung","Fractional SEO Manager","Dein SEO-Profi auf Zeit. Strategie, Monitoring, Report und Umsetzung kleiner Maßnahmen.","Du hast einen SEO-Profi im Team.","ab 1.200 € / Monat"]
+  ];
+
+  const kategorien = ["Alle","SEO","GEO & KI","Content","Strategie","Beratung"];
+  const filterBox = document.getElementById("filter");
+  const liste = document.getElementById("produkte");
+  const imKorb = new Set();   // merkt sich, welche Angebote im Warenkorb liegen
+
+  // Filter-Knöpfe erzeugen
+  kategorien.forEach(k => {
+    const b = document.createElement("button");
+    b.textContent = k;
+    b.onclick = () => zeige(k);
+    filterBox.appendChild(b);
+  });
+
+  // Karten für eine Kategorie anzeigen
+  function zeige(kategorie){
+    [...filterBox.children].forEach(b => b.classList.toggle("aktiv", b.textContent === kategorie));
+    const auswahl = angebote.filter(a => kategorie === "Alle" || a[0] === kategorie);
+    document.getElementById("zaehler").textContent = auswahl.length;
+    liste.innerHTML = auswahl.map(([kat,art,titel,text,nutzen,preis]) => `
+      <article class="karte">
+        <div class="tags"><span>${kat}</span><span>${art}</span></div>
+        <h3>${titel}</h3>
+        <p>${text}</p>
+        <p class="nutzen">„${nutzen}“</p>
+        <div class="preis">${preis}<small>netto zzgl. 19 % MwSt.</small></div>
+        <button class="btn ${imKorb.has(titel) ? "drin" : ""}" data-titel="${titel}">
+          ${imKorb.has(titel) ? "✓ Im Warenkorb" : "In den Warenkorb"}</button>
+      </article>`).join("");
+  }
+
+  // Klick auf "In den Warenkorb": hinzufügen oder wieder entfernen
+  liste.addEventListener("click", e => {
+    const knopf = e.target.closest("button[data-titel]");
+    if (!knopf) return;
+    const t = knopf.dataset.titel;
+    imKorb.has(t) ? imKorb.delete(t) : imKorb.add(t);
+    knopf.classList.toggle("drin", imKorb.has(t));
+    knopf.textContent = imKorb.has(t) ? "✓ Im Warenkorb" : "In den Warenkorb";
+    document.getElementById("anzahl").textContent = imKorb.size;
+  });
+
+  // Ziel-Kacheln oben filtern direkt den Shop
+  document.querySelectorAll("[data-ziel]").forEach(z => z.addEventListener("click", () => zeige(z.dataset.ziel)));
+
+  zeige("Alle");
+</script>
+<script src="meine-daten.js"></script>
+<script src="daten-einsetzen.js"></script>
+</body>
+</html>

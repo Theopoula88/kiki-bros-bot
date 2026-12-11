@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meine Angaben · SEN·KI Solution</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="recht.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a href="index.html" class="logo"><img src="icon.png" alt=""><span class="script gold">Sen·KI Solution</span></a>
+  <a href="index.html" class="zurueck">← Zur Startseite</a>
+</div></header>
+<main><div class="wrap"><article class="blatt">
+<h1 class="gold">Meine Angaben</h1>
+<div class="ornament">✦</div>
+
+<p>Diese Seite ist <strong>nur für dich</strong>. Hier siehst du, welche Angaben schon eingetragen sind und was noch fehlt. Goldene Felder fehlen noch.</p>
+<style>table{width:100%;border-collapse:collapse;margin:16px 0}td{padding:10px 8px;border-bottom:1px solid rgba(201,162,75,.4);vertical-align:top}td:first-child{font-weight:500;color:var(--blau);width:42%}</style>
+<table><tr><td>Firmenname</td><td><span data-feld="firma"></span></td></tr>
+<tr><td>Vor- und Nachname</td><td><span data-feld="inhaber"></span></td></tr>
+<tr><td>Rechtsform</td><td><span data-feld="rechtsform"></span></td></tr>
+<tr><td>Straße und Hausnummer</td><td><span data-feld="strasse"></span></td></tr>
+<tr><td>PLZ und Ort</td><td><span data-feld="plz_ort"></span></td></tr>
+<tr><td>Land</td><td><span data-feld="land"></span></td></tr>
+<tr><td>Telefon</td><td><span data-feld="telefon"></span></td></tr>
+<tr><td>E-Mail</td><td><span data-feld="email"></span></td></tr>
+<tr><td>USt-ID (falls vorhanden)</td><td><span data-feld="ust_id"></span></td></tr>
+<tr><td>Registereintrag (falls vorhanden)</td><td><span data-feld="register"></span></td></tr>
+<tr><td>Verantwortlich für den Inhalt</td><td><span data-feld="verantwortlich"></span></td></tr>
+<tr><td>Webhoster (Name + Anschrift)</td><td><span data-feld="hoster"></span></td></tr>
+<tr><td>Stand der Texte</td><td><span data-feld="stand"></span></td></tr></table>
+
+<h2>So trägst du deine Daten ein</h2>
+<ol style="padding-left:22px">
+  <li>Öffne im Ordner <strong>sen-ki-solution</strong> die Datei <strong>meine-daten.js</strong> (z. B. in VS Code oder mit dem Editor).</li>
+  <li>Schreib deine Angaben zwischen die Anführungszeichen, z. B. <code>inhaber: "Max Mustermann",</code></li>
+  <li>Speichern und diese Seite neu laden (F5). Die goldenen Felder verschwinden.</li>
+</ol>
+<p>Alle Rechtsseiten und der Kontakt-Knopf werden dann automatisch mit deinen Daten gefüllt.</p>
+
+<h2>Checkliste vor dem Veröffentlichen</h2>
+<ul>
+  <li>Alle Pflichtfelder ausgefüllt (Name, Anschrift, E-Mail, Telefon, Verantwortliche Person, Hoster).</li>
+  <li><strong>Preise:</strong> Wenn du auch an Privatpersonen verkaufst, müssen Preise als <strong>Bruttopreise</strong> (inkl. MwSt.) angezeigt werden. Verkaufst du nur an Firmen, schreib das deutlich auf die Seite („Angebot richtet sich ausschließlich an Unternehmer“).</li>
+  <li><strong>Kleinunternehmer?</strong> Dann keine MwSt. ausweisen, sondern den Hinweis nach § 19 UStG ergänzen.</li>
+  <li><strong>Google Fonts:</strong> Besser die Schriften lokal einbinden, dann wird keine IP-Adresse an Google übertragen (Abschnitt 6 im Datenschutz kann dann angepasst werden).</li>
+  <li>Mit dem Hoster einen Vertrag zur Auftragsverarbeitung (AV-Vertrag) abschließen.</li>
+  <li>Texte rechtlich prüfen lassen, z. B. über einen Rechtstexte-Generator oder eine Anwältin / einen Anwalt. Diese Vorlagen sind keine Rechtsberatung.</li>
+</ul>
+<p class="nur-lokal" style="margin-top:20px"><em>Diese Seite ist im Fußbereich nur auf deinem Rechner sichtbar, Besucherinnen und Besucher sehen den Knopf nicht.</em></p>
+
+<p class="stand">Stand: <span data-feld="stand"></span></p>
+</article></div></main>
+<footer>© 2026 SEN·KI Solution · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB</a> · <a href="widerruf.html">Widerruf</a></footer>
+<script src="meine-daten.js"></script>
+<script src="daten-einsetzen.js"></script>
+</body>
+</html>
