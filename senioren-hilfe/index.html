@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senioren-Hilfe per WhatsApp</title>
+<meta name="description" content="Senioren-Hilfe per WhatsApp: Erste Schritte mit dem Tablet – Bild für Bild, für Seniorinnen und Senioren.">
+<!--
+  =====================================================================
+  Senioren-Hilfe per WhatsApp – Erste Schritte mit dem Tablet (Android und iPad)
+  ---------------------------------------------------------------------
+  Ein Werkzeug FÜR HELFER: Es erstellt Bildkarten (ein Bild = ein Schritt),
+  die man per WhatsApp aufs Handy der Seniorin / des Seniors schickt.
+  Die Person schaut aufs Handy und macht am Tablet Bild für Bild nach.
+  1. Tablet wählen (Android oder iPad).
+  2. Jede Karte ist ein SVG-Bild (Vektorgrafik), das hier im Code "gezeichnet" wird.
+  3. Die Karten werden in PNG-Bilder umgewandelt und geteilt (WhatsApp) oder gespeichert.
+  Alle Texte stehen weiter unten in den Listen ALLTAG, EINRICHTEN_ANDROID und EINRICHTEN_IPAD.
+  =====================================================================
+-->
+<style>
+  :root { --blau: #12355b; --rot: #c1121f; --gruen: #1b7f3b; --hell: #f4f7fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--hell); color: var(--blau);
+         font-size: 22px; line-height: 1.4; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 34px; margin: 8px 0 16px; }
+  h2 { font-size: 28px; margin: 24px 0 12px; }
+  p  { margin: 0 0 14px; }
+  .knopf { display: block; width: 100%; min-height: 72px; margin: 10px 0; padding: 14px 18px; border: 3px solid var(--blau);
+           border-radius: 16px; background: #fff; color: var(--blau); font: bold 26px Arial, sans-serif; cursor: pointer; }
+  .knopf.haupt { background: var(--blau); color: #fff; }
+  .knopf:disabled { opacity: .35; cursor: default; }
+  .knopf:focus-visible { outline: 5px solid #ffb703; outline-offset: 3px; }
+  .wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .wahl .knopf { margin: 0; padding: 10px; }
+  .wahl svg { width: 100%; height: auto; display: block; }
+  .klein { font-size: 18px; }
+  .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .raster figure { margin: 0; background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  .raster svg { width: 100%; height: auto; display: block; }
+  .raster .knopf { font-size: 18px; min-height: 52px; margin: 8px 0 0; }
+  .hinweis { background: #fff7e0; border-left: 6px solid #ffb703; padding: 12px 16px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Senioren-Hilfe per WhatsApp</h1>
+  <p class="klein">Erste Schritte mit dem Tablet – Bild für Bild aufs Handy.</p>
+  <p><strong>Für Helferinnen und Helfer.</strong> Sie schicken diese Bilder per WhatsApp auf das <strong>Handy</strong>
+    der Seniorin oder des Seniors. Das Handy liegt neben dem Tablet – und man macht <strong>Bild für Bild</strong> nach.
+    Die Bilder bleiben im Chat und können immer wieder angeschaut werden.</p>
+
+  <!-- ============ 1. Welches Tablet? ============ -->
+  <h2>1. Welches Tablet hat die Person?</h2>
+  <p class="klein">Tablet umdrehen: Ist hinten ein Apfel? Dann ist es ein iPad. Sonst ist es ein Android-Tablet (z. B. Samsung, Lenovo).</p>
+  <div class="wahl">
+    <button class="knopf" data-geraet="android" aria-pressed="false">Android-Tablet<br><span class="klein">(kein Apfel hinten)</span></button>
+    <button class="knopf" data-geraet="ipad" aria-pressed="false">iPad<br><span class="klein">(Apfel hinten)</span></button>
+  </div>
+
+  <!-- ============ 2. Welche Reihe? ============ -->
+  <h2>2. Welche Bilder?</h2>
+  <div class="wahl">
+    <button class="knopf" data-serie="einrichten" aria-pressed="false">Neues Tablet einrichten<br><span class="klein">(nur einmal, ganz am Anfang: WLAN, E-Mail, Geheimzahl)</span></button>
+    <button class="knopf" data-serie="alltag" aria-pressed="false">Jeden Tag benutzen<br><span class="klein">(einschalten, Knöpfe, WhatsApp, ausschalten)</span></button>
+    <button class="knopf" data-serie="einstellungen" aria-pressed="false">Einstellungen<br><span class="klein">(Zahnrad finden, Schrift größer, Bildschirm länger an)</span></button>
+  </div>
+
+  <!-- ============ 3. Bilder verschicken ============ -->
+  <section id="bereichBilder" hidden>
+    <h2>3. Bilder verschicken</h2>
+    <div class="hinweis klein">
+      <strong>Am Handy:</strong> „Teilen“ drücken → <em>WhatsApp</em> wählen → Person auswählen → senden.<br>
+      <strong>Am Laptop:</strong> Die Bilder werden gespeichert (Ordner „Downloads“). Dann in WhatsApp (Web) anhängen.<br>
+      <strong>Tipp:</strong> Schicken Sie alle Bilder. Jeder geht sie in seinem eigenen Tempo durch.
+    </div>
+    <button class="knopf haupt" id="alleTeilen" disabled>Bilder werden vorbereitet …</button>
+    <div class="raster" id="raster"></div>
+  </section>
+
+  <!-- ============ Tipps aus der Praxis ============ -->
+  <h2>Tipps aus der Praxis</h2>
+  <ul class="klein">
+    <li><strong>Nicht aufgeben – das ist das Wichtigste.</strong> Mut machen, dranzubleiben. Ruhig sagen:
+      <em>„Mach dir keine Sorgen, das wird schon.“</em></li>
+    <li><strong>Geduld mitbringen</strong> – für beide Seiten. Das Tablet braucht oft einen Moment, und Lernen auch.</li>
+    <li><strong>Vorher laden</strong> – sonst geht die halbe Zeit fürs Aufladen drauf.</li>
+    <li><strong>Selbst tippen lassen.</strong> Nicht für die Person drücken – nur zeigen, wohin.</li>
+  </ul>
+
+  <!-- ============ 3. Vorher einrichten ============ -->
+  <h2>Vorher einmal einrichten (beim nächsten Besuch)</h2>
+  <ul class="klein">
+    <li><strong>Geheimzahl auf einen Zettel schreiben</strong> („Mein Tablet – Geheimzahl: …“). Zu Hause an einem festen Ort
+      aufbewahren – nicht in die Tablet-Hülle legen.</li>
+    <li><strong>WhatsApp auf den ersten Bildschirm legen</strong>, am besten unten in die feste Leiste. Dann ist es immer an derselben Stelle.</li>
+    <li><strong>Schrift größer stellen, Bildschirm länger anlassen</strong> und bei Android <strong>die Knöpfe unten einschalten</strong>
+      (Pfeil, Kreis, Striche) – Schritt für Schritt mit Bildern in der Reihe <strong>„Einstellungen“</strong> (oben bei „2. Welche Bilder?“).</li>
+    <li><strong>Ladekabel fest an einen Platz legen</strong>, z. B. neben den Lieblingssessel.</li>
+  </ul>
+</main>
+
+<script>
+// =====================================================================
+//  A) DIE INHALTE: ein Eintrag pro Schritt.
+//     text = gilt für beide Geräte; android/ipad = eigener Text, falls es anders ist.
+//     Zeilen werden mit "|" getrennt (so bleibt die Schrift schön groß).
+//     bild = welche Zeichnung (siehe Teil C).
+// =====================================================================
+// Touch-Bildschirm erklären – kommt in beiden Reihen ganz am Anfang
+const TOUCH = { id: "touch", titel: "Das Glas ist zum Antippen", bild: "touch",
+  text: "Das Glas ist Bildschirm und|Knöpfe zugleich. Tippen: kurz|antippen, loslassen. Wischen:|den Finger übers Glas ziehen." };
+
+// Geduld: Das Tablet braucht oft einen Moment – nicht gleich nochmal drücken, nicht ärgern.
+const GEDULD = { id: "geduld", titel: "Geduld, bitte!", bild: "geduld",
+  text: "Oft dauert es einen Moment.|Nicht nochmal drücken –|langsam bis 10 zählen.|Ärger? Hinlegen, Pause machen." };
+
+// Schlusskarte: Mut machen, nicht aufgeben (in jeder Reihe die letzte Karte)
+const MUT = { id: "das-wird-schon", titel: "Das wird schon!", bild: "treppe",
+  text: "Machen Sie sich keine Sorgen.|Niemand kann das sofort.|Nicht aufgeben – jeden Tag|ein kleines Stück weiter." };
+
+const ALLTAG = [
+  // Erste Karte: die Angst nehmen.
+  { id: "keine-angst", titel: "Keine Angst!", bild: "keineAngst",
+    text: "Das Tablet geht nicht kaputt,|wenn Sie draufdrücken.|Falsch getippt? Macht nichts.|Diese Bilder zeigen den Weg." },
+  TOUCH,
+  GEDULD,
+  { id: "laden", titel: "Tablet aufladen", bild: "laden",
+    text: "Das Kabel unten ins Tablet stecken,|das andere Ende in die Steckdose.|Am besten jeden Abend –|so wie man die Brille hinlegt." },
+  { id: "akku", titel: "Ist genug Strom da?", bild: "akku",
+    text: "Oben rechts am Bildschirm ist|eine kleine Batterie.|Voll und grün: alles gut.|Fast leer oder rot: ans Kabel!" },
+  { id: "einschalten", titel: "Tablet einschalten", bild: "einschalten",
+    android: "Den Ein-Knopf am Rand|3 Sekunden gedrückt halten,|bis der Bildschirm hell wird.|Er ist meist oben rechts.",
+    ipad: "Den Knopf oben am Rand|3 Sekunden gedrückt halten,|bis der Apfel erscheint." },
+  { id: "aufwecken", titel: "Bildschirm schwarz?", bild: "aufwecken",
+    android: "Dann schläft das Tablet nur.|Den Ein-Knopf nur KURZ drücken.|Schon wird es wieder hell.",
+    ipad: "Dann schläft das iPad nur.|Den Knopf oben nur KURZ drücken.|Schon wird es wieder hell." },
+  { id: "entsperren", titel: "Tablet öffnen", bild: "entsperren",
+    android: "Mit dem Finger von unten nach|oben über das Glas wischen.|Fragt das Tablet nach Zahlen?|Dann: nächster Schritt.",
+    ipad: "Von unten nach oben wischen|(oder den runden Knopf unten|drücken). Fragt das iPad nach|Zahlen? Dann: nächster Schritt." },
+  // Die Geheimzahl wird beim Einrichten festgelegt – der Helfer schreibt sie auf einen Zettel.
+  { id: "geheimzahl", titel: "Die Geheimzahl", bild: "geheimzahl",
+    text: "Das ist eine Geheimzahl nur für|das Tablet. Sie steht auf Ihrem|Zettel. Die Zahlen nacheinander|antippen – dann geht es auf." },
+  // Startbildschirm: erst einmal erklären, was man sieht – und wohin es als Erstes geht.
+  { id: "startbildschirm", titel: "Jetzt sind Sie drin!", bild: "startbildschirm",
+    text: "Sie sehen viele kleine Bilder.|Das sind Programme („Apps“).|Keine Angst: Es geht nichts|kaputt. Wir öffnen WhatsApp." },
+  // Die wichtigste Karte: Wie komme ich zurück? (direkt nach dem Startbildschirm)
+  { id: "knoepfe", titel: "Die Knöpfe ganz unten", bild: "knoepfe",
+    android: "Pfeil = einen Schritt zurück.|Kreis = zurück zum Anfang.|Drei Striche: nicht nötig.|Verdrückt? Dann auf den Kreis!",
+    ipad: "Zum Anfang: runden Knopf|drücken – oder ohne Knopf vom|Strich unten nach oben wischen.|Zurück: Pfeil oben links." },
+  // Home-Kreis genau erklären (nur Android – beim iPad zeigt die Karte davor schon den Knopf)
+  { id: "home", titel: "Der Kreis = Startseite", bild: "home", nur: "android",
+    text: "Der Kreis ist auf das Glas|gemalt – kein echter Knopf.|Einmal antippen: Sie sind|immer wieder auf der Startseite." },
+  { id: "pfeil", titel: "Der Pfeil = zurück", bild: "pfeilZurueck",
+    android: "Den Pfeil unten antippen =|einen Schritt zurück. Wie im|Buch eine Seite zurückblättern.|Mehrmals tippen = weiter zurück.",
+    ipad: "In vielen Apps ist oben links|ein Pfeil „‹“. Antippen =|einen Schritt zurück. Wie im|Buch eine Seite zurückblättern." },
+  { id: "whatsapp", titel: "WhatsApp öffnen", bild: "whatsapp",
+    text: "Einmal KURZ auf das grüne Bild|mit dem weißen Hörer tippen.|Nicht lange drücken!|Dann sind Ihre Nachrichten da." },
+  { id: "bild", titel: "Nachricht ansehen", bild: "chat",
+    text: "Auf den Namen tippen, der Ihnen|geschrieben hat. Auf ein Bild|tippen – dann wird es groß.|Zurück: Pfeil oben links." },
+  { id: "zurueck", titel: "Zurück zum Anfang", bild: "zurueck",
+    android: "Fertig mit WhatsApp? Unten|auf den KREIS tippen. Schon|sind Sie wieder am Anfang –|bei den vielen kleinen Bildern.",
+    ipad: "Fertig mit WhatsApp? Den runden|Knopf drücken – oder vom Strich|unten nach oben wischen. Schon|sind Sie wieder am Anfang." },
+  { id: "schlafen", titel: "Fertig? Gute Nacht!", bild: "schlafen",
+    android: "Ein-Knopf KURZ drücken –|der Bildschirm wird schwarz.|Ausschalten müssen Sie nicht.|Abends ans Kabel. Fertig!",
+    ipad: "Den Knopf oben KURZ drücken –|der Bildschirm wird schwarz.|Ausschalten müssen Sie nicht.|Abends ans Kabel. Fertig!" },
+  MUT,
+];
+const GERAETE_NAME = { android: "Android-Tablet", ipad: "iPad" };
+
+// ---------------------------------------------------------------------
+//  Reihe "Neues Tablet einrichten" (nur einmal, beim allerersten Einschalten).
+//  bild "dialog" = ein gezeichneter Einrichtungs-Bildschirm. In d steht, was darauf ist:
+//    kopf = Überschrift, zeilen = Auswahl-Zeilen, felder = Eingabefelder,
+//    knoepfe = Knöpfe unten (der letzte ist blau), mark = was markiert wird
+//    (["z",1] = Zeile 2, ["f",0] = Feld 1, ["k",0] = Knopf 1, ["wisch"] = nach oben wischen),
+//    schild = rote Beschriftung daneben.
+//  Achtung: Je nach Marke und Version sehen die Bildschirme etwas anders aus.
+// ---------------------------------------------------------------------
+const WLAN = { id: "wlan", titel: "Mit dem WLAN verbinden", bild: "dialog",
+  d: { kopf: "WLAN-Netzwerk|auswählen", zeilen: ["Nachbar-WLAN", "IHR WLAN-NAME", "Router-1234"], mark: ["z", 1], schild: "Ihr|WLAN" },
+  text: "Den Namen von Ihrem Zettel|antippen. Das WLAN-Passwort|eintippen. Dann auf|„Verbinden“ tippen." };
+
+const EINRICHTEN_ANDROID = [
+  { id: "zettel", titel: "Vorher bereitlegen", bild: "zettel",
+    text: "Tablet aufladen. Diesen Zettel|ausfüllen und danebenlegen.|Das WLAN-Passwort steht oft|hinten auf dem Router." },
+  TOUCH,
+  GEDULD,
+  { id: "sprache", titel: "Einschalten, Deutsch", bild: "dialog",
+    d: { kopf: "Willkommen!", zeilen: ["Deutsch (Deutschland)"], knoepfe: ["Start"], mark: ["k", 0], schild: "„Start“|tippen" },
+    text: "Ein-Knopf 3 Sekunden halten.|Steht da nicht „Deutsch“? Darauf|tippen und Deutsch wählen.|Dann auf „Start“ tippen." },
+  { id: "zustimmen", titel: "Zustimmen", bild: "dialog",
+    d: { kopf: "Bevor es|losgeht", zeilen: ["Alle akzeptieren"], knoepfe: ["Weiter"], mark: ["z", 0], schild: "hier|tippen" },
+    text: "Auf „Alle akzeptieren“ tippen|(ein Häkchen erscheint).|Dann unten rechts auf|„Weiter“ tippen." },
+  WLAN,
+  { id: "kopieren", titel: "Daten kopieren?", bild: "dialog",
+    d: { kopf: "Apps und Daten|kopieren?", knoepfe: ["Nicht kopieren", "Weiter"], mark: ["k", 0], schild: "Nicht|kopieren" },
+    text: "Das ist nur für ein altes Gerät.|Sie brauchen das nicht.|Auf „Nicht kopieren“ tippen." },
+  { id: "email", titel: "Mit E-Mail anmelden", bild: "dialog",
+    d: { kopf: "Anmelden|Google-Konto", felder: [{ label: "E-Mail oder Telefonnr.", wert: "max.muster@…" }], knoepfe: ["Weiter"], mark: ["f", 0], schild: "E-Mail|vom|Zettel" },
+    text: "Ihre E-Mail-Adresse vom Zettel|eintippen, „Weiter“ tippen.|Dann Ihr Passwort eintippen|und wieder „Weiter“." },
+  { id: "dienste", titel: "Google-Dienste", bild: "dialog",
+    d: { kopf: "Google-Dienste", zeilen: ["Sicherung", "Standort"], knoepfe: ["Akzeptieren"], mark: ["k", 0], schild: "„Akzep-|tieren“" },
+    text: "Hier steht viel Text. Steht|unten „Mehr“? Darauf tippen,|bis „Akzeptieren“ kommt.|Dann darauf tippen." },
+  { id: "pin", titel: "Geheimzahl festlegen", bild: "dialog",
+    d: { kopf: "Bildschirmsperre|wählen", zeilen: ["Muster", "PIN", "Passwort"], mark: ["z", 1], schild: "„PIN“|wählen" },
+    text: "„PIN“ antippen. Eine Geheimzahl|ausdenken (mind. 4 Zahlen),|auf den Zettel schreiben und|zweimal eintippen." },
+  { id: "ueberspringen", titel: "Weitere Fragen", bild: "dialog",
+    d: { kopf: "Weitere|Einstellungen", zeilen: ["Konto des Herstellers", "Weitere Apps"], knoepfe: ["Überspringen", "Weiter"], mark: ["k", 0], schild: "Über-|springen" },
+    text: "Jetzt kommen noch Fragen,|z. B. nach einem Samsung-Konto.|Die dürfen Sie überspringen:|„Überspringen“ oder „Später“." },
+  { id: "geschafft", titel: "Geschafft!", bild: "geschafft",
+    text: "Sie sehen viele kleine Bilder:|Das Tablet ist fertig.|Ab jetzt reicht: einschalten,|wischen, Geheimzahl." },
+  MUT,
+];
+
+const EINRICHTEN_IPAD = [
+  { id: "zettel", titel: "Vorher bereitlegen", bild: "zettel",
+    text: "iPad aufladen. Diesen Zettel|ausfüllen und danebenlegen.|Das WLAN-Passwort steht oft|hinten auf dem Router." },
+  TOUCH,
+  GEDULD,
+  { id: "hallo", titel: "Einschalten: „Hallo“", bild: "dialog",
+    d: { kopf: "Hallo", mark: ["wisch"], schild: "nach oben|wischen" },
+    text: "Oberen Knopf 3 Sekunden halten.|Steht da „Hallo“? Von unten|nach oben wischen (oder den|runden Knopf drücken)." },
+  { id: "sprache", titel: "Deutsch wählen", bild: "dialog",
+    d: { kopf: "Sprache", zeilen: ["English", "Deutsch", "Français"], mark: ["z", 1], schild: "„Deutsch“|tippen" },
+    text: "„Deutsch“ antippen. Danach|„Deutschland“ antippen. Fragen|zu Schrift und Aussehen:|einfach „Fortfahren“." },
+  { id: "schnellstart", titel: "Schnellstart", bild: "dialog",
+    d: { kopf: "Schnellstart", knoepfe: ["Ohne anderes Gerät einrichten"], breit: true, mark: ["k", 0], schild: "hier|tippen" },
+    text: "Kein anderes iPhone oder iPad|daneben? Dann auf „Ohne|anderes Gerät einrichten“|tippen." },
+  WLAN,
+  { id: "faceid", titel: "Face ID / Touch ID", bild: "dialog",
+    d: { kopf: "Face ID /|Touch ID", knoepfe: ["Später einrichten"], breit: true, mark: ["k", 0], schild: "„Später“|tippen" },
+    text: "„Daten & Datenschutz“: auf|„Fortfahren“ tippen. Bei Face ID|oder Touch ID: „Später|einrichten“ tippen." },
+  { id: "code", titel: "Code festlegen", bild: "geheimzahl", schild: "Gleich|aufschreiben!",
+    text: "Eine Geheimzahl ausdenken|(6 Zahlen), auf den Zettel|schreiben und zweimal|eintippen." },
+  { id: "uebertragen", titel: "Apps & Daten?", bild: "dialog",
+    d: { kopf: "Apps & Daten|übertragen", zeilen: ["Von iPhone/iPad", "Von Android", "Nichts übertragen"], mark: ["z", 2], schild: "„Nichts“|tippen" },
+    text: "Das ist nur für ein altes Gerät.|Sie brauchen das nicht. Auf|„Nichts übertragen“ tippen." },
+  { id: "appleid", titel: "Mit E-Mail anmelden", bild: "dialog",
+    d: { kopf: "Apple Account", felder: [{ label: "E-Mail oder Telefonnr.", wert: "max.muster@…" }], knoepfe: ["Weiter"], mark: ["f", 0], schild: "E-Mail|vom|Zettel" },
+    text: "Ihre E-Mail-Adresse vom Zettel|eintippen, dann das Passwort.|Danach „Akzeptieren“ und bei|weiteren Fragen „Fortfahren“." },
+  { id: "geschafft", titel: "Geschafft!", bild: "geschafft",
+    text: "Sie sehen viele kleine Bilder:|Das iPad ist fertig.|Ab jetzt reicht: einschalten,|wischen, Code." },
+  MUT,
+];
+
+// ---------------------------------------------------------------------
+//  Reihe "Einstellungen": Zahnrad finden, Schrift größer, Bildschirm länger an.
+//  (Bezeichnungen wie bei Samsung bzw. iPad – bei anderen Marken leicht anders.)
+// ---------------------------------------------------------------------
+const EINSTELLUNGEN = [
+  { id: "zahnrad", titel: "Die Einstellungen", bild: "zahnrad",
+    text: "Das graue Rädchen heißt|„Einstellungen“. Dort stellt|man Ton, Helligkeit, Schrift|und Bildschirm-Zeit ein." },
+  { id: "ton", titel: "Ton lauter, leiser", bild: "ton",
+    android: "Die langen Knöpfe am Rand:|oben drücken = lauter,|unten drücken = leiser.|Das geht auch ohne Rädchen.",
+    ipad: "Die zwei Knöpfe am Rand:|der obere = lauter,|der untere = leiser.|Das geht auch ohne Rädchen." },
+  { id: "hell", titel: "Heller, dunkler", bild: "hell",
+    android: "Vom oberen Rand nach unten|wischen. Beim Sonnen-Zeichen|den Punkt nach rechts schieben:|Das Bild wird heller.",
+    ipad: "Oben rechts in der Ecke nach|unten wischen. Den Balken mit|der Sonne nach oben schieben:|Das Bild wird heller." },
+  { id: "finden", titel: "Einstellungen finden", bild: "einstFinden",
+    android: "Vom oberen Rand nach unten|wischen. Oben rechts ist das|Zahnrad: einmal antippen.|Oder das Zahnrad-Bild antippen.",
+    ipad: "Auf dem Startbildschirm das|graue Zahnrad „Einstellungen“|suchen und antippen. Nicht da?|Nach links wischen." },
+  { id: "anzeige", titel: "„Anzeige“ öffnen", bild: "dialog",
+    d: { kopf: "Einstellungen", zeilen: ["Verbindungen", "Töne", "Anzeige", "Akku"], mark: ["z", 2], schild: "„Anzeige“|tippen" },
+    ipadD: { kopf: "Einstellungen", zeilen: ["WLAN", "Töne", "Anzeige & Helligkeit", "Bildschirmzeit"], mark: ["z", 2], schild: "hier|tippen" },
+    android: "Eine Liste erscheint. Nach|unten wischen, bis „Anzeige“|kommt. Darauf tippen.",
+    ipad: "Links ist eine Liste. Auf|„Anzeige & Helligkeit“ tippen.|Nicht zu sehen? In der Liste|nach unten wischen." },
+  { id: "schrift", titel: "Schrift größer machen", bild: "schrift",
+    android: "„Schriftgröße und -stil“|antippen. Den Punkt auf dem|Strich nach rechts schieben:|Die Schrift wird größer.",
+    ipad: "Auf „Textgröße“ tippen.|Den Punkt auf dem Strich nach|rechts schieben: Die Schrift|wird größer." },
+  { id: "bildschirm", titel: "Bildschirm länger an", bild: "dialog",
+    d: { kopf: "Bildschirm-|Timeout", zeilen: ["30 Sekunden", "1 Minute", "2 Minuten", "5 Minuten"], mark: ["z", 3], schild: "„5 Minuten“|tippen" },
+    ipadD: { kopf: "Automatische|Sperre", zeilen: ["30 Sekunden", "1 Minute", "2 Minuten", "5 Minuten"], mark: ["z", 3], schild: "„5 Minuten“|tippen" },
+    android: "In „Anzeige“ auf „Bildschirm-|Timeout“ tippen. „5 Minuten“|wählen. Dann wird der Bild-|schirm nicht so schnell schwarz.",
+    ipad: "In „Anzeige & Helligkeit“ auf|„Automatische Sperre“ tippen.|„5 Minuten“ wählen. Dann wird|es nicht so schnell schwarz." },
+  { id: "navigation", titel: "Knöpfe unten zeigen", bild: "dialog", nur: "android",
+    d: { kopf: "Navigationsleiste", zeilen: ["Schaltflächen", "Wischgesten"], mark: ["z", 0], schild: "„Schalt-|flächen“" },
+    text: "In „Anzeige“ auf „Navigations-|leiste“ tippen. „Schaltflächen“|wählen. Dann sind unten die|Knöpfe: Pfeil, Kreis, Striche." },
+  { id: "raus", titel: "Fertig? Wieder raus", bild: "home", bildIpad: "knoepfe",
+    android: "Unten auf den Kreis tippen.|Alles ist schon gespeichert –|Sie müssen nichts speichern.",
+    ipad: "Runden Knopf drücken oder vom|Strich unten nach oben wischen.|Alles ist schon gespeichert –|Sie müssen nichts speichern." },
+  MUT
+];
+
+const SERIEN = {
+  einrichten:    { name: "Neues Tablet einrichten", kurz: "Einrichten" },
+  alltag:        { name: "Jeden Tag benutzen",      kurz: "Jeden Tag" },
+  einstellungen: { name: "Einstellungen",           kurz: "Einstellungen" }
+};
+// Die gerade gewählte Reihe (wird beim Auswählen neu gesetzt)
+let serie = "alltag";
+let SCHRITTE = ALLTAG;
+function schritteFuer(se, g) {
+  const passt = k => !k.nur || k.nur === g;
+  if (se === "alltag") return ALLTAG.filter(passt);
+  if (se === "einstellungen") return EINSTELLUNGEN.filter(passt);
+  return g === "ipad" ? EINRICHTEN_IPAD : EINRICHTEN_ANDROID;
+}
+
+// =====================================================================
+//  B) Zeichen-Bausteine (SVG). Eine Karte ist 1080 x 1350 Punkte groß –
+//     das Hochformat passt gut auf Handy und in WhatsApp.
+// =====================================================================
+const ROT = "#c1121f", BLAU = "#12355b";
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Pfeil von (x1,y1) nach (x2,y2) – mit Pfeilspitze
+function pfeil(x1, y1, x2, y2) {
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ROT}" stroke-width="12" stroke-linecap="round" marker-end="url(#spitze)"/>`;
+}
+// Beschriftung neben der Zeichnung (mehrere Zeilen mit "|")
+function schild(x, y, text, anker = "start") {
+  return text.split("|").map((z, i) =>
+    `<text x="${x}" y="${y + i * 46}" text-anchor="${anker}" font-size="40" font-weight="bold" fill="${ROT}">${esc(z)}</text>`).join("");
+}
+// "Hier tippen": roter Ring mit gelbem Punkt
+function finger(cx, cy) {
+  return `<circle cx="${cx}" cy="${cy}" r="58" fill="none" stroke="${ROT}" stroke-width="9"/>
+          <circle cx="${cx}" cy="${cy}" r="26" fill="#ffd166" stroke="${ROT}" stroke-width="5"/>`;
+}
+// Blitz-Zeichen (lädt)
+function blitz(x, y, s = 1, farbe = "#ffb703") {
+  return `<path transform="translate(${x} ${y}) scale(${s})" d="M10 -40 L-22 6 L0 6 L-10 40 L22 -6 L0 -6 Z" fill="${farbe}" stroke="#000" stroke-width="3"/>`;
+}
+// Batterie: Breite b, Füllstand 0..1
+function batterie(x, y, b, h, stand, farbe, beschriftung) {
+  return `<rect x="${x}" y="${y}" width="${b}" height="${h}" rx="18" fill="#fff" stroke="${BLAU}" stroke-width="10"/>
+    <rect x="${x + b}" y="${y + h * 0.3}" width="22" height="${h * 0.4}" rx="6" fill="${BLAU}"/>
+    <rect x="${x + 14}" y="${y + 14}" width="${(b - 28) * stand}" height="${h - 28}" rx="8" fill="${farbe}"/>
+    <text x="${x + b / 2}" y="${y + h + 70}" text-anchor="middle" font-size="48" font-weight="bold" fill="${farbe}">${esc(beschriftung)}</text>`;
+}
+
+// Das Tablet (Hochformat). g = Gerät, inhalt = was auf dem Bildschirm ist.
+// Gibt auch die Lage der Knöpfe zurück, damit Pfeile darauf zeigen können.
+function tablet(g, inhalt, o = {}) {
+  const x = o.x ?? 360, y = o.y ?? 330, b = o.b ?? 360, h = o.h ?? 520, r = 22;
+  const sx = x + r, sy = y + r, sb = b - 2 * r, sh = h - 2 * r;           // Bildschirm
+  let knoepfe;
+  if (g === "ipad") {   // iPad: Knopf oben am Rand, Lautstärke rechts
+    knoepfe = `<rect x="${x + b - 110}" y="${y - 14}" width="64" height="16" rx="6" fill="#555"/>
+               <rect x="${x + b - 2}" y="${y + 60}" width="14" height="60" rx="6" fill="#555"/>
+               <rect x="${x + b - 2}" y="${y + 132}" width="14" height="60" rx="6" fill="#555"/>`;
+  } else {              // Android: Ein-Knopf und Lautstärke rechts am Rand
+    knoepfe = `<rect x="${x + b - 2}" y="${y + 60}" width="16" height="64" rx="6" fill="#555"/>
+               <rect x="${x + b - 2}" y="${y + 140}" width="14" height="110" rx="6" fill="#555"/>`;
+  }
+  const svg = `${knoepfe}
+    <rect x="${x}" y="${y}" width="${b}" height="${h}" rx="40" fill="#2b2d42"/>
+    <rect x="${sx}" y="${sy}" width="${sb}" height="${sh}" rx="18" fill="${o.dunkel ? "#0d0d0d" : "#e9f1f7"}"/>
+    <svg x="${sx}" y="${sy}" width="${sb}" height="${sh}" viewBox="0 0 ${sb} ${sh}" overflow="hidden">${inhalt(sb, sh)}</svg>`;
+  // Mitte des Ein-Knopfs (für Pfeile/Ringe)
+  const ein = g === "ipad" ? { x: x + b - 78, y: y - 6 } : { x: x + b + 6, y: y + 92 };
+  return { svg, ein, x, y, b, h, sx, sy, sb, sh };
+}
+
+// Bildschirm-Inhalte (Koordinaten innerhalb des Bildschirms)
+const statusleiste = (b) => `<rect x="${b - 70}" y="12" width="44" height="22" rx="4" fill="none" stroke="#333" stroke-width="3"/>
+  <rect x="${b - 26}" y="18" width="5" height="10" fill="#333"/><rect x="${b - 66}" y="16" width="30" height="14" fill="#1b7f3b"/>
+  <text x="18" y="32" font-size="22" fill="#333">10:30</text>`;
+const APP_FARBEN = ["#e63946", "#457b9d", "#f4a261", "#2a9d8f", "#9b5de5", "#ffb703", "#3a86ff", "#25d366", "#8d99ae", "#ef476f", "#06d6a0", "#118ab2"];
+function startbildschirm(b, h, extra = "") {
+  let s = statusleiste(b);
+  for (let i = 0; i < 12; i++) {
+    const sp = i % 3, ze = Math.floor(i / 3);
+    const ix = 26 + sp * 94, iy = 64 + ze * 100;
+    s += `<rect x="${ix}" y="${iy}" width="76" height="76" rx="18" fill="${APP_FARBEN[i]}"/>`;
+    if (i === 7) s += whatsappZeichen(ix + 38, iy + 38, 1);   // grünes Bild = WhatsApp
+  }
+  return s + extra;
+}
+// Grüner Kreis mit Sprechblase und Hörer (vereinfacht)
+function whatsappZeichen(cx, cy, s) {
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <circle r="26" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M-20 22 L-24 30 L-14 25" fill="#fff"/>
+    <path d="M-10 -10 q-2 10 8 18 q8 6 14 4 l2 -6 -8 -4 -4 4 q-6 -2 -10 -10 l4 -4 -4 -8 z" fill="#fff"/></g>`;
+}
+function navigation(g, b, h, markiert) {
+  if (g === "ipad") {
+    return `<rect x="${b / 2 - 60}" y="${h - 22}" width="120" height="8" rx="4" fill="#333"/>`;
+  }
+  const y = h - 28;
+  return `<rect x="0" y="${h - 56}" width="${b}" height="56" fill="#d8e0ea"/>
+    <g stroke="#333" stroke-width="4" fill="none">
+      <line x1="${b / 2 - 92}" y1="${y - 10}" x2="${b / 2 - 92}" y2="${y + 10}"/><line x1="${b / 2 - 82}" y1="${y - 10}" x2="${b / 2 - 82}" y2="${y + 10}"/><line x1="${b / 2 - 72}" y1="${y - 10}" x2="${b / 2 - 72}" y2="${y + 10}"/>
+      <circle cx="${b / 2}" cy="${y}" r="12"/>
+      <polyline points="${b / 2 + 88},${y - 11} ${b / 2 + 74},${y} ${b / 2 + 88},${y + 11}"/></g>`;
+}
+
+// =====================================================================
+//  C) Die Zeichnungen für die einzelnen Schritte
+// =====================================================================
+const BILDER = {
+  // Zahnrad-Zeichen (für die Einstellungen)
+  zahnradForm(cx, cy, r, farbe = "#8e8e93") {
+    let z = "";
+    for (let i = 0; i < 8; i++) z += `<rect x="${cx - r * 0.18}" y="${cy - r}" width="${r * 0.36}" height="${r * 0.4}" rx="${r * 0.06}" fill="${farbe}" transform="rotate(${i * 45} ${cx} ${cy})"/>`;
+    return `${z}<circle cx="${cx}" cy="${cy}" r="${r * 0.78}" fill="${farbe}"/><circle cx="${cx}" cy="${cy}" r="${r * 0.32}" fill="#fff"/>`;
+  },
+  // Übersicht: das Rädchen und was man damit einstellt
+  zahnrad() {
+    const icons = [
+      // Ton: Lautsprecher
+      (x, y) => `<path d="M${x - 30} ${y - 14} h18 l24 -20 v68 l-24 -20 h-18 z" fill="${BLAU}"/>
+        <path d="M${x + 22} ${y - 4} q14 18 0 36 M${x + 34} ${y - 16} q26 30 0 60" fill="none" stroke="${BLAU}" stroke-width="6" transform="translate(0 -10)"/>`,
+      // Helligkeit: Sonne
+      (x, y) => `<circle cx="${x}" cy="${y}" r="18" fill="#ffb703"/>` + [...Array(8)].map((_, i) =>
+        `<line x1="${x}" y1="${y - 26}" x2="${x}" y2="${y - 38}" stroke="#ffb703" stroke-width="6" stroke-linecap="round" transform="rotate(${i * 45} ${x} ${y})"/>`).join(""),
+      // Schrift: kleines und großes A
+      (x, y) => `<text x="${x - 30}" y="${y + 16}" font-size="30" font-weight="bold" fill="${BLAU}">A</text><text x="${x - 6}" y="${y + 20}" font-size="50" font-weight="bold" fill="${BLAU}">A</text>`,
+      // Bildschirm-Zeit: Uhr
+      (x, y) => `<circle cx="${x}" cy="${y}" r="32" fill="#fff" stroke="${BLAU}" stroke-width="6"/>
+        <line x1="${x}" y1="${y}" x2="${x}" y2="${y - 20}" stroke="${BLAU}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="${x}" y1="${y}" x2="${x + 15}" y2="${y + 8}" stroke="${BLAU}" stroke-width="6" stroke-linecap="round"/>`
+    ];
+    const namen = ["Ton", "Helligkeit", "Schriftgröße", "Bildschirm-Zeit"];
+    let liste = "";
+    icons.forEach((ic, i) => {
+      const y = 370 + i * 120;
+      liste += `<rect x="590" y="${y - 50}" width="440" height="100" rx="22" fill="#eef2f6"/>${ic(650, y)}
+        <text x="715" y="${y + 15}" font-size="38" font-weight="bold" fill="${BLAU}">${namen[i]}</text>`;
+    });
+    return `<rect x="110" y="380" width="340" height="340" rx="76" fill="#d1d1d6"/>
+      ${BILDER.zahnradForm(280, 550, 140)}
+      <text x="280" y="790" text-anchor="middle" font-size="44" font-weight="bold" fill="${BLAU}">Einstellungen</text>
+      <text x="280" y="840" text-anchor="middle" font-size="32" fill="#555">(das Rädchen)</text>
+      ${pfeil(470, 550, 560, 550)}${liste}`;
+  },
+  // Ton: die Lautstärke-Knöpfe am Rand
+  ton(g) {
+    const t = tablet(g, (b, h) => startbildschirm(b, h, navigation(g, b, h)), { x: 260 });
+    // Lautstärke-Knöpfe: Android ein langer Knopf, iPad zwei Knöpfe (siehe tablet())
+    const kx = t.x + t.b + 6, oben = g === "ipad" ? t.y + 90 : t.y + 165, unten = g === "ipad" ? t.y + 162 : t.y + 225;
+    return `${t.svg}<rect x="${kx - 30}" y="${oben - 40}" width="60" height="${unten - oben + 80}" rx="26" fill="none" stroke="${ROT}" stroke-width="8"/>
+      ${pfeil(820, oben - 20, kx + 34, oben)}${pfeil(820, unten + 20, kx + 34, unten)}
+      <text x="835" y="${oben - 10}" font-size="44" font-weight="bold" fill="${ROT}">+ lauter</text>
+      <text x="835" y="${unten + 45}" font-size="44" font-weight="bold" fill="${ROT}">– leiser</text>`;
+  },
+  // Helligkeit: Schieber mit Sonne (Android waagerecht, iPad senkrecht)
+  hell(g) {
+    const sonne = (x, y, r = 12) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffb703"/>` + [...Array(8)].map((_, i) =>
+      `<line x1="${x}" y1="${y - r - 5}" x2="${x}" y2="${y - r - 12}" stroke="#ffb703" stroke-width="4" stroke-linecap="round" transform="rotate(${i * 45} ${x} ${y})"/>`).join("");
+    if (g === "ipad") {
+      const t = tablet(g, (b, h) => `<rect width="${b}" height="${h}" fill="#5b6270"/>
+        <rect x="${b / 2 - 45}" y="90" width="90" height="250" rx="30" fill="#c9ced6"/>
+        <rect x="${b / 2 - 45}" y="200" width="90" height="140" rx="30" fill="#fff"/>${sonne(b / 2, 300)}`, { x: 200 });
+      const sx = t.sx + t.sb / 2, sy = t.sy + 215;
+      return `${t.svg}${pfeil(t.sx + t.sb - 20, t.y - 40, t.sx + t.sb - 20, t.sy + 60)}
+        ${pfeil(sx + 80, sy + 80, sx + 80, sy - 100)}
+        ${schild(830, 470, "Balken|nach oben|schieben", "middle")}${sonne(830, 700, 30)}
+        <text x="830" y="800" text-anchor="middle" font-size="40" font-weight="bold" fill="${BLAU}">= heller</text>`;
+    }
+    const t = tablet(g, (b, h) => startbildschirm(b, h, navigation(g, b, h)) + `<rect width="${b}" height="210" fill="#3a3f4b"/>
+      ${sonne(34, 150)}<line x1="64" y1="150" x2="${b - 24}" y2="150" stroke="#9aa5b1" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="120" cy="150" r="18" fill="#fff"/>`, { x: 200 });
+    const kx = t.sx + 120, ky = t.sy + 150;
+    return `${t.svg}${pfeil(t.sx + 200, t.y - 40, t.sx + 200, t.sy + 90)}
+      <circle cx="${kx}" cy="${ky}" r="38" fill="none" stroke="${ROT}" stroke-width="7"/>
+      ${pfeil(kx + 40, ky + 70, t.sx + t.sb - 30, ky + 70)}
+      ${schild(830, 470, "Punkt nach|rechts|schieben", "middle")}${sonne(830, 700, 30)}
+      <text x="830" y="800" text-anchor="middle" font-size="40" font-weight="bold" fill="${BLAU}">= heller</text>`;
+  },
+  // Einstellungen finden: Android = von oben herunterwischen, iPad = Zahnrad auf dem Startbildschirm
+  einstFinden(g) {
+    if (g === "ipad") {
+      const t = tablet(g, (b, h) => startbildschirm(b, h, navigation(g, b, h)) +
+        `<rect x="214" y="164" width="76" height="76" rx="18" fill="#d1d1d6"/>${BILDER.zahnradForm(252, 202, 30)}`);
+      const zx = t.sx + 252, zy = t.sy + 202;
+      return `${t.svg}<circle cx="${zx}" cy="${zy}" r="56" fill="none" stroke="${ROT}" stroke-width="9"/>
+        ${pfeil(820, zy, zx + 66, zy)}${schild(800, zy - 76, "Zahnrad|antippen")}`;
+    }
+    const t = tablet(g, (b, h) => {
+      let o = startbildschirm(b, h, navigation(g, b, h)) + `<rect width="${b}" height="210" fill="#3a3f4b"/>`;
+      for (let i = 0; i < 4; i++) o += `<circle cx="${50 + i * 72}" cy="120" r="26" fill="${i === 0 ? "#3a86ff" : "#6b7280"}"/>`;
+      o += `<text x="20" y="40" font-size="22" fill="#fff">10:30</text>` + BILDER.zahnradForm(b - 36, 36, 20, "#fff") +
+           `<rect x="${b / 2 - 30}" y="190" width="60" height="8" rx="4" fill="#aaa"/>`;
+      return o;
+    });
+    const zx = t.sx + t.sb - 36, zy = t.sy + 36;
+    return `${t.svg}${pfeil(t.sx + 120, t.y - 40, t.sx + 120, t.sy + 160)}
+      <circle cx="${zx}" cy="${zy}" r="44" fill="none" stroke="${ROT}" stroke-width="8"/>
+      ${pfeil(840, zy + 90, zx + 40, zy + 20)}${schild(800, zy + 140, "Zahnrad|antippen")}
+      ${schild(150, 560, "1. von oben|nach unten|wischen", "middle")}`;
+  },
+  // Schriftgröße: Schieberegler mit kleinem und großem A
+  schrift(g) {
+    const t = tablet(g, (b, h) => `<rect width="${b}" height="${h}" fill="#fff"/>
+      <text x="${b / 2}" y="60" text-anchor="middle" font-size="28" font-weight="bold" fill="#222">${g === "ipad" ? "Textgröße" : "Schriftgröße"}</text>
+      <rect x="16" y="90" width="${b - 32}" height="120" rx="12" fill="#eef2f6"/>
+      <text x="${b / 2}" y="168" text-anchor="middle" font-size="44" fill="#222">Hallo!</text>
+      <text x="24" y="300" font-size="22" fill="#222">A</text><text x="${b - 54}" y="310" font-size="44" fill="#222">A</text>
+      <line x1="56" y1="292" x2="${b - 66}" y2="292" stroke="#9aa5b1" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="110" cy="292" r="20" fill="#1a73e8" stroke="#fff" stroke-width="4"/>`, { x: 200 });
+    const kx = t.sx + 110, ky = t.sy + 292;
+    return `${t.svg}<circle cx="${kx}" cy="${ky}" r="40" fill="none" stroke="${ROT}" stroke-width="8"/>
+      ${pfeil(kx + 50, ky + 70, t.sx + t.sb - 60, ky + 70)}
+      ${schild(830, 480, "Punkt nach|rechts|schieben", "middle")}
+      <text x="830" y="720" text-anchor="middle" font-size="40" fill="${BLAU}">a</text>
+      ${pfeil(860, 705, 900, 705)}<text x="960" y="725" text-anchor="middle" font-size="80" font-weight="bold" fill="${BLAU}">A</text>`;
+  },
+  // Treppe: jeden Tag eine Stufe – oben wartet der Stern
+  treppe() {
+    let o = "";
+    for (let i = 0; i < 4; i++) {
+      const x = 170 + i * 175, y = 780 - i * 110;
+      o += `<rect x="${x}" y="${y}" width="${740 - i * 175}" height="${110 * (i + 1) - 110 * i}" fill="${["#cfe3f3", "#a9cdea", "#7fb3dd", "#4f93cc"][i]}" stroke="${BLAU}" stroke-width="5"/>`;
+      if (i < 3) o += `<text x="${x + 87}" y="${y + 68}" text-anchor="middle" font-size="38" font-weight="bold" fill="${BLAU}">Tag ${i + 1}</text>`;
+    }
+    // Stern oben
+    const st = [...Array(10)].map((_, i) => { const r = i % 2 ? 34 : 80, w = -Math.PI / 2 + i * Math.PI / 5;
+      return `${780 + Math.cos(w) * r},${370 + Math.sin(w) * r}`; }).join(" ");
+    return `${o}<polygon points="${st}" fill="#ffd166" stroke="#e09f00" stroke-width="6"/>
+      <text x="280" y="420" text-anchor="middle" font-size="44" font-weight="bold" fill="${ROT}">Schritt</text>
+      <text x="280" y="470" text-anchor="middle" font-size="44" font-weight="bold" fill="${ROT}">für Schritt</text>`;
+  },
+  // Geduld: Tablet "denkt nach" (Kreis aus Punkten), Sanduhr und Kaffeetasse
+  geduld(g) {
+    const t = tablet(g, (b, h) => {
+      let o = "";
+      for (let i = 0; i < 8; i++) {
+        const w = i * Math.PI / 4;
+        o += `<circle cx="${b / 2 + Math.cos(w) * 55}" cy="${h / 2 - 30 + Math.sin(w) * 55}" r="14" fill="#457b9d" opacity="${(i + 1) / 8}"/>`;
+      }
+      return o + `<text x="${b / 2}" y="${h / 2 + 90}" text-anchor="middle" font-size="30" fill="#333">Bitte warten …</text>`;
+    }, { x: 200 });
+    return `${t.svg}
+      <g transform="translate(700 330)">
+        <rect x="0" y="0" width="110" height="14" rx="6" fill="${BLAU}"/><rect x="0" y="176" width="110" height="14" rx="6" fill="${BLAU}"/>
+        <path d="M12 14 L98 14 L58 95 L98 176 L12 176 L52 95 Z" fill="#fff" stroke="${BLAU}" stroke-width="6"/>
+        <path d="M30 30 L80 30 L55 80 Z" fill="#ffd166"/><path d="M30 170 L80 170 L55 120 Z" fill="#ffd166"/></g>
+      ${schild(830, 400, "bis 10|zählen")}
+      <g transform="translate(720 620)">
+        <path d="M0 0 h120 v70 a40 40 0 0 1 -40 40 h-40 a40 40 0 0 1 -40 -40 z" fill="#fff" stroke="${BLAU}" stroke-width="7"/>
+        <path d="M120 20 a28 28 0 0 1 0 50" fill="none" stroke="${BLAU}" stroke-width="7"/>
+        <path d="M30 -20 q10 -20 0 -40 M60 -20 q10 -20 0 -40 M90 -20 q10 -20 0 -40" fill="none" stroke="#999" stroke-width="5"/></g>
+      ${schild(880, 790, "Pause ist|erlaubt", "middle")}`;
+  },
+  // Tippen und Wischen: zwei Glas-Flächen mit Finger
+  touch() {
+    const fingerForm = (x, y) => `<g transform="translate(${x} ${y})">
+        <rect x="-34" y="0" width="68" height="190" rx="34" fill="#f1c27d" stroke="#a0703c" stroke-width="4"/>
+        <rect x="-22" y="10" width="44" height="40" rx="16" fill="#fbe3c4" stroke="#a0703c" stroke-width="3"/></g>`;
+    const glas = x => `<rect x="${x}" y="300" width="400" height="480" rx="30" fill="#dceefb" stroke="#2b2d42" stroke-width="10"/>`;
+    return `${glas(110)}${glas(570)}
+      <circle cx="310" cy="520" r="40" fill="none" stroke="${ROT}" stroke-width="6"/>
+      <circle cx="310" cy="520" r="70" fill="none" stroke="${ROT}" stroke-width="4" opacity=".6"/>
+      <circle cx="310" cy="520" r="100" fill="none" stroke="${ROT}" stroke-width="3" opacity=".3"/>
+      ${fingerForm(310, 500)}
+      ${pfeil(770, 720, 770, 400)}${fingerForm(820, 600)}
+      <text x="310" y="860" text-anchor="middle" font-size="50" font-weight="bold" fill="${ROT}">TIPPEN</text>
+      <text x="770" y="860" text-anchor="middle" font-size="50" font-weight="bold" fill="${ROT}">WISCHEN</text>`;
+  },
+  // Lupe: zeigt einen kleinen Knopf ganz groß
+  lupe(cx, cy, inhalt) {
+    return `<circle cx="${cx}" cy="${cy}" r="100" fill="#d8e0ea" stroke="#2b2d42" stroke-width="8"/>${inhalt}
+      <line x1="${cx + 70}" y1="${cy + 70}" x2="${cx + 120}" y2="${cy + 120}" stroke="#2b2d42" stroke-width="18" stroke-linecap="round"/>`;
+  },
+  // Home-Kreis: eine App ist offen, der Kreis unten bringt zur Startseite
+  home(g) {
+    const t = tablet(g, (b, h) => `${statusleiste(b)}<rect x="0" y="44" width="${b}" height="64" fill="#075e54"/>
+      <text x="20" y="86" font-size="28" fill="#fff">Irgendeine App</text>
+      <rect x="20" y="140" width="${b - 40}" height="18" rx="6" fill="#b8c4d2"/><rect x="20" y="176" width="${b - 80}" height="18" rx="6" fill="#b8c4d2"/>
+      ${navigation(g, b, h)}`, { x: 200 });
+    const kx = t.sx + t.sb / 2, ky = t.sy + t.sh - 28;
+    return `${t.svg}<circle cx="${kx}" cy="${ky}" r="40" fill="none" stroke="${ROT}" stroke-width="8"/>
+      <g transform="translate(830 400)" fill="#ffd166" stroke="${BLAU}" stroke-width="7" stroke-linejoin="round">
+        <polygon points="-70,0 0,-60 70,0"/><rect x="-50" y="0" width="100" height="75"/><rect x="-14" y="30" width="28" height="45" fill="${BLAU}"/></g>
+      ${BILDER.lupe(830, 610, `<circle cx="830" cy="610" r="48" fill="none" stroke="#333" stroke-width="14"/>`)}
+      ${pfeil(735, 660, kx + 48, ky - 12)}${schild(830, 790, "Kreis =|Startseite", "middle")}`;
+  },
+  // Zurück-Pfeil: Android unten, iPad oben links in der App
+  pfeilZurueck(g) {
+    const t = tablet(g, (b, h) => `${statusleiste(b)}<rect x="0" y="44" width="${b}" height="64" fill="#457b9d"/>
+      ${g === "ipad" ? `<text x="14" y="88" font-size="30" font-weight="bold" fill="#fff">‹ Zurück</text>` : `<text x="20" y="86" font-size="28" fill="#fff">Eine Seite</text>`}
+      <rect x="20" y="140" width="${b - 40}" height="18" rx="6" fill="#b8c4d2"/><rect x="20" y="176" width="${b - 80}" height="18" rx="6" fill="#b8c4d2"/>
+      <rect x="20" y="212" width="${b - 60}" height="18" rx="6" fill="#b8c4d2"/>${navigation(g, b, h)}`, { x: 200 });
+    // Buch als Merkhilfe: eine Seite wird zurückgeblättert
+    const buch = `<g transform="translate(830 410) scale(.8)">
+        <path d="M-110 -60 q55 -25 110 0 v150 q-55 -25 -110 0z" fill="#fff" stroke="${BLAU}" stroke-width="7"/>
+        <path d="M110 -60 q-55 -25 -110 0 v150 q55 -25 110 0z" fill="#fff" stroke="${BLAU}" stroke-width="7"/>
+        <path d="M60 -100 q-60 -40 -110 10" fill="none" stroke="${ROT}" stroke-width="9" marker-end="url(#spitze)"/></g>`;
+    let kx, ky, symbol;
+    if (g === "ipad") {
+      kx = t.sx + 70; ky = t.sy + 78;
+      symbol = `<text x="830" y="625" text-anchor="middle" font-size="42" font-weight="bold" fill="#333">‹ Zurück</text>`;
+      return `${t.svg}<rect x="${t.sx + 4}" y="${ky - 32}" width="140" height="56" rx="12" fill="none" stroke="${ROT}" stroke-width="7"/>
+        ${buch}${BILDER.lupe(830, 610, symbol)}${pfeil(730, 590, kx + 80, ky + 10)}${schild(830, 790, "Pfeil =|zurück", "middle")}`;
+    }
+    kx = t.sx + t.sb / 2 + 81; ky = t.sy + t.sh - 28;
+    symbol = `<polyline points="855,555 800,610 855,665" fill="none" stroke="#333" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `${t.svg}<circle cx="${kx}" cy="${ky}" r="38" fill="none" stroke="${ROT}" stroke-width="8"/>
+      ${buch}${BILDER.lupe(830, 610, symbol)}${pfeil(735, 660, kx + 44, ky - 12)}${schild(830, 790, "Pfeil =|zurück", "middle")}`;
+  },
+  // Zettel zum Ausfüllen (ohne echte Daten!)
+  zettel(g) {
+    const zeilen = ["WLAN-Name:", "WLAN-Passwort:", g === "ipad" ? "Apple-ID (E-Mail):" : "Google (E-Mail):", "E-Mail-Passwort:", "Geheimzahl:"];
+    return `<g transform="rotate(-1 540 560)">
+        <rect x="170" y="280" width="740" height="560" fill="#fff3a8" stroke="#c9a900" stroke-width="5"/>
+        <text x="540" y="350" text-anchor="middle" font-size="48" font-weight="bold" fill="${BLAU}">Mein Tablet</text>
+        ${zeilen.map((z, i) => `<text x="210" y="${440 + i * 82}" font-size="38" fill="${BLAU}">${esc(z)}</text>
+          <line x1="${z.length > 14 ? 560 : 500}" y1="${448 + i * 82}" x2="870" y2="${448 + i * 82}" stroke="${BLAU}" stroke-width="3" stroke-dasharray="10 8"/>`).join("")}
+      </g>
+      <text x="540" y="905" text-anchor="middle" font-size="34" font-weight="bold" fill="${ROT}">Noch keine E-Mail-Adresse? Erst den Helfer fragen.</text>`;
+  },
+  // Gezeichneter Einrichtungs-Bildschirm (Daten aus d, siehe oben)
+  dialog(g, s) {
+    const d = (g === "ipad" && s.ipadD) || s.d, m = d.mark || [];
+    let ziel = null, wisch = false;
+    const t = tablet(g, (b, h) => {
+      let o = `<rect width="${b}" height="${h}" fill="#fff"/>`, y = 26;
+      d.kopf.split("|").forEach(z => { y += 34; o += `<text x="${b / 2}" y="${y}" text-anchor="middle" font-size="28" font-weight="bold" fill="#222">${esc(z)}</text>`; });
+      y += 26;
+      (d.zeilen || []).forEach((z, i) => {
+        const an = m[0] === "z" && m[1] === i;
+        o += `<rect x="16" y="${y}" width="${b - 32}" height="50" rx="10" fill="${an ? "#ffe8a3" : "#eef2f6"}" stroke="${an ? ROT : "#c5cfdb"}" stroke-width="${an ? 4 : 2}"/>
+              <text x="30" y="${y + 34}" font-size="24" fill="#222">${esc(z)}</text>`;
+        if (an) ziel = { x1: 16, y1: y, x2: b - 16, y2: y + 50 };
+        y += 60;
+      });
+      (d.felder || []).forEach((f, i) => {
+        o += `<text x="18" y="${y + 18}" font-size="18" fill="#555">${esc(f.label)}</text>`; y += 26;
+        o += `<rect x="16" y="${y}" width="${b - 32}" height="48" rx="6" fill="#fff" stroke="#457b9d" stroke-width="3"/>
+              <text x="28" y="${y + 32}" font-size="22" fill="#777">${esc(f.wert)}</text>`;
+        if (m[0] === "f" && m[1] === i) {
+          ziel = { x1: 16, y1: y, x2: b - 16, y2: y + 48 };
+          o += `<rect x="12" y="${y - 4}" width="${b - 24}" height="56" rx="8" fill="none" stroke="${ROT}" stroke-width="5"/>`;
+        }
+        y += 62;
+      });
+      const kn = d.knoepfe || [], ky = h - 74;
+      kn.forEach((k, i) => {
+        let x, w;
+        if (d.breit) { x = 16; w = b - 32; }
+        else if (kn.length === 1) { x = b - 176; w = 160; }
+        else { w = (b - 48) / 2; x = i === 0 ? 16 : 32 + w; }
+        const blau = i === kn.length - 1;
+        o += `<rect x="${x}" y="${ky}" width="${w}" height="52" rx="26" fill="${blau ? "#1a73e8" : "#e3e8ee"}"/>
+              <text x="${x + w / 2}" y="${ky + 33}" text-anchor="middle" font-size="${k.length > 12 ? 18 : 22}" font-weight="bold" fill="${blau ? "#fff" : "#1a3a6b"}">${esc(k)}</text>`;
+        if (m[0] === "k" && m[1] === i) {
+          ziel = { x1: x, y1: ky, x2: x + w, y2: ky + 52 };
+          o += `<rect x="${x - 6}" y="${ky - 6}" width="${w + 12}" height="64" rx="32" fill="none" stroke="${ROT}" stroke-width="5"/>`;
+        }
+      });
+      if (m[0] === "wisch") { wisch = true; o += `<rect x="${b / 2 - 60}" y="${h - 22}" width="120" height="8" rx="4" fill="#333"/>`; }
+      return o;
+    });
+    // Pfeil + Beschriftung neben das Ziel: links vom Tablet, wenn das Ziel links liegt, sonst rechts
+    let extra = "", beschriftung = schild(790, 520, d.schild || "");
+    if (ziel) {
+      const cy = t.sy + (ziel.y1 + ziel.y2) / 2, zeilen = (d.schild || "").split("|").length;
+      const y0 = cy - 30 - 46 * (zeilen - 1);
+      if ((ziel.x1 + ziel.x2) / 2 < t.sb / 2 - 40) {
+        extra = pfeil(270, cy, t.sx + ziel.x1 - 14, cy);
+        beschriftung = schild(180, y0, d.schild || "", "middle");
+      } else {
+        extra = pfeil(820, cy, t.sx + ziel.x2 + 14, cy);
+        beschriftung = schild(800, y0, d.schild || "");
+      }
+    }
+    if (wisch) { const mx = t.sx + t.sb / 2; extra = pfeil(mx, t.y + t.h - 50, mx, t.y + t.h - 230) +
+      `<circle cx="${mx}" cy="${t.y + t.h - 40}" r="26" fill="#ffd166" stroke="${ROT}" stroke-width="5"/>`; }
+    return t.svg + extra + beschriftung;
+  },
+  // Fertig eingerichtet: Startbildschirm mit grünem Haken
+  geschafft(g) {
+    const t = tablet(g, (b, h) => startbildschirm(b, h, navigation(g, b, h)));
+    return `${t.svg}<circle cx="880" cy="560" r="110" fill="#1b7f3b"/>
+      <polyline points="825,560 868,605 942,515" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="880" y="730" text-anchor="middle" font-size="48" font-weight="bold" fill="#1b7f3b">Fertig!</text>`;
+  },
+  keineAngst(g) {
+    const t = tablet(g, (b, h) => `<circle cx="${b / 2}" cy="${h / 2 - 20}" r="110" fill="#ffd166" stroke="#e09f00" stroke-width="6"/>
+      <circle cx="${b / 2 - 38}" cy="${h / 2 - 50}" r="13" fill="#333"/><circle cx="${b / 2 + 38}" cy="${h / 2 - 50}" r="13" fill="#333"/>
+      <path d="M${b / 2 - 60} ${h / 2 + 10} q60 60 120 0" fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"/>`);
+    return `${t.svg}${finger(t.sx + t.sb / 2 + 60, t.sy + t.sh - 90)}${schild(790, 560, "Drücken|ist|erlaubt!")}`;
+  },
+  laden(g) {
+    const t = tablet(g, (b, h) => `${statusleiste(b)}${blitz(b / 2, h / 2 - 20, 2.4)}
+      <text x="${b / 2}" y="${h / 2 + 120}" text-anchor="middle" font-size="34" font-weight="bold" fill="#1b7f3b">lädt …</text>`,
+      { x: 230, y: 320, h: 460 });
+    const ux = t.x + t.b / 2, uy = t.y + t.h;
+    return `${t.svg}
+      <rect x="${ux - 16}" y="${uy}" width="32" height="34" rx="6" fill="#444"/>
+      <path d="M${ux} ${uy + 34} C ${ux} 880, 840 880, 840 760" fill="none" stroke="#444" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="840" cy="640" r="120" fill="#fff" stroke="${BLAU}" stroke-width="8"/>
+      <circle cx="800" cy="640" r="16" fill="${BLAU}"/><circle cx="880" cy="640" r="16" fill="${BLAU}"/>
+      <rect x="790" y="700" width="100" height="70" rx="14" fill="#444"/>
+      ${schild(840, 470, "Steckdose", "middle")}`;
+  },
+  akku() {
+    return `${batterie(150, 420, 320, 160, 0.85, "#1b7f3b", "Alles gut")}
+            ${batterie(610, 420, 320, 160, 0.12, ROT, "Aufladen!")}
+            ${blitz(305, 500, 1.3, "#fff")}
+            <text x="540" y="380" text-anchor="middle" font-size="38" fill="${BLAU}">So sieht die kleine Batterie aus (vergrößert):</text>`;
+  },
+  einschalten(g) {
+    const t = tablet(g, () => "", { dunkel: true });
+    const lx = g === "ipad" ? 770 : 790, ly = g === "ipad" ? 520 : 600;
+    return `${t.svg}<circle cx="${t.ein.x}" cy="${t.ein.y}" r="52" fill="none" stroke="${ROT}" stroke-width="9"/>
+      ${pfeil(lx + 40, ly - 60, t.ein.x + 30, t.ein.y + 40)}${schild(lx, ly, "3 Sekunden|gedrückt|halten")}`;
+  },
+  aufwecken(g) {
+    const t = tablet(g, () => "", { dunkel: true });
+    const lx = g === "ipad" ? 770 : 790, ly = g === "ipad" ? 520 : 600;
+    return `${t.svg}<circle cx="${t.ein.x}" cy="${t.ein.y}" r="52" fill="none" stroke="${ROT}" stroke-width="9"/>
+      ${pfeil(lx + 40, ly - 60, t.ein.x + 30, t.ein.y + 40)}${schild(lx, ly, "nur KURZ|drücken")}
+      <text x="540" y="620" text-anchor="middle" font-size="60" fill="#666">z z z</text>`;
+  },
+  entsperren(g) {
+    const t = tablet(g, (b, h) => `<rect width="${b}" height="${h}" fill="#1d3557"/>
+      <text x="${b / 2}" y="150" text-anchor="middle" font-size="80" font-weight="bold" fill="#fff">10:30</text>
+      <text x="${b / 2}" y="195" text-anchor="middle" font-size="26" fill="#fff">Montag</text>
+      ${navigation("ipad", b, h)}`);
+    const mx = t.x + t.b / 2;
+    return `${t.svg}${pfeil(mx, t.y + t.h - 50, mx, t.y + t.h - 230)}
+      <circle cx="${mx}" cy="${t.y + t.h - 40}" r="26" fill="#ffd166" stroke="${ROT}" stroke-width="5"/>
+      ${schild(790, 640, "nach oben|wischen")}`;
+  },
+  geheimzahl(g, s) {
+    // Zahlenfeld auf dem Bildschirm, daneben der Zettel (ohne echte Zahlen!)
+    const t = tablet(g, (b, h) => {
+      let s = `<rect width="${b}" height="${h}" fill="#1d3557"/>
+        <text x="${b / 2}" y="48" text-anchor="middle" font-size="24" fill="#fff">Geheimzahl eingeben</text>`;
+      for (let i = 0; i < 4; i++) s += `<circle cx="${b / 2 - 54 + i * 36}" cy="80" r="9" fill="none" stroke="#fff" stroke-width="3"/>`;
+      const tasten = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""];
+      tasten.forEach((z, i) => {
+        if (!z) return;
+        const kx = b / 2 + (i % 3 - 1) * 88, ky = 150 + Math.floor(i / 3) * 84;
+        s += `<circle cx="${kx}" cy="${ky}" r="34" fill="#355c87"/>
+              <text x="${kx}" y="${ky + 12}" text-anchor="middle" font-size="34" fill="#fff">${z}</text>`;
+      });
+      return s;
+    });
+    return `${t.svg}
+      <g transform="rotate(4 900 540)">
+        <rect x="770" y="420" width="260" height="230" fill="#fff3a8" stroke="#c9a900" stroke-width="4"/>
+        <text x="900" y="480" text-anchor="middle" font-size="34" font-weight="bold" fill="${BLAU}">Mein Tablet</text>
+        <text x="900" y="530" text-anchor="middle" font-size="30" fill="${BLAU}">Geheimzahl:</text>
+        <text x="900" y="600" text-anchor="middle" font-size="46" fill="${BLAU}">_ _ _ _</text>
+      </g>
+      ${schild(900, 740, s?.schild || "Kein Zettel?|Ihren Helfer|fragen", "middle")}`;
+  },
+  knoepfe(g) {
+    if (g === "ipad") {
+      // Zwei iPad-Arten nebeneinander: mit rundem Knopf / ohne Knopf (nur Strich)
+      const teil = (x, mitKnopf) => `
+        <rect x="${x}" y="360" width="390" height="400" rx="40" fill="#2b2d42"/>
+        <rect x="${x + 24}" y="360" width="342" height="${mitKnopf ? 290 : 376}" fill="#e9f1f7"/>
+        ${mitKnopf
+          ? `<circle cx="${x + 195}" cy="705" r="34" fill="#2b2d42" stroke="#aab" stroke-width="5"/>${finger(x + 195, 705)}`
+          : `<rect x="${x + 135}" y="712" width="120" height="10" rx="5" fill="#333"/>${pfeil(x + 195, 700, x + 195, 520)}
+             <circle cx="${x + 195}" cy="716" r="24" fill="#ffd166" stroke="${ROT}" stroke-width="5"/>`}
+        <text x="${x + 195}" y="420" text-anchor="middle" font-size="36" font-weight="bold" fill="${BLAU}">${mitKnopf ? "Mit Knopf:" : "Ohne Knopf:"}</text>
+        <text x="${x + 195}" y="470" text-anchor="middle" font-size="34" fill="${BLAU}">${mitKnopf ? "drücken" : "nach oben wischen"}</text>
+        <text x="${x + 195}" y="830" text-anchor="middle" font-size="44" font-weight="bold" fill="${ROT}">= ANFANG</text>`;
+      return `<text x="540" y="320" text-anchor="middle" font-size="36" fill="${BLAU}">Unten am iPad – eine von beiden Arten:</text>
+        ${teil(110, true)}${teil(580, false)}`;
+    }
+    // Android: die Leiste unten, stark vergrößert, jeder Knopf beschriftet
+    const y = 520;
+    return `<text x="540" y="330" text-anchor="middle" font-size="36" fill="${BLAU}">Ganz unten am Bildschirm (vergrößert):</text>
+      <rect x="80" y="${y - 130}" width="920" height="260" rx="40" fill="#d8e0ea" stroke="#2b2d42" stroke-width="8"/>
+      <g stroke="#333" stroke-width="12" fill="none" stroke-linecap="round">
+        <line x1="225" y1="${y - 45}" x2="225" y2="${y + 45}"/><line x1="270" y1="${y - 45}" x2="270" y2="${y + 45}"/><line x1="315" y1="${y - 45}" x2="315" y2="${y + 45}"/>
+        <circle cx="540" cy="${y}" r="55"/>
+        <polyline points="840,${y - 55} 775,${y} 840,${y + 55}"/></g>
+      <circle cx="540" cy="${y}" r="100" fill="none" stroke="${ROT}" stroke-width="9"/>
+      <circle cx="808" cy="${y}" r="100" fill="none" stroke="${BLAU}" stroke-width="7"/>
+      <text x="270" y="720" text-anchor="middle" font-size="36" fill="#7a8899">Striche:</text>
+      <text x="270" y="765" text-anchor="middle" font-size="36" fill="#7a8899">nicht nötig</text>
+      <text x="540" y="720" text-anchor="middle" font-size="40" font-weight="bold" fill="${ROT}">Kreis:</text>
+      <text x="540" y="770" text-anchor="middle" font-size="44" font-weight="bold" fill="${ROT}">ANFANG</text>
+      <text x="808" y="720" text-anchor="middle" font-size="40" font-weight="bold" fill="${BLAU}">Pfeil:</text>
+      <text x="808" y="770" text-anchor="middle" font-size="44" font-weight="bold" fill="${BLAU}">ZURÜCK</text>
+      <text x="540" y="860" text-anchor="middle" font-size="30" fill="#7a8899">(Die Reihenfolge kann bei Ihnen anders sein.)</text>`;
+  },
+  startbildschirm(g) {
+    const t = tablet(g, (b, h) => startbildschirm(b, h, navigation(g, b, h)));
+    return `${t.svg}<rect x="${t.sx + 12}" y="${t.sy + 52}" width="${t.sb - 24}" height="400" rx="20" fill="none"
+        stroke="${ROT}" stroke-width="7" stroke-dasharray="22 14"/>
+      ${pfeil(800, 600, t.sx + t.sb - 4, 600)}${schild(815, 560, "Programme|(„Apps“)")}`;
+  },
+  zurueck(g) {
+    const t = tablet(g, (b, h) => `${statusleiste(b)}<rect x="0" y="44" width="${b}" height="60" fill="#457b9d"/>
+      <rect x="20" y="130" width="${b - 40}" height="18" rx="6" fill="#b8c4d2"/><rect x="20" y="166" width="${b - 80}" height="18" rx="6" fill="#b8c4d2"/>
+      <rect x="20" y="202" width="${b - 60}" height="18" rx="6" fill="#b8c4d2"/>${navigation(g, b, h)}`);
+    const mx = t.sx + t.sb / 2;
+    const my = g === "ipad" ? t.sy + t.sh - 18 : t.sy + t.sh - 28;
+    const zusatz = g === "ipad" ? pfeil(mx, my - 20, mx, my - 170) : "";
+    return `${t.svg}${finger(mx, my)}${zusatz}${schild(790, 760, g === "ipad" ? "nach oben|wischen" : "hier|tippen")}`;
+  },
+  whatsapp(g) {
+    const t = tablet(g, (b, h) => startbildschirm(b, h, navigation(g, b, h)));
+    const ix = t.sx + 26 + 1 * 94 + 38, iy = t.sy + 64 + 2 * 100 + 38;   // Feld 8 = WhatsApp
+    return `${t.svg}${finger(ix, iy)}${pfeil(790, iy, ix + 75, iy)}${schild(805, iy - 6, "das grüne|Bild")}`;
+  },
+  chat(g) {
+    const t = tablet(g, (b, h) => `${statusleiste(b)}<rect x="0" y="44" width="${b}" height="64" fill="#075e54"/>
+      <polyline points="34,62 20,76 34,90" fill="none" stroke="#fff" stroke-width="5"/>
+      <circle cx="74" cy="76" r="20" fill="#cfd8dc"/><text x="106" y="86" font-size="28" fill="#fff">Familie</text>
+      <rect x="0" y="108" width="${b}" height="${h - 108}" fill="#efe7dd"/>
+      <rect x="16" y="130" width="200" height="54" rx="12" fill="#fff"/><text x="30" y="165" font-size="24" fill="#333">Hallo!</text>
+      <rect x="40" y="210" width="230" height="200" rx="12" fill="#fff"/>
+      <rect x="52" y="222" width="206" height="176" rx="8" fill="#8ecae6"/>
+      <circle cx="220" cy="258" r="20" fill="#ffd166"/>
+      <path d="M52 398 L120 300 L170 360 L205 320 L258 398 Z" fill="#2a9d8f"/>`);
+    return `${t.svg}${finger(t.sx + 155, t.sy + 310)}${schild(790, 620, "Bild|antippen")}
+      ${pfeil(t.sx + 40, t.sy - 40, t.sx + 30, t.sy + 50)}<text x="${t.sx - 10}" y="${t.sy - 60}" font-size="36" font-weight="bold" fill="${ROT}">zurück</text>`;
+  },
+  schlafen(g) {
+    const t = tablet(g, (b, h) => `<path d="M${b / 2 + 30} ${h / 2 - 70} a 70 70 0 1 0 50 110 a 55 55 0 1 1 -50 -110z" fill="#ffd166"/>`, { dunkel: true });
+    const lx = g === "ipad" ? 770 : 790, ly = g === "ipad" ? 520 : 600;
+    return `${t.svg}<circle cx="${t.ein.x}" cy="${t.ein.y}" r="52" fill="none" stroke="${ROT}" stroke-width="9"/>
+      ${pfeil(lx + 40, ly - 60, t.ein.x + 30, t.ein.y + 40)}${schild(lx, ly, "KURZ|drücken")}
+      ${blitz(160, 760, 1.6)}<text x="160" y="860" text-anchor="middle" font-size="34" font-weight="bold" fill="${BLAU}">abends</text>
+      <text x="160" y="900" text-anchor="middle" font-size="34" font-weight="bold" fill="${BLAU}">laden</text>`;
+  }
+};
+
+// =====================================================================
+//  D) Eine ganze Karte zusammensetzen (Kopf, Titel, Bild, Text)
+// =====================================================================
+function karteSVG(nr, g) {
+  const s = SCHRITTE[nr];
+  const zeilen = (s[g] || s.text).split("|");
+  const textZeilen = zeilen.map((z, i) =>
+    `<text x="540" y="${1010 + i * 72}" text-anchor="middle" font-size="54" fill="${BLAU}">${esc(z)}</text>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350"
+      role="img" aria-label="${esc(s.titel + ". " + zeilen.join(" "))}" font-family="Arial, Helvetica, sans-serif">
+    <defs><marker id="spitze" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="${ROT}"/></marker></defs>
+    <rect width="1080" height="1350" fill="#ffffff"/>
+    <rect width="1080" height="120" fill="${BLAU}"/>
+    <text x="50" y="78" font-size="46" font-weight="bold" fill="#fff">Schritt ${nr + 1} von ${SCHRITTE.length}</text>
+    <text x="1030" y="78" text-anchor="end" font-size="38" fill="#ffd166">${SERIEN[serie].kurz} · ${g === "ipad" ? "iPad" : "Android"}</text>
+    <text x="540" y="225" text-anchor="middle" font-size="76" font-weight="bold" fill="${BLAU}">${esc(s.titel)}</text>
+    ${BILDER[(g === "ipad" && s.bildIpad) || s.bild](g, s)}
+    <rect x="40" y="930" width="1000" height="330" rx="28" fill="#fff7e0" stroke="#ffb703" stroke-width="4"/>
+    ${textZeilen}
+    <text x="540" y="1315" text-anchor="middle" font-size="30" fill="#7a8899">Senioren-Hilfe per WhatsApp</text>
+  </svg>`;
+}
+
+// =====================================================================
+//  E) Bedienung der Seite
+// =====================================================================
+const $ = id => document.getElementById(id);
+let geraet = null;
+
+let serieGewaehlt = null;
+
+// Auswahl merken, Knöpfe markieren – und wenn beides gewählt ist: Bilder erzeugen
+function merken(name, wert) { try { localStorage.setItem(name, wert); } catch (e) {} }
+function aktualisiere() {
+  document.querySelectorAll("[data-geraet]").forEach(k => {
+    const an = k.dataset.geraet === geraet; k.classList.toggle("haupt", an); k.setAttribute("aria-pressed", an);
+  });
+  document.querySelectorAll("[data-serie]").forEach(k => {
+    const an = k.dataset.serie === serieGewaehlt; k.classList.toggle("haupt", an); k.setAttribute("aria-pressed", an);
+  });
+  if (!geraet || !serieGewaehlt) return;
+  serie = serieGewaehlt;
+  SCHRITTE = schritteFuer(serie, geraet);
+  $("bereichBilder").hidden = false;
+  bilderVorbereiten();
+}
+function waehleGeraet(g) { geraet = g; merken("tablethilfe-geraet", g); aktualisiere(); }
+function waehleSerie(se) { serieGewaehlt = se; merken("tablethilfe-serie", se); aktualisiere(); }
+document.querySelectorAll("[data-geraet]").forEach(k => k.onclick = () => waehleGeraet(k.dataset.geraet));
+document.querySelectorAll("[data-serie]").forEach(k => k.onclick = () => waehleSerie(k.dataset.serie));
+
+// ---------- Helfer: Karten in PNG-Bilder umwandeln und teilen ----------
+let pngDateien = [];   // fertige Bilder (werden beim Öffnen vorbereitet)
+
+// SVG -> PNG: Das SVG wird in ein unsichtbares "Zeichenbrett" (Canvas) gemalt und als Bild gespeichert.
+function svgZuPng(svgText) {
+  return new Promise((fertig, fehler) => {
+    const bild = new Image();
+    bild.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 1080; c.height = 1350;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(bild, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? fertig(b) : fehler(new Error("Bild konnte nicht erstellt werden")), "image/png");
+    };
+    bild.onerror = () => fehler(new Error("Zeichnung konnte nicht geladen werden"));
+    bild.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+  });
+}
+const dateiname = i => `tablet-${geraet}-${serie}-${String(i + 1).padStart(2, "0")}-${SCHRITTE[i].id}.png`;
+
+let laufNr = 0;   // falls schnell umgeschaltet wird: nur der letzte Durchlauf zählt
+async function bilderVorbereiten() {
+  const lauf = ++laufNr;
+  const knopf = $("alleTeilen");
+  knopf.disabled = true; knopf.textContent = "Bilder werden vorbereitet …";
+  // Vorschau aller Bilder
+  $("raster").innerHTML = SCHRITTE.map((s, i) =>
+    `<figure>${karteSVG(i, geraet)}<button class="knopf" data-nr="${i}" disabled>Bild ${i + 1} teilen</button></figure>`).join("");
+  // Bilder vorab erzeugen (dann klappt das Teilen sofort beim Antippen – wichtig fürs iPhone)
+  try {
+    const dateien = [];
+    for (let i = 0; i < SCHRITTE.length; i++) {
+      const blob = await svgZuPng(karteSVG(i, geraet));
+      dateien.push(new File([blob], dateiname(i), { type: "image/png" }));
+    }
+    if (lauf !== laufNr) return;
+    pngDateien = dateien;
+    knopf.disabled = false;
+    knopf.textContent = `Alle ${SCHRITTE.length} Bilder teilen (WhatsApp)`;
+    $("raster").querySelectorAll("[data-nr]").forEach(k => {
+      k.disabled = false;
+      k.onclick = () => teilen([pngDateien[+k.dataset.nr]]);
+    });
+  } catch (e) {
+    knopf.textContent = "Leider ging das nicht: " + e.message;
+  }
+}
+$("alleTeilen").onclick = () => teilen(pngDateien);
+
+// Teilen: am Handy öffnet sich die Auswahl (WhatsApp usw.), am Laptop wird gespeichert.
+async function teilen(dateien) {
+  dateien = dateien.filter(Boolean);
+  if (!dateien.length) return;
+  if (navigator.canShare && navigator.canShare({ files: dateien })) {
+    try { await navigator.share({ files: dateien }); return; }
+    catch (e) { if (e.name === "AbortError") return; }   // Abbrechen gedrückt -> nichts tun
+  }
+  // Kein Teilen möglich -> Bilder herunterladen
+  dateien.forEach((d, i) => setTimeout(() => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(d); a.download = d.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, i * 400));
+}
+
+// ---------- Start: zuletzt gewählte Einstellungen wieder einstellen ----------
+(function start() {
+  const lies = n => { try { return localStorage.getItem(n); } catch (e) { return null; } };
+  const g = lies("tablethilfe-geraet"), se = lies("tablethilfe-serie");
+  if (GERAETE_NAME[g]) geraet = g;
+  if (SERIEN[se]) serieGewaehlt = se;
+  aktualisiere();
+})();
+</script>
+</body>
+</html>
