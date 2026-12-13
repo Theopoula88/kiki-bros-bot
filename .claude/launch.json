@@ -98,6 +98,18 @@
         "sen-ki-solution/vorschau-server.ps1"
       ],
       "port": 5189
+    },
+    {
+      "name": "senioren-hilfe",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "senioren-hilfe/vorschau-server.ps1"
+      ],
+      "port": 5191
     }
   ]
 }
