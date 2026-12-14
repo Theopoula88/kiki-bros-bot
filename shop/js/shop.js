@@ -119,7 +119,7 @@ function rahmenEinbauen() {
       <div class="innen">
         <div>
           <h4>🍭 kiki.bros.bot</h4>
-          <p class="klein-grau">Familienbetrieb: Genähtes, digitale Spiele, Planer und kleine Glücksmomente, gemacht mit viel Liebe von Kiki, Joti, Mick, Biskoti, Joanna, Percy und Tea.</p>
+          <p class="klein-grau">Familienbetrieb: Genähtes, digitale Spiele, Planer und kleine Glücksmomente, gemacht mit viel Liebe von Kiki, Joti, Mick, Biskoti, Joanna, Alfi, Percy und Tea.</p>
           <a href="${SHOP.instagram}" target="_blank" rel="noopener">📸 Folge uns auf Instagram</a>
         </div>
         <div>
