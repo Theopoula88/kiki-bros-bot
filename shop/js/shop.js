@@ -6,10 +6,9 @@
    ===================================================================== */
 
 const SPEICHER = 'kikiWarenkorb';
-const euro = (n) => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
-const steuerText = () => SHOP.kleinunternehmer
-  ? 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.'
-  : 'inkl. gesetzl. MwSt.';
+const ORTE = { de: 'de-DE', en: 'en-IE', el: 'el-GR' };
+const euro = (n) => n.toLocaleString(ORTE[SPRACHE] || 'de-DE', { style: 'currency', currency: 'EUR' });
+const steuerText = () => t(SHOP.kleinunternehmer ? 'steuerKlein' : 'steuerMwst');
 // Schützt vor kaputtem HTML, wenn Texte Sonderzeichen enthalten
 // Rundes Kopf-Bild der Kachel, sonst das Icon
 const katBild = (k) => (k.bild ? `<img src="${k.bild}" alt="">` : k.icon);
@@ -46,7 +45,7 @@ function inDenKorb(id, motiv) {
   korbSpeichern(korb);
   const p = PRODUKTE.find((x) => x.id === id);
   const m = motivVon(motiv);
-  toast(`🍭 „${p.name}“${m ? ` mit ${m.name}` : ''} ist in den Korb gehüpft!`);
+  toast(t('toast', produktName(p), m ? motivName(m) : ''));
 }
 function mengeAendern(schluessel, plus) {
   let korb = korbLesen();
@@ -76,8 +75,8 @@ function versandKosten() {
 }
 const gesamtSumme = () => korbSumme() + versandKosten();
 function versandText() {
-  if (!hatVersandware()) return '0,00 € (digital)';
-  return versandKosten() === 0 ? 'gratis 🎉' : euro(versandKosten());
+  if (!hatVersandware()) return `${euro(0)} (${t('digital')})`;
+  return versandKosten() === 0 ? t('versandGratis') : euro(versandKosten());
 }
 function korbZahlZeigen(huepfen) {
   const el = document.querySelector('.korb-zahl');
@@ -102,15 +101,23 @@ function toast(text) {
 function rahmenEinbauen() {
   const seite = document.body.dataset.seite;
   const aktiv = (s) => (s === seite ? ' aria-current="page"' : '');
+  // Hauptbereich bekommt ein Sprungziel für „Zum Inhalt springen“
+  const haupt = document.querySelector('main');
+  if (haupt && !haupt.id) haupt.id = 'inhalt';
   const kopf = `
-    ${SHOP.testmodus ? '<div class="testband">🧪 Testmodus, hier wird noch nichts wirklich verkauft</div>' : ''}
+    <a class="sprunglink" href="#${haupt ? haupt.id : 'inhalt'}">${t('sprunglink')}</a>
+    ${SHOP.testmodus ? `<div class="testband">${t('testband')}</div>` : ''}
     <header class="kopf">
       <div class="innen">
         <a class="logo" href="index.html"><span>🍭</span> kiki.bros.bot</a>
-        <nav class="navi" aria-label="Hauptmenü">
-          <a href="index.html#shop"${aktiv('start')}>Shop</a>
-          <a class="nur-gross" href="index.html#familie">Über uns</a>
-          <a class="korb-knopf" href="warenkorb.html"${aktiv('warenkorb')} aria-label="Warenkorb">🛒 Korb<span class="korb-zahl" hidden>0</span></a>
+        <nav class="navi" aria-label="${t('hauptmenue')}">
+          <a href="index.html#shop"${aktiv('start')}>${t('shop')}</a>
+          <a class="nur-gross" href="index.html#familie">${t('ueberUns')}</a>
+          <a class="korb-knopf" href="warenkorb.html"${aktiv('warenkorb')} aria-label="${t('warenkorb')}">🛒 ${t('korb')}<span class="korb-zahl" hidden>0</span></a>
+          ${'speechSynthesis' in window ? `<button type="button" class="vorlese-knopf" aria-pressed="false" aria-label="${t('vorlesen')}" title="${t('vorlesenTipp')}"><span aria-hidden="true">🔊</span></button>` : ''}
+          <div class="sprachen" role="group" aria-label="${t('sprachwahl')}">
+            ${SPRACHEN.map((s) => `<button type="button" data-sprache="${s.id}" lang="${s.id}" aria-label="${s.name}" title="${s.name}" aria-pressed="${s.id === SPRACHE}">${FAHNEN[s.id]}</button>`).join('')}
+          </div>
         </nav>
       </div>
     </header>`;
@@ -119,47 +126,98 @@ function rahmenEinbauen() {
       <div class="innen">
         <div>
           <h4>🍭 kiki.bros.bot</h4>
-          <p class="klein-grau">Familienbetrieb: Genähtes, digitale Spiele, Planer und kleine Glücksmomente, gemacht mit viel Liebe von Kiki, Joti, Mick, Biskoti, Joanna, Alfi, Percy und Tea.</p>
-          <a href="${SHOP.instagram}" target="_blank" rel="noopener">📸 Folge uns auf Instagram</a>
+          <p class="klein-grau">${t('fussText')}</p>
+          <a href="${SHOP.instagram}" target="_blank" rel="noopener">${t('insta')}</a>
         </div>
         <div>
-          <h4>Shop</h4>
+          <h4>${t('shop')}</h4>
           <ul>
-            <li><a href="index.html#shop">Alle Kacheln</a></li>
-            <li><a href="warenkorb.html">Warenkorb</a></li>
-            <li><a href="index.html#familie">Über uns</a></li>
+            <li><a href="index.html#shop">${t('alleKacheln')}</a></li>
+            <li><a href="warenkorb.html">${t('warenkorb')}</a></li>
+            <li><a href="index.html#familie">${t('ueberUns')}</a></li>
           </ul>
         </div>
         <div>
-          <h4>Rechtliches</h4>
+          <h4>${t('rechtliches')}</h4>
           <ul>
-            <li><a href="impressum.html">Impressum</a></li>
-            <li><a href="datenschutz.html">Datenschutz</a></li>
-            <li><a href="agb.html">AGB</a></li>
-            <li><a href="widerruf.html">Widerrufsbelehrung</a></li>
+            <li><a href="impressum.html">${t('impressum')}</a></li>
+            <li><a href="datenschutz.html">${t('datenschutz')}</a></li>
+            <li><a href="agb.html">${t('agb')}</a></li>
+            <li><a href="widerruf.html">${t('widerrufsbelehrung')}</a></li>
           </ul>
-          <a class="widerruf-knopf" href="widerruf.html#widerrufen">↩️ Vertrag widerrufen</a>
+          <a class="widerruf-knopf" href="widerruf.html#widerrufen">${t('widerrufKnopf')}</a>
         </div>
-        <p class="unterzeile">© ${new Date().getFullYear()} kiki.bros.bot · mit 💜 gebacken</p>
+        <p class="unterzeile">© ${new Date().getFullYear()} kiki.bros.bot · ${t('gebacken')}</p>
       </div>
     </footer>`;
   document.body.insertAdjacentHTML('afterbegin', kopf);
   document.body.insertAdjacentHTML('beforeend', fuss);
   korbZahlZeigen(false);
+  const vk = document.querySelector('.vorlese-knopf');
+  if (vk) vk.addEventListener('click', () => vorlesenUmschalten(vk));
+  document.querySelector('.sprachen').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sprache]');
+    if (b && b.dataset.sprache !== SPRACHE) spracheWaehlen(b.dataset.sprache);
+  });
 }
+
+/* ---------- Vorlesen ----------
+   Nutzt die eingebaute Vorlesestimme des Browsers (kostenlos, kein Zugangsschlüssel).
+   Liest die ganze Seite oder, falls Text markiert ist, nur die Markierung. */
+const STIMM_SPRACHE = { de: 'de-DE', en: 'en-GB', el: 'el-GR' };
+function vorleseStimme() {
+  const stimmen = speechSynthesis.getVoices();
+  return stimmen.find((v) => v.lang.toLowerCase().replace('_', '-') === STIMM_SPRACHE[SPRACHE].toLowerCase())
+    || stimmen.find((v) => v.lang.toLowerCase().startsWith(SPRACHE)) || null;
+}
+function vorleseKnopfZeigen(knopf, aktiv) {
+  knopf.setAttribute('aria-pressed', aktiv);
+  knopf.setAttribute('aria-label', t(aktiv ? 'vorlesenStopp' : 'vorlesen'));
+  knopf.querySelector('span').textContent = aktiv ? '⏹️' : '🔊';
+}
+function vorlesenUmschalten(knopf) {
+  if (speechSynthesis.speaking || speechSynthesis.pending) {
+    speechSynthesis.cancel();
+    vorleseKnopfZeigen(knopf, false);
+    return;
+  }
+  const stimme = vorleseStimme();
+  if (!stimme && speechSynthesis.getVoices().length) { toast(t('keineStimme')); return; }
+  const markiert = String(getSelection()).trim();
+  const text = markiert || document.querySelector('main').innerText;
+  // Emojis weglassen und in kurze Stücke teilen (lange Texte bricht manche Stimme sonst ab)
+  const stuecke = text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '')
+    .split(/\n+|(?<=[.!?;])\s+/).map((x) => x.trim()).filter((x) => x.length > 1);
+  if (!stuecke.length) return;
+  stuecke.forEach((stueck, i) => {
+    const u = new SpeechSynthesisUtterance(stueck);
+    u.lang = STIMM_SPRACHE[SPRACHE];
+    if (stimme) u.voice = stimme;
+    u.rate = 0.95;
+    if (i === stuecke.length - 1) u.onend = u.onerror = () => vorleseKnopfZeigen(knopf, false);
+    speechSynthesis.speak(u);
+  });
+  vorleseKnopfZeigen(knopf, true);
+  // Kommt nach 2 Sekunden kein Ton (keine Stimme auf dem Gerät), freundlich Bescheid geben
+  setTimeout(() => {
+    if (!speechSynthesis.speaking && !speechSynthesis.pending) { vorleseKnopfZeigen(knopf, false); toast(t('keineStimme')); }
+  }, 2000);
+}
+// Beim Verlassen der Seite das Vorlesen beenden
+addEventListener('pagehide', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
 
 /* ---------- Startseite: die 9 Kacheln ---------- */
 function kachelnZeichnen() {
   const ziel = document.getElementById('kacheln');
   if (!ziel) return;
   ziel.innerHTML = KATEGORIEN.map((k) => {
-    const anzahl = PRODUKTE.filter((p) => p.kat === k.id).length;
+    const anzahl = PRODUKTE.filter((p) => p.kat === k.id).length + (k.extra || 0);
     return `
       <a class="kachel farbe-${k.farbe}${anzahl ? '' : ' leer'}" href="kategorie.html?kat=${k.id}">
-        <span class="anzahl">${anzahl ? anzahl + ' 🍬' : 'bald'}</span>
+        <span class="anzahl">${anzahl ? anzahl + ' 🍬' : t('bald')}</span>
         <span class="icon" aria-hidden="true">${katBild(k)}</span>
-        <h3>${sicher(k.titel)}</h3>
-        <p>${sicher(k.text)}</p>
+        <h3>${sicher(katTitel(k))}</h3>
+        <p>${sicher(katText(k))}</p>
       </a>`;
   }).join('');
 }
@@ -171,49 +229,48 @@ function kategorieZeichnen() {
   const id = new URLSearchParams(location.search).get('kat');
   const kat = KATEGORIEN.find((k) => k.id === id);
   if (!kat) { location.href = 'index.html#shop'; return; }
-  document.title = `${kat.titel}, kiki.bros.bot`;
+  document.title = `${katTitel(kat)}, kiki.bros.bot`;
   const waren = PRODUKTE.filter((p) => p.kat === kat.id);
 
   const karten = waren.map((p) => {
     const gratis = p.preis === 0;
     let knopf;
-    if (p.bald) knopf = '<button class="knopf klein" disabled>Bald erhältlich</button>';
-    else if (gratis) knopf = p.vorschau ? `<a class="knopf klein" href="${p.vorschau}">Kostenlos öffnen</a>` : '';
-    else knopf = `<button class="knopf klein" data-kaufen="${p.id}">In den Korb 🛒</button>`;
+    if (p.bald) knopf = `<button class="knopf klein" disabled>${t('baldErhaeltlich')}</button>`;
+    else if (gratis) knopf = p.vorschau ? `<a class="knopf klein" href="${p.vorschau}">${t('kostenlosOeffnen')}</a>` : '';
+    else knopf = `<button class="knopf klein" data-kaufen="${p.id}">${t('inDenKorb')}</button>`;
     const mot = motiveFuer(p);
     const motivKnoepfe = mot.length && !p.bald ? `
-        <div class="motive" role="radiogroup" aria-label="Motiv aussuchen">
-          <span class="motive-titel">Such dir ein Motiv aus:</span>
-          ${mot.map((m, i) => `<button type="button" class="motiv" role="radio" aria-checked="${i === 0}" data-motiv="${m.id}" title="${sicher(m.name)}">
-            <img src="${m.bild}" alt="${sicher(m.name)}" loading="lazy"></button>`).join('')}
-          <span class="motiv-name">Motiv: <strong>${sicher(mot[0].name)}</strong></span>
+        <div class="motive" role="group" aria-label="${t('motivAussuchen')}">
+          <span class="motive-titel">${t('motivTitel')}</span>
+          ${mot.map((m, i) => `<button type="button" class="motiv" aria-pressed="${i === 0}" data-motiv="${m.id}" title="${sicher(motivName(m))}">
+            <img src="${m.bild}" alt="${sicher(motivName(m))}" loading="lazy"></button>`).join('')}
+          <span class="motiv-name">${t('motiv')}: <strong>${sicher(motivName(mot[0]))}</strong></span>
         </div>` : '';
-    const vorschau = p.vorschau && !gratis ? `<a class="knopf zart klein" href="${p.vorschau}" target="_blank" rel="noopener">Ansehen 👀</a>` : '';
+    const vorschau = p.vorschau && !gratis ? `<a class="knopf zart klein" href="${p.vorschau}" target="_blank" rel="noopener">${t('ansehen')}</a>` : '';
     return `
       <article class="produkt">
-        ${p.bald ? '<span class="etikett">Bald da</span>' : ''}${gratis ? '<span class="etikett gratis">Geschenk</span>' : ''}
+        ${p.bald ? `<span class="etikett">${t('etikettBald')}</span>` : ''}${gratis ? `<span class="etikett gratis">${t('etikettGeschenk')}</span>` : ''}
         <div class="bild" aria-hidden="true">${mot.length ? `<img class="kopf" src="${mot[0].bild}" alt="">` : produktBild(p)}</div>
-        <h3>${sicher(p.name)}</h3>
-        <p>${sicher(p.text)}</p>${motivKnoepfe}
-        <div><span class="preis">${gratis ? 'Gratis' : euro(p.preis)}</span><br>
-          <span class="steuer">${gratis ? '' : steuerText() + (p.versand ? ' Zzgl. Versand, handgemacht.' : ' Digitaler Artikel, kein Versand.')}</span></div>
+        <h3>${sicher(produktName(p))}</h3>
+        <p>${sicher(produktText(p))}</p>${motivKnoepfe}
+        <div><span class="preis">${gratis ? t('gratis') : euro(p.preis)}</span><br>
+          <span class="steuer">${gratis ? '' : steuerText() + t(p.versand ? 'zzglVersand' : 'keinVersand')}</span></div>
         <div class="aktionen">${knopf}${vorschau}</div>
       </article>`;
   }).join('');
 
   ziel.innerHTML = `
-    <a class="zurueck" href="index.html#shop">← zurück zu allen Kacheln</a>
+    <a class="zurueck" href="index.html#shop">${t('zurueckKacheln')}</a>
     <div class="kat-kopf farbe-${kat.farbe}">
       <div class="icon" aria-hidden="true">${katBild(kat)}</div>
-      <h1>${sicher(kat.titel)}</h1>
-      <p>${sicher(kat.text)}</p>
+      <h1>${sicher(katTitel(kat))}</h1>
+      <p>${sicher(katText(kat))}</p>
     </div>
-    ${waren.length ? `<div class="produkte">${karten}</div>` : `
+    ${kat.id === 'werkstatt' && typeof werkstattZeichnen === 'function' ? werkstattZeichnen() + (waren.length ? `<div class="produkte werkstatt-waren">${karten}</div>` : '') : waren.length ? `<div class="produkte">${karten}</div>` : `
       <div class="leer-hinweis">
         <span class="gross">🧁</span>
-        <strong>Hier wird gerade gebacken!</strong><br>
-        Bald gibt es in dieser Kachel etwas Süßes. Schau auf
-        <a href="${SHOP.instagram}" target="_blank" rel="noopener">Instagram</a> vorbei, dort erfährst du es zuerst.
+        <strong>${t('leerTitel')}</strong><br>
+        ${t('leerText', `<a href="${SHOP.instagram}" target="_blank" rel="noopener">Instagram</a>`)}
       </div>`}`;
 
   ziel.addEventListener('click', (e) => {
@@ -221,15 +278,15 @@ function kategorieZeichnen() {
     const mk = e.target.closest('[data-motiv]');
     if (mk) {
       const karte = mk.closest('.produkt');
-      karte.querySelectorAll('[data-motiv]').forEach((x) => x.setAttribute('aria-checked', x === mk));
+      karte.querySelectorAll('[data-motiv]').forEach((x) => x.setAttribute('aria-pressed', x === mk));
       const m = motivVon(mk.dataset.motiv);
       karte.querySelector('.bild img').src = m.bild;
-      karte.querySelector('.motiv-name strong').textContent = m.name;
+      karte.querySelector('.motiv-name strong').textContent = motivName(m);
       return;
     }
     const b = e.target.closest('[data-kaufen]');
     if (b) {
-      const gewaehlt = b.closest('.produkt').querySelector('[data-motiv][aria-checked="true"]');
+      const gewaehlt = b.closest('.produkt').querySelector('[data-motiv][aria-pressed="true"]');
       inDenKorb(b.dataset.kaufen, gewaehlt ? gewaehlt.dataset.motiv : undefined);
     }
   });
@@ -240,42 +297,44 @@ function warenkorbZeichnen() {
   const ziel = document.getElementById('warenkorb');
   if (!ziel) return;
   const pos = korbPositionen();
+  // Unsichtbare Hauptüberschrift für Vorleseprogramme, dann die Schritte
   const schritte = (n) => `
+    <h1 class="nur-vorlesen">${t('warenkorb')}, ${t('schritte')[n - 1]}</h1>
     <div class="schritte">
-      ${['1 · Korb', '2 · Kasse', '3 · Fertig'].map((t, i) => `<span class="schritt${i + 1 === n ? ' aktiv' : ''}">${t}</span>`).join('')}
+      ${t('schritte').map((s, i) => `<span class="schritt${i + 1 === n ? ' aktiv' : ''}">${s}</span>`).join('')}
     </div>`;
 
   if (!pos.length) {
     ziel.innerHTML = `${schritte(1)}
       <div class="leer-hinweis"><span class="gross">🛒</span>
-        <strong>Dein Korb ist noch leer.</strong><br>Such dir in den Kacheln etwas Süßes aus!<br><br>
-        <a class="knopf" href="index.html#shop">Zum Shop 🍭</a></div>`;
+        <strong>${t('korbLeer')}</strong><br>${t('korbLeerText')}<br><br>
+        <a class="knopf" href="index.html#shop">${t('zumShop')}</a></div>`;
     return;
   }
 
   const zeilen = pos.map((z) => `
     <div class="korb-zeile">
       <div class="mini" aria-hidden="true">${motivVon(z.motiv) ? `<img src="${motivVon(z.motiv).bild}" alt="">` : produktBild(z.produkt)}</div>
-      <div><strong>${sicher(z.produkt.name)}</strong>${motivVon(z.motiv) ? `<br><span class="klein-grau">Motiv: ${sicher(motivVon(z.motiv).name)}</span>` : ''}<br><span class="klein-grau">${euro(z.produkt.preis)} pro Stück · ${z.produkt.versand ? '📦 Versand' : '💾 Download'}</span></div>
+      <div><strong>${sicher(produktName(z.produkt))}</strong>${motivVon(z.motiv) ? `<br><span class="klein-grau">${t('motiv')}: ${sicher(motivName(motivVon(z.motiv)))}</span>` : ''}<br><span class="klein-grau">${euro(z.produkt.preis)} ${t('proStueck')} · ${t(z.produkt.versand ? 'versandArt' : 'downloadArt')}</span></div>
       <div class="menge">
-        <button data-menge="-1" data-id="${zeilenSchluessel(z)}" aria-label="Eins weniger">−</button>
+        <button data-menge="-1" data-id="${zeilenSchluessel(z)}" aria-label="${t('weniger')}">−</button>
         <span>${z.menge}</span>
-        <button data-menge="1" data-id="${zeilenSchluessel(z)}" aria-label="Eins mehr">+</button>
+        <button data-menge="1" data-id="${zeilenSchluessel(z)}" aria-label="${t('mehr')}">+</button>
       </div>
       <strong class="zeilen-preis">${euro(z.produkt.preis * z.menge)}</strong>
     </div>`).join('');
 
   ziel.innerHTML = `${schritte(1)}
     <div class="korb-layout">
-      <div class="karte"><h2>Dein Warenkorb 🛒</h2>${zeilen}</div>
+      <div class="karte"><h2>${t('deinKorb')}</h2>${zeilen}</div>
       <div class="karte">
-        <h3>Zusammenfassung</h3>
-        <div class="summe-zeile"><span>Zwischensumme</span><span>${euro(korbSumme())}</span></div>
-        <div class="summe-zeile"><span>Versand</span><span>${versandText()}</span></div>
-        <div class="summe-zeile gesamt"><span>Gesamt</span><span>${euro(gesamtSumme())}</span></div>
-        ${hatVersandware() && SHOP.versandfreiAb ? `<p class="klein-grau">📦 Ab ${euro(SHOP.versandfreiAb)} versandkostenfrei (nur Deutschland)</p>` : ''}
+        <h3>${t('zusammenfassung')}</h3>
+        <div class="summe-zeile"><span>${t('zwischensumme')}</span><span>${euro(korbSumme())}</span></div>
+        <div class="summe-zeile"><span>${t('versand')}</span><span>${versandText()}</span></div>
+        <div class="summe-zeile gesamt"><span>${t('gesamt')}</span><span>${euro(gesamtSumme())}</span></div>
+        ${hatVersandware() && SHOP.versandfreiAb ? `<p class="klein-grau">${t('versandfreiAb', euro(SHOP.versandfreiAb))}</p>` : ''}
         <p class="klein-grau">${steuerText()}</p>
-        <button class="knopf" style="width:100%" id="zur-kasse">Zur Kasse 💖</button>
+        <button class="knopf" style="width:100%" id="zur-kasse">${t('zurKasse')}</button>
       </div>
     </div>`;
 
@@ -286,57 +345,57 @@ function warenkorbZeichnen() {
   };
 
   function kasseZeichnen() {
-    const liste = korbPositionen().map((z) => `<div class="summe-zeile"><span>${z.menge}× ${sicher(z.produkt.name)}${motivVon(z.motiv) ? `, ${sicher(motivVon(z.motiv).name)}` : ''}</span><span>${euro(z.produkt.preis * z.menge)}</span></div>`).join('');
+    const liste = korbPositionen().map((z) => `<div class="summe-zeile"><span>${z.menge}× ${sicher(produktName(z.produkt))}${motivVon(z.motiv) ? `, ${sicher(motivName(motivVon(z.motiv)))}` : ''}</span><span>${euro(z.produkt.preis * z.menge)}</span></div>`).join('');
     ziel.innerHTML = `${schritte(2)}
       <form class="korb-layout formular" id="kasse" novalidate>
         <div class="karte">
-          <h2>Deine Angaben 💌</h2>
-          ${SHOP.testmodus ? '<div class="hinweis-box rosa">🧪 <strong>Testmodus:</strong> Bitte nur erfundene Testdaten eingeben (z. B. „Test Person“, test@example.com). Nichts wird gespeichert oder verschickt.</div>' : ''}
-          <label for="vorname">Vorname *</label>
+          <h2>${t('angaben')}</h2>
+          ${SHOP.testmodus ? `<div class="hinweis-box rosa">${t('testHinweis')}</div>` : ''}
+          <label for="vorname">${t('vorname')}</label>
           <input type="text" id="vorname" required autocomplete="given-name">
-          <label for="nachname">Nachname *</label>
+          <label for="nachname">${t('nachname')}</label>
           <input type="text" id="nachname" required autocomplete="family-name">
-          <label for="mail">E-Mail-Adresse * <span class="klein-grau">(${hatDigitales() ? 'dorthin kommt dein Download-Link' : 'für die Bestellbestätigung'})</span></label>
+          <label for="mail">${t('email')} <span class="klein-grau">(${t(hatDigitales() ? 'emailDownload' : 'emailBestaetigung')})</span></label>
           <input type="email" id="mail" required autocomplete="email">
           ${hatVersandware() ? `
-          <h3 style="margin-top:1.4rem">📦 Lieferadresse</h3>
-          <label for="strasse">Straße und Hausnummer *</label>
+          <h3 style="margin-top:1.4rem">${t('lieferadresse')}</h3>
+          <label for="strasse">${t('strasse')}</label>
           <input type="text" id="strasse" required autocomplete="street-address">
-          <label for="plz">PLZ und Ort *</label>
+          <label for="plz">${t('plz')}</label>
           <input type="text" id="plz" required autocomplete="postal-code">
-          <p class="klein-grau">Wir versenden zurzeit nur innerhalb Deutschlands.</p>` : ''}
+          <p class="klein-grau">${t('nurDeutschland')}</p>` : ''}
 
-          <label>Bezahlart</label>
+          <fieldset class="zahlarten-feld"><legend>${t('bezahlart')}</legend>
           <div class="zahlarten">
             <label class="zahlart"><input type="radio" name="zahlart" value="paypal" checked> 🅿️ PayPal</label>
-            <label class="zahlart"><input type="radio" name="zahlart" value="karte"> 💳 Kredit-/Debitkarte</label>
+            <label class="zahlart"><input type="radio" name="zahlart" value="karte"> 💳 ${t('karte')}</label>
             <label class="zahlart"><input type="radio" name="zahlart" value="klarna"> 🛍️ Klarna</label>
-          </div>
+          </div></fieldset>
           ${SHOP.testmodus ? `
-            <div class="testkarte" aria-label="Beispiel einer Testkarte">
-              <span class="stempel">TESTKARTE</span>
+            <div class="testkarte" role="img" aria-label="${t('testkarteAria')}">
+              <span class="stempel">${t('testkarte')}</span>
               <div class="chip"></div>
               <div class="nummer">4242 4242 4242 4242</div>
               <div class="unten"><span>Kiki Testmaus</span><span>12/34</span></div>
             </div>
-            <p class="klein-grau" style="text-align:center">So sieht später eine Testkarte aus. Im Testmodus wird <strong>nichts</strong> abgebucht, die echte Zahlung übernimmt später ein Zahlungsanbieter (z. B. Stripe oder PayPal).</p>` : ''}
+            <p class="klein-grau" style="text-align:center">${t('testkarteText')}</p>` : ''}
         </div>
         <div class="karte">
-          <h3>Deine Bestellung</h3>
+          <h3>${t('bestellung')}</h3>
           ${liste}
-          <div class="summe-zeile"><span>Versand</span><span>${versandText()}</span></div>
-          <div class="summe-zeile gesamt"><span>Gesamt</span><span>${euro(gesamtSumme())}</span></div>
+          <div class="summe-zeile"><span>${t('versand')}</span><span>${versandText()}</span></div>
+          <div class="summe-zeile gesamt"><span>${t('gesamt')}</span><span>${euro(gesamtSumme())}</span></div>
           <p class="klein-grau">${steuerText()}</p>
 
           <label class="haken"><input type="checkbox" id="agb" required>
-            <span>Ich habe die <a href="agb.html" target="_blank">AGB</a> und die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen und bin einverstanden. *</span></label>
+            <span>${t('agbHaken')}</span></label>
           ${hatDigitales() ? `<label class="haken"><input type="checkbox" id="digital" required>
-            <span>Für die digitalen Artikel: Ich stimme ausdrücklich zu, dass ihr vor Ablauf der Widerrufsfrist mit der Ausführung des Vertrags beginnt (Bereitstellung des Downloads). Mir ist bekannt, dass ich dadurch mein <a href="widerruf.html" target="_blank">Widerrufsrecht</a> für diese Artikel verliere. *</span></label>` : ''}
-          ${hatVersandware() ? '<p class="klein-grau">📦 Für genähte Artikel gilt das 14-tägige Widerrufsrecht ab Erhalt der Ware.</p>' : ''}
+            <span>${t('digitalHaken')}</span></label>` : ''}
+          ${hatVersandware() ? `<p class="klein-grau">${t('genaehtHinweis')}</p>` : ''}
 
-          <button class="knopf" style="width:100%" type="submit">${SHOP.testmodus ? 'Testweise zahlungspflichtig bestellen' : 'Zahlungspflichtig bestellen'}</button>
-          <p class="klein-grau">* Pflichtfeld</p>
-          <button class="knopf zart klein" type="button" id="zurueck-korb">← zurück zum Korb</button>
+          <button class="knopf" style="width:100%" type="submit">${t(SHOP.testmodus ? 'bestellenTest' : 'bestellen')}</button>
+          <p class="klein-grau">${t('pflichtfeld')}</p>
+          <button class="knopf zart klein" type="button" id="zurueck-korb">${t('zurueckKorb')}</button>
         </div>
       </form>`;
     document.getElementById('zurueck-korb').onclick = () => warenkorbZeichnen();
@@ -351,11 +410,11 @@ function warenkorbZeichnen() {
       ziel.innerHTML = `${schritte(3)}
         <div class="karte danke">
           <div class="gross">🎉</div>
-          <h2>Juhuu, danke für deine Testbestellung!</h2>
-          <p>Bestellnummer: <strong>${nummer}</strong></p>
-          <p>Im echten Shop käme jetzt eine E-Mail mit deinem Download-Link.<br>
-          ${SHOP.testmodus ? '<strong>Testmodus:</strong> Es wurde nichts bezahlt und nichts verschickt.' : ''}</p>
-          <a class="knopf" href="index.html#shop">Weiter stöbern 🍭</a>
+          <h2>${t('danke')}</h2>
+          <p>${t('bestellnummer')}: <strong>${nummer}</strong></p>
+          <p>${t('dankeMail')}<br>
+          ${SHOP.testmodus ? t('dankeTest') : ''}</p>
+          <a class="knopf" href="index.html#shop">${t('weiterStoebern')}</a>
         </div>`;
       konfetti();
       scrollTo({ top: 0, behavior: 'smooth' });
@@ -385,14 +444,13 @@ function widerrufEinrichten() {
   form.onsubmit = (e) => {
     e.preventDefault();
     if (!form.checkValidity()) { form.reportValidity(); return; }
-    form.innerHTML = `<div class="hinweis-box rosa">✅ <strong>Widerruf erhalten.</strong> ${SHOP.testmodus
-      ? 'Testmodus: Es wurde nichts verschickt. Später bekommst du hier sofort eine Eingangsbestätigung per E-Mail.'
-      : 'Du erhältst gleich eine Eingangsbestätigung per E-Mail.'}</div>`;
+    form.innerHTML = `<div class="hinweis-box rosa">${t('widerrufErhalten')} ${t(SHOP.testmodus ? 'widerrufTest' : 'widerrufEcht')}</div>`;
   };
 }
 
 /* ---------- Start ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+  seiteUebersetzen();
   rahmenEinbauen();
   kachelnZeichnen();
   kategorieZeichnen();

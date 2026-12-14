@@ -17,9 +17,9 @@
   --aqua-hell: #e8fbfd;
   --creme: #fcfbff;
   --text: #45386a;
-  --text-leise: #76699a;
-  --akzent-dunkel: #7c55c4;  /* dunkles Flieder für Preise & Links */
-  --tuerkis-dunkel: #129a9a;
+  --text-leise: #665a8a;     /* dunkel genug für gute Lesbarkeit (Kontrast ≥ 4,5:1) */
+  --akzent-dunkel: #7049b8;  /* dunkles Flieder für Preise, Links, Knöpfe (Kontrast ≥ 4,5:1) */
+  --tuerkis-dunkel: #0a6f6f; /* dunkles Türkis (Kontrast ≥ 4,5:1) */
   --rund: 26px;
   --schatten: 0 10px 30px rgba(124, 85, 196, .16);
   --schrift: ui-rounded, "SF Pro Rounded", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
@@ -64,7 +64,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 .korb-knopf { position: relative; background: var(--flieder-hell); }
 .korb-zahl {
   position: absolute; top: -6px; right: -6px;
-  background: var(--flieder); color: #fff; font-size: .75rem; font-weight: 800;
+  background: var(--akzent-dunkel); color: #fff; font-size: .75rem; font-weight: 800;
   min-width: 22px; height: 22px; border-radius: 999px;
   display: grid; place-items: center; padding: 0 5px;
   border: 2px solid #fff;
@@ -77,7 +77,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 .testband {
   background: var(--flieder-hell);
   text-align: center; font-weight: 700; font-size: .9rem; padding: .35rem 1rem;
-  color: #7c55c4;
+  color: var(--akzent-dunkel);
 }
 
 /* ---------- Knöpfe ---------- */
@@ -86,12 +86,12 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
   border: 0; cursor: pointer; text-decoration: none;
   font: inherit; font-weight: 800; font-size: 1rem;
   padding: .8rem 1.5rem; border-radius: 999px;
-  background: linear-gradient(135deg, var(--flieder), var(--tuerkis));
-  color: #fff; box-shadow: 0 6px 0 #9468d1, var(--schatten);
+  background: linear-gradient(135deg, var(--akzent-dunkel), var(--tuerkis-dunkel));
+  color: #fff; box-shadow: 0 6px 0 #573893, var(--schatten);
   transition: transform .15s, box-shadow .15s;
 }
 .knopf:hover { transform: translateY(-2px); }
-.knopf:active { transform: translateY(4px); box-shadow: 0 2px 0 #9468d1; }
+.knopf:active { transform: translateY(4px); box-shadow: 0 2px 0 #573893; }
 .knopf.zart { background: #fff; color: var(--text); box-shadow: 0 5px 0 var(--lavendel-hell), var(--schatten); border: 2px solid var(--lavendel-hell); }
 .knopf.klein { padding: .5rem 1rem; font-size: .9rem; }
 .knopf[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
@@ -101,7 +101,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 .hero .innen { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2.5rem; align-items: center; }
 .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 900; }
 .hero h1 .bunt {
-  background: linear-gradient(90deg, var(--flieder), var(--lavendel), var(--tuerkis));
+  background: linear-gradient(90deg, var(--akzent-dunkel), #8a5fd0, var(--tuerkis-dunkel));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .hero p { font-size: 1.15rem; color: var(--text-leise); max-width: 34rem; }
@@ -116,7 +116,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
   position: absolute; background: #fff; border-radius: 999px; padding: .45rem .9rem;
   font-weight: 800; box-shadow: var(--schatten); font-size: .95rem;
 }
-.hero-bild .s1 { top: 8%; left: -6%; transform: rotate(-8deg); color: #7c55c4; }
+.hero-bild .s1 { top: 8%; left: -6%; transform: rotate(-8deg); color: var(--akzent-dunkel); }
 .hero-bild .s2 { bottom: 10%; right: -4%; transform: rotate(6deg); color: var(--tuerkis-dunkel); }
 @keyframes schweben { 50% { transform: translateY(-12px) rotate(1deg); } }
 
@@ -199,10 +199,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 .produkt .steuer { font-size: .75rem; color: var(--text-leise); }
 .produkt .aktionen { display: flex; gap: .5rem; flex-wrap: wrap; }
 .etikett {
-  position: absolute; top: 1rem; left: 1rem; background: var(--lavendel); color: #fff;
+  position: absolute; top: 1rem; left: 1rem; background: var(--akzent-dunkel); color: #fff;
   font-size: .75rem; font-weight: 800; padding: .2rem .7rem; border-radius: 999px;
 }
-.etikett.gratis { background: var(--minze); }
+.etikett.gratis { background: var(--tuerkis-dunkel); }
 .leer-hinweis {
   text-align: center; padding: 3rem 1rem; background: #fff; border-radius: var(--rund);
   box-shadow: var(--schatten); font-size: 1.1rem;
@@ -212,7 +212,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 /* ---------- Warenkorb & Kasse ---------- */
 .schritte { display: flex; justify-content: center; gap: .5rem; margin: 1.5rem 0; flex-wrap: wrap; }
 .schritt { padding: .4rem 1rem; border-radius: 999px; background: #fff; font-weight: 700; color: var(--text-leise); }
-.schritt.aktiv { background: var(--flieder); color: #fff; }
+.schritt.aktiv { background: var(--akzent-dunkel); color: #fff; }
 .korb-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; }
 .karte { background: #fff; border-radius: var(--rund); padding: 1.5rem; box-shadow: var(--schatten); }
 .korb-zeile { display: grid; grid-template-columns: 60px 1fr auto auto; gap: 1rem; align-items: center;
@@ -294,7 +294,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 
 /* ---------- Handy & Tablet ---------- */
 @media (max-width: 860px) {
-  .hero .innen, .familie, .korb-layout, .macherin { grid-template-columns: 1fr; }
+  .hero .innen, .familie, .korb-layout, .macherin { grid-template-columns: minmax(0, 1fr); }
   .hero-bild { max-width: 420px; margin: 0 auto; }
   .macherin img { max-width: 220px; margin: 0 auto; }
   .macherin.percy { grid-template-columns: 1fr; }
@@ -314,6 +314,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
 }
 
 /* =====================================================================
@@ -459,6 +460,59 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
   border: 3px solid #fff; background: #fff; box-shadow: 0 2px 8px rgba(69,56,106,.15); transition: transform .2s, box-shadow .2s; }
 .motiv img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .motiv:hover { transform: scale(1.1); }
-.motiv[aria-checked="true"] { border-color: var(--flieder); box-shadow: 0 0 0 3px var(--tuerkis); transform: scale(1.1); }
+.motiv[aria-pressed="true"] { border-color: var(--flieder); box-shadow: 0 0 0 3px var(--tuerkis); transform: scale(1.1); }
 .motiv:focus-visible { outline: 3px solid var(--akzent-dunkel); outline-offset: 2px; }
 .motiv-name { width: 100%; font-size: .85rem; color: var(--text-leise); }
+
+/* Sprachumschalter: drei kleine Fahnen oben im Kopf */
+.sprachen { display: flex; gap: .3rem; margin-left: .3rem; }
+.sprachen button { width: 34px; height: 24px; padding: 0; border: 2px solid #fff; border-radius: 6px; overflow: hidden;
+  cursor: pointer; background: #fff; box-shadow: 0 1px 5px rgba(69,56,106,.18); opacity: .7; transition: transform .2s, opacity .2s; }
+.sprachen button svg { width: 100%; height: 100%; display: block; }
+.sprachen button:hover { opacity: 1; transform: translateY(-1px); }
+.sprachen button[aria-pressed="true"] { opacity: 1; border-color: var(--flieder); box-shadow: 0 0 0 2px var(--tuerkis); }
+.sprachen button:focus-visible { outline: 3px solid var(--akzent-dunkel); outline-offset: 2px; }
+@media (max-width: 600px) { .sprachen button { width: 28px; height: 20px; } }
+
+/* ===== Handy & Tablet: nichts darf seitlich herausragen, alles gut antippbar ===== */
+html, body { overflow-x: clip; }            /* Sicherheitsnetz für schräg gestellte Bilder */
+img, svg { max-width: 100%; }
+.figur { min-width: 0; }
+.figur > div { min-width: 0; overflow-wrap: anywhere; }
+/* Fußbereich-Links: größere Fläche zum Antippen */
+.fuss li a, .fuss .innen > div > a { display: inline-block; padding: .35rem 0; }
+/* Fahnen: unsichtbar vergrößerte Tippfläche */
+.sprachen button { position: relative; }
+.sprachen button::after { content: ''; position: absolute; inset: -8px -4px; }
+@media (max-width: 420px) {
+  .figuren { gap: .5rem; }
+  .figur { padding: .55rem .6rem; gap: .5rem; }
+  .figur img { width: 46px; height: 46px; }
+  .figur span { font-size: .8rem; }
+}
+
+/* ===== Barrierefreiheit ===== */
+/* Deutlich sichtbarer Rahmen, wenn man mit der Tastatur (Tab-Taste) unterwegs ist */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, .kachel:focus-visible {
+  outline: 3px solid var(--akzent-dunkel); outline-offset: 3px; border-radius: 8px; }
+/* „Zum Inhalt springen“: erscheint nur bei Tastaturbedienung ganz oben */
+.sprunglink { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--akzent-dunkel); color: #fff;
+  padding: .7rem 1.2rem; border-radius: 0 0 14px 14px; font-weight: 800; text-decoration: none; transition: top .2s; }
+.sprunglink:focus { top: 0; }
+/* Bezahlart als Gruppe mit Überschrift (für Vorleseprogramme) */
+.zahlarten-feld { border: 0; padding: 0; margin: 1rem 0 0; }
+.zahlarten-feld legend { font-weight: 700; margin-bottom: .4rem; padding: 0; }
+/* Nur für Vorleseprogramme sichtbar */
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Vorlese-Knopf neben den Fahnen */
+.vorlese-knopf { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--lavendel-hell); background: #fff;
+  cursor: pointer; font-size: 1.05rem; display: grid; place-items: center; box-shadow: 0 1px 5px rgba(69,56,106,.18); margin-left: .2rem; }
+.vorlese-knopf:hover { background: var(--flieder-hell); }
+.vorlese-knopf[aria-pressed="true"] { border-color: var(--akzent-dunkel); background: var(--flieder-hell); }
+/* Kikis Spaßwerkstatt */
+.werkstatt-karte h2 { font-size: 1.3rem; margin: .2rem 0; }
+.werkstatt-ausgabe { min-height: 4.5em; font-size: 1.08rem; line-height: 1.5; background: var(--flieder-hell); border-radius: 16px; padding: .8rem 1rem; }
+.werkstatt-ausgabe.neu { animation: wackeln .4s ease; }
+@keyframes wackeln { 30% { transform: scale(1.03); } 60% { transform: scale(.99); } }
+@media (prefers-reduced-motion: reduce) { .werkstatt-ausgabe.neu { animation: none; } }
+.werkstatt-waren { margin-top: 1.3rem; }
