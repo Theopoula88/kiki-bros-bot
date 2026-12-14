@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mein Shop kiki.bros.bot, Übersicht zum Nachschlagen</title>
+<!--
+  Übersicht über den ganzen Shop zum Nachschlagen (für Tea).
+  Kacheln, Waren und Preise werden direkt aus js/produkte.js gelesen,
+  sind also immer aktuell. Die kleinen Vorschaubilder liegen in druckvorlagen/vorschau.
+  Neues PDF: diese Seite im Browser öffnen
+  und mit Strg + P als PDF speichern.
+-->
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: ui-rounded, "Segoe UI", "Trebuchet MS", system-ui, sans-serif; color: #45386a; font-size: 10.5pt; line-height: 1.45; }
+  @media screen { body { max-width: 190mm; margin: 10mm auto; } }
+  h1 { font-size: 26pt; margin: 0; color: #7049b8; line-height: 1.1; }
+  h1 span { color: #2fc6c6; }
+  h2 { font-size: 16pt; color: #7049b8; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: .6mm solid #e6dcf7; }
+  h3 { margin: 0; font-size: 12.5pt; color: #45386a; }
+  section { margin-bottom: 9mm; }
+  .neue-seite { break-before: page; }
+  .leise { color: #665a8a; }
+  .klein { font-size: 9pt; }
+
+  .titel { display: flex; align-items: center; gap: 6mm; padding: 7mm; border-radius: 6mm;
+    background: linear-gradient(135deg, #f3eafd, #e4fbf3); margin-bottom: 7mm; }
+  .titel img { width: 30mm; height: 30mm; border-radius: 50%; border: 1.5mm solid #fff; box-shadow: 0 0 0 .8mm #cdb4f5; object-fit: cover; }
+
+  .infos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .info { background: #fff; border: .4mm solid #e6dcf7; border-radius: 4mm; padding: 3mm 4mm; }
+  .info b { color: #7049b8; }
+
+  .farben { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.5mm; }
+  .farbe { border-radius: 4mm; overflow: hidden; border: .4mm solid #e6dcf7; break-inside: avoid; }
+  .farbe .feld { height: 11mm; }
+  .farbe p { margin: 0; padding: 2mm 3mm; font-size: 9pt; }
+  .farbe code { font-size: 8.5pt; color: #665a8a; }
+
+  .figuren { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; }
+  .figur { display: flex; gap: 3mm; align-items: center; border: .4mm solid #e6dcf7; border-radius: 4mm; padding: 2.5mm; break-inside: avoid; }
+  .figur img { width: 16mm; height: 16mm; border-radius: 50%; object-fit: cover; flex: none; border: .6mm solid #cdb4f5; }
+  .figur p { margin: 0; font-size: 9pt; }
+
+  .kachel { border: .5mm solid #e6dcf7; border-radius: 5mm; padding: 4mm; margin-bottom: 4mm; }
+  .kachel-kopf { break-after: avoid; }
+  tr { break-inside: avoid; }
+  .kachel-kopf { display: flex; align-items: center; gap: 3mm; margin-bottom: 2.5mm; }
+  .kachel-kopf .rund { width: 15mm; height: 15mm; border-radius: 50%; object-fit: cover; border: .6mm solid #fff; box-shadow: 0 0 0 .5mm #cdb4f5; display: grid; place-items: center; font-size: 18pt; background: #fff; flex: none; }
+  .nummer { font-size: 9pt; color: #665a8a; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  td { padding: 1.3mm 2mm; border-top: .3mm solid #efe8fa; vertical-align: top; }
+  td.preis { text-align: right; white-space: nowrap; width: 20mm; }
+  td.status { white-space: nowrap; width: 22mm; text-align: right; }
+  .marke { display: inline-block; border-radius: 3mm; padding: .3mm 2mm; font-size: 8pt; font-weight: 600; }
+  .marke.bald { background: #fff4cc; color: #7a5b00; }
+  .marke.fertig { background: #d9f7ec; color: #0a6f4f; }
+
+  .fotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .foto { border: .4mm solid #e6dcf7; border-radius: 3mm; overflow: hidden; break-inside: avoid; background: #fff; }
+  .foto img { width: 100%; height: 30mm; object-fit: contain; background: #faf7ff; display: block; }
+  .foto p { margin: 0; padding: 1.5mm 2mm; font-size: 8pt; word-break: break-all; }
+
+  ul { margin: 0; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f6f0ff; padding: 0 1mm; border-radius: 1mm; }
+</style>
+</head>
+<body>
+
+<div class="titel">
+  <img src="vorschau/koepfe/kiki.jpg" alt="Kiki">
+  <div>
+    <h1>Mein Shop <span>kiki.bros.bot</span></h1>
+    <p class="leise" style="margin:2mm 0 0">Alles auf einen Blick: Kacheln, Waren, Farben, Figuren und Bilder.<br>
+    Stand: <span id="stand"></span></p>
+  </div>
+</div>
+
+<section>
+  <h2>📌 Das Wichtigste</h2>
+  <div class="infos">
+    <div class="info"><b>Shop öffnen:</b> Doppelklick auf <b>„kiki.bros.bot Shop“</b> auf dem Desktop.</div>
+    <div class="info"><b>Ordner:</b> <code>Kräuter Ordner für Michelle\shop</code></div>
+    <div class="info"><b>Sicherung:</b> GitHub, Konto <b>Theopoula88</b>, Projekt <b>kiki-bros-bot</b>, Zweig <b>develop</b></div>
+    <div class="info"><b>Instagram:</b> <span id="insta"></span></div>
+    <div class="info"><b>Kasse:</b> <span id="testmodus"></span></div>
+    <div class="info"><b>Versand Genähtes:</b> <span id="versand"></span></div>
+    <div class="info"><b>Steuer:</b> <span id="steuer"></span></div>
+    <div class="info"><b>Sprachen:</b> Deutsch, Englisch, Griechisch (Flaggen oben rechts)</div>
+  </div>
+</section>
+
+<section>
+  <h2>🎨 Meine Farben</h2>
+  <p class="leise klein" style="margin-top:0">Wunschstil: zuckersüß und wunderschön, Flieder, Mint und Türkis mit Blüten.</p>
+  <div class="farben" id="farben"></div>
+</section>
+
+<section class="neue-seite">
+  <h2>💜 Unsere Figuren</h2>
+  <div class="figuren" id="figuren"></div>
+</section>
+
+<section>
+  <h2>🍬 Meine 9 Kacheln und alle Waren</h2>
+  <p class="leise klein" style="margin-top:0"><span class="marke fertig">fertig</span> kann man ausprobieren und kaufen &nbsp; <span class="marke bald">bald</span> ist angekündigt, aber noch nicht fertig. Alle Preise sind Beispiele und lassen sich in <code>js/produkte.js</code> ändern.</p>
+  <div id="kacheln"></div>
+</section>
+
+<section>
+  <h2>📝 Noch offen</h2>
+  <ul>
+    <li>Shop online stellen, damit es einen echten Link gibt (zum Beispiel über GitHub)</li>
+    <li>Den neuen Stand von „develop“ nach „main“ übernehmen</li>
+    <li>Ein echtes Bezahlsystem einbauen. Erst dann den Testmodus ausschalten.</li>
+    <li>PDFs zum Verkaufen (zum Beispiel den Familienplan) vor dem echten Verkauf aus dem Shop-Ordner nehmen, damit man sie nur nach dem Bezahlen bekommt</li>
+    <li>Beim genähten Beutel noch Stoff, Maße und Farbe eintragen</li>
+  </ul>
+</section>
+
+<section class="neue-seite">
+  <h2>📷 Meine Bilder</h2>
+  <p class="leise klein" style="margin-top:0">Alle Bilder liegen im Ordner <code>shop\bilder</code>, die runden Köpfe in <code>shop\bilder\koepfe</code>.</p>
+  <div class="fotos" id="fotos"></div>
+</section>
+
+
+
+<script src="../js/produkte.js"></script>
+<script>
+  const euro = (p) => p === 0 ? 'kostenlos' : p.toFixed(2).replace('.', ',') + ' €';
+  const kopfBild = (id) => { const m = MOTIVE.find((x) => x.id === id); return m ? m.bild.replace('bilder/', 'vorschau/').replace('.webp', '.jpg') : ''; };
+
+  document.getElementById('stand').textContent = new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('insta').textContent = SHOP.instagram.replace('https://www.', '');
+  document.getElementById('testmodus').textContent = SHOP.testmodus ? 'Testmodus, es wird noch nichts wirklich verkauft' : 'Echter Verkauf ist eingeschaltet';
+  document.getElementById('versand').textContent = euro(SHOP.versandkosten) + (SHOP.versandfreiAb ? ', ab ' + euro(SHOP.versandfreiAb) + ' gratis' : '');
+  document.getElementById('steuer').textContent = SHOP.kleinunternehmer ? 'Kleinunternehmerin nach § 19 UStG' : 'Preise mit Umsatzsteuer';
+
+  // Farben (aus css/stil.css)
+  const FARBEN = [
+    ['Flieder', '#b48ee6', 'Knöpfe, Akzente'], ['Flieder hell', '#f3eafd', 'Hintergründe'],
+    ['Lavendel', '#cdb4f5', 'zarte Rahmen'], ['Lavendel hell', '#f6f0ff', 'Hintergründe'],
+    ['Türkis', '#2fc6c6', 'wie Kikis Haarspitzen'], ['Türkis hell', '#ddf8f8', 'Kacheln'],
+    ['Minze', '#7fe3c4', 'frische Akzente'], ['Minze hell', '#e4fbf3', 'Kacheln'],
+    ['Aqua', '#8ee0e8', 'Mint-Türkis-Mischung'], ['Aqua hell', '#e8fbfd', 'Kacheln'],
+    ['Dunkles Flieder', '#7049b8', 'Preise, Links, Überschriften'], ['Schrift', '#45386a', 'normaler Text'],
+  ];
+  document.getElementById('farben').innerHTML = FARBEN.map(([n, h, w]) =>
+    `<div class="farbe"><div class="feld" style="background:${h}"></div><p><b>${n}</b><br><code>${h}</code><br><span class="leise">${w}</span></p></div>`).join('');
+
+  // Figuren
+  const FIGUREN = [
+    ['kiki', 'Kiki', 'Unsere Hauptfigur mit blau-türkis-blonden Locken und Regenbogenlolli. Es gibt sie in vielen Varianten (Zopf, Dutt, Schmetterling, Flieder, Mint …).'],
+    ['joti', 'Joti', 'Der große Junge. Wird mit einem T geschrieben: J-O-T-I.'],
+    ['mick', 'Mick', 'Der Junge mit Brille.'],
+    ['joanna', 'Joanna', 'Die blonde Frau, gehört zu Alfi. Schreibweise: „Joanna und Alfi“.'],
+    ['alfi', 'Alfi', 'Weißer Malteser. Schreibweise A-L-F-I, ohne e.'],
+    ['biskoti', 'Biskoti', 'Der kleine Bot mit weißem Gesicht. Schreibweise B-I-S-K-O-T-I, niemals Biscotti, Pico oder Philo.'],
+    ['percy', 'Percy', 'Teas eigener schwarz-weißer Hund, 11 Jahre, ein Steh- und ein Schlappohr.'],
+    ['tea', 'Tea', 'Die Macherin hinter kiki.bros.bot.'],
+  ];
+  document.getElementById('figuren').innerHTML = FIGUREN.map(([id, n, t]) =>
+    `<div class="figur"><img src="${kopfBild(id)}" alt=""><p><b>${n}</b><br>${t}</p></div>`).join('');
+
+  // Kacheln mit Waren
+  document.getElementById('kacheln').innerHTML = KATEGORIEN.map((k, i) => {
+    const waren = PRODUKTE.filter((p) => p.kat === k.id);
+    const bild = k.bild ? `<img class="rund" src="${k.bild.replace('bilder/', 'vorschau/').replace('.webp', '.jpg')}" alt="">` : `<div class="rund">${k.icon}</div>`;
+    const extra = k.id === 'werkstatt' ? '<tr><td>😄 Witz des Tages und 🎲 Ausredengenerator (direkt auf der Seite, kostenlos)</td><td class="preis"></td><td class="status"><span class="marke fertig">fertig</span></td></tr>' : '';
+    const zeilen = waren.map((p) => `<tr><td>${p.icon || ''} <b>${p.name}</b><br><span class="leise klein">${p.text}</span></td><td class="preis">${euro(p.preis)}</td><td class="status"><span class="marke ${p.bald ? 'bald' : 'fertig'}">${p.bald ? 'bald' : 'fertig'}</span></td></tr>`).join('');
+    const leer = !waren.length && !extra ? '<p class="leise klein" style="margin:0">Hier liegt noch nichts drin.</p>' : '';
+    return `<div class="kachel"><div class="kachel-kopf">${bild}<div><span class="nummer">Kachel ${i + 1}</span><h3>${k.icon} ${k.titel}</h3><span class="leise klein">${k.text}</span></div></div>${leer}${zeilen || extra ? `<table>${extra}${zeilen}</table>` : ''}</div>`;
+  }).join('');
+
+  // Bilder (Liste der Dateien im Ordner bilder)
+  const FOTOS = ['blaetter-ranke.png','blueten-klein-1.png','blueten-klein-2.png','blueten-reihe.png','bougainvillea-ecke-rechts.png','bougainvillea-ecke.png','bougainvillea-stueck.png','familie.webp','joanna-alfi.webp','kiki-biskoti-comic.webp','kiki-bros.webp','kiki-flieder.webp','kiki-mint.webp','kiki.webp','lavendel-topf-rechts.png','lavendel-topf.png','macherin.webp','percy.webp','schaukel.webp','seitenranke-links.png','seitenranke-rechts.png','wertvoll.webp','koepfe/alfi.webp','koepfe/biskoti-kopfhoerer.webp','koepfe/biskoti.webp','koepfe/joanna-zopf.webp','koepfe/joanna.webp','koepfe/joti.webp','koepfe/kiki-dutt.webp','koepfe/kiki-flieder.webp','koepfe/kiki-mint.webp','koepfe/kiki-schmetterling.webp','koepfe/kiki-zopf.webp','koepfe/kiki-zwei-dutts.webp','koepfe/kiki-zwinkern.webp','koepfe/kiki.webp','koepfe/mick-2.webp','koepfe/mick.webp','koepfe/percy.webp','koepfe/tea.webp'];
+  document.getElementById('fotos').innerHTML = FOTOS.map((f) =>
+    `<div class="foto"><img src="vorschau/${f.replace(/\.(webp|png)$/, '.jpg')}" alt=""><p>${f}</p></div>`).join('');
+</script>
+</body>
+</html>
