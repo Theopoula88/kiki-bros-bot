@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kiki.bros.bot, der zuckersüße Shop</title>
+<meta name="description" content="Familienbetrieb: Genähtes, digitale Spiele, Kalender, Finanzplaner und mehr, mit Kiki, Joti, Mick, Joanna, Biskoti, Alfi und Percy.">
+<meta property="og:title" content="kiki.bros.bot, der zuckersüße Shop">
+<meta property="og:description" content="Digitale Spiele, Planer und kleine Glücksmomente.">
+<meta property="og:image" content="bilder/kiki.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍭</text></svg>">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body data-seite="start">
+
+<main>
+  <!-- ===== Begrüßung ===== -->
+  <section class="hero">
+    <div class="innen">
+      <div>
+        <h1>Hallo, ich bin <span class="bunt">Kiki</span>! 🍭</h1>
+        <p>Willkommen bei unserem kleinen Familienbetrieb! Wir lieben es zu nähen, zu verkaufen und digitale
+           Schätze wie Spiele und Kalender zu erstellen, zusammen mit Kiki, Joti, Mick, Biskoti, Joanna, Percy und Tea.</p>
+        <div class="knoepfe">
+          <a class="knopf" href="#shop">Zum Shop 🛍️</a>
+          <a class="knopf zart" href="#familie">Lerne uns kennen 💜</a>
+        </div>
+      </div>
+      <div class="hero-bild">
+        <img src="bilder/kiki.webp" alt="Kiki mit blau-blonden Locken, lila Hoodie und einem Regenbogen-Lolli" width="1248" height="1248">
+        <img class="zweig" src="bilder/blueten-klein-2.png" alt="" aria-hidden="true">
+        <span class="sticker s1">🧵 handgemacht & digital</span>
+        <span class="sticker s2">💙 mit Liebe gemacht</span>
+      </div>
+    </div>
+    <div class="bluetenborte" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== Die 9 Kacheln (werden aus js/produkte.js gebaut) ===== -->
+  <section class="abschnitt" id="shop">
+    <div class="innen">
+      <div class="abschnitt-titel">
+        <h2>Was darf's sein? 🍬</h2>
+        <p>Tipp eine Kachel an, wir befüllen sie nach und nach mit süßen Sachen.</p>
+      </div>
+      <div class="kacheln" id="kacheln"></div>
+    </div>
+  </section>
+
+  <div class="trenner" aria-hidden="true"><img src="bilder/blueten-reihe.png" alt=""></div>
+
+  <!-- ===== Panorama: Bootsschaukel in Griechenland ===== -->
+  <section class="abschnitt">
+    <div class="innen">
+      <figure class="panorama">
+        <img src="bilder/schaukel.webp" alt="Kiki, Mick, Joanna und Alfi kuscheln in einer Bootsschaukel unter Blüten, im Hintergrund das blaue Meer und eine weiße Kirche in Griechenland" width="1672" height="941" loading="lazy">
+        <figcaption>Kiki, Mick, Joanna und Alfi, mit ganz viel Sonne im Herzen ☀️💙</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== Galerie: Aus unserem Familienalltag (neue Bilder einfach als <figure> ergänzen) ===== -->
+  <section class="abschnitt" id="alltag">
+    <div class="innen">
+      <div class="abschnitt-titel">
+        <h2>Aus unserem Familienalltag 💜</h2>
+        <p>Kleine Momente, die wir mit dir teilen möchten.</p>
+      </div>
+      <div class="galerie">
+        <figure>
+          <img src="bilder/joanna-alfi.webp" alt="Joanna im weißen Spitzenkleid mit Alfi auf einer Schaukel voller weißer Rosen" width="1254" height="1254" loading="lazy">
+          <figcaption>Joanna und Alfi, unser Malteser-Papi 🤍</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Die Familie ===== -->
+  <section class="abschnitt" id="familie">
+    <div class="innen familie">
+      <img src="bilder/familie.webp" alt="Die kiki.bros.bot-Familie auf dem Sofa: Kiki, die Brüder Joti und Mick, Joanna mit blonden Haaren, Biskoti, der Bot, mit Mütze, und Alfi, der weiße Malteser Hund" width="1254" height="1254" loading="lazy">
+      <div>
+        <h2>Das sind wir! 💜</h2>
+        <p>kiki.bros.bot ist ein echter Familienbetrieb, und bei uns ist immer was los: Wir nähen, planen und tüfteln gemeinsam. Kiki hat die Ideen, Joti und Mick testen jedes Spiel (gründlich!),
+           Biskoti programmiert, und Alfi und Percy sorgen für Kuschelpausen.</p>
+        <!-- Namen in den gelben Feldern bitte ersetzen -->
+        <div class="figuren">
+          <div class="figur"><img src="bilder/koepfe/kiki-zopf.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Kiki</strong><span>Ideen & Lollis</span></div></div>
+          <div class="figur"><img src="bilder/koepfe/joti.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Joti</strong><span>der Große · Spieletester</span></div></div>
+          <div class="figur"><img src="bilder/koepfe/mick-2.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Mick</strong><span>Rätselprofi</span></div></div>
+          <div class="figur"><img src="bilder/koepfe/joanna-zopf.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Joanna</strong><span>Herz der Familie</span></div></div>
+          <div class="figur"><img src="bilder/koepfe/biskoti-kopfhoerer.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Biskoti</strong><span>programmiert alles</span></div></div>
+          <div class="figur"><img src="bilder/koepfe/alfi.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Alfi</strong><span>Malteser-Papi & Chef-Kuschler</span></div></div>
+          <div class="figur"><img src="bilder/koepfe/percy.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Percy</strong><span>Teas Seelenhund, 11 Jahre</span></div></div>
+          <div class="figur"><img src="bilder/koepfe/tea.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Tea</strong><span>hat kiki.bros.bot gegründet</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Kiki erklärt KI (Comic) ===== -->
+  <section class="abschnitt" id="ki">
+    <div class="innen comic">
+      <div>
+        <h2>Kiki erklärt KI 💡</h2>
+        <p>Biskoti, unser kleiner Bot, ist neugierig auf alles, und Kiki erklärt ihm die Welt der
+           Künstlichen Intelligenz. Ganz einfach, ganz ohne Fachchinesisch.</p>
+        <div class="sprech">🤖 <strong>Biskoti:</strong> „Kiki, wie benutze ich die KI?“</div>
+        <div class="sprech">🌸 <strong>Kiki:</strong> „Ganz einfach! Du stellst eine Frage, sagst, was du brauchst, und die KI hilft dir.“</div>
+        <p>Mehr Comics gibt es auf Instagram, und bald vielleicht auch hier im Shop. ✨</p>
+      </div>
+      <img src="bilder/kiki-biskoti-comic.webp" alt="Comic: Biskoti, der Bot mit Lorbeerkranz, fragt Kiki, wie man KI benutzt, Kiki erklärt es ihm" width="1254" height="1254" loading="lazy">
+    </div>
+  </section>
+
+  <div class="trenner" aria-hidden="true"><img src="bilder/blueten-reihe.png" alt=""></div>
+
+  <!-- ===== Percy ===== -->
+  <section class="abschnitt">
+    <div class="innen">
+      <div class="macherin percy">
+        <img src="bilder/percy.webp" alt="Percy, ein schwarz-weißer Hund mit einem Steh- und einem Schlappohr, schaut liebevoll zu Tea" loading="lazy" width="1213" height="1296">
+        <div>
+          <h2>Und das ist Percy 🐾</h2>
+          <p>Percy ist mein 11-jähriger, schwarz-weißer Seelenhund, mit einem Ohr, das immer steht,
+             und einem echten Schlappohr. 🐾 Er passt auf, dass hier niemand zu lange am Bildschirm sitzt,
+             und dass genug Leckerli im Haus sind.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Herzensbotschaft ===== -->
+  <section class="abschnitt">
+    <div class="innen herzbotschaft">
+      <img src="bilder/wertvoll.webp" alt="Ein Junge mit Locken und Brille zeigt lächelnd nach vorne, in der Sprechblase steht: Du bist wertvoll genauso wie du bist" width="1254" height="1254" loading="lazy">
+      <div>
+        <p class="vorzeile">Eine kleine Herzensbotschaft 💙</p>
+        <h2>Du bist wertvoll, genau so, wie du bist.</h2>
+        <p>Das möchten wir dir mitgeben, egal ob du hier etwas findest oder einfach nur vorbeischaust.
+           Schön, dass du da bist!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Hinter kiki.bros.bot ===== -->
+  <section class="abschnitt">
+    <div class="innen">
+      <div class="macherin">
+        <img src="bilder/macherin.webp" alt="Die Macherin von kiki.bros.bot mit dunklen Locken, Brille und grünem Pullover" loading="lazy">
+        <div>
+          <h2>Hinter kiki.bros.bot 🌳</h2>
+          <p>Hallo! Ich bin <strong>Tea</strong> und habe kiki.bros.bot ins Leben gerufen.
+             Kiki, Joti, Mick, Biskoti, Joanna, Percy und ich sind die Avatare unserer Familie. Alles, was du hier findest, habe ich selbst entwickelt,
+             mit viel Liebe zum Detail und einer guten Portion KI-Magie. ✨</p>
+          <p>Bei uns ist alles Familiensache: Wir nähen mit ganz viel Herz, entwerfen Spiele und Kalender und
+             verkaufen alles hier im Shop. <em class="platzhalter">[Hier noch ein paar persönliche Sätze von dir]</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Instagram ===== -->
+  <section class="abschnitt">
+    <div class="innen insta-box">
+      <img src="bilder/kiki-bros.webp" alt="Kiki in pinkem Hoodie zwischen Joti und Mick in blauen Hoodies" width="1254" height="1254" loading="lazy">
+      <div>
+      <h2>Komm uns auf Instagram besuchen! 📸</h2>
+      <p>Dort zeigen wir neue Sachen zuerst, und jede Menge Alltag mit Kiki & Co.</p>
+      <a class="knopf" href="https://www.instagram.com/kiki.bros.bot/" target="_blank" rel="noopener">@kiki.bros.bot</a>
+      </div>
+      <img class="zweig" src="bilder/blueten-klein-1.png" alt="" aria-hidden="true">
+    </div>
+  </section>
+</main>
+
+<script src="js/produkte.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

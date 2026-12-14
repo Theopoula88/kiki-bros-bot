@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Widerruf, kiki.bros.bot</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍭</text></svg>">
+<link rel="stylesheet" href="css/stil.css">
+<meta name="robots" content="noindex">
+</head>
+<body data-seite="widerruf">
+<main class="innen">
+<article class="rechtstext">
+  <h1>Widerrufsbelehrung</h1>
+  <div class="hinweis-box">✏️ <strong>Vorlage</strong> nach dem gesetzlichen Muster. <em class="platzhalter">[Gelbe Felder]</em> ersetzen und prüfen lassen.</div>
+
+  <h2>Widerrufsrecht</h2>
+  <p>Du hast das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
+  <p>Die Widerrufsfrist beträgt vierzehn Tage</p>
+  <ul>
+    <li><strong>bei digitalen Produkten</strong> ab dem Tag des Vertragsabschlusses,</li>
+    <li><strong>bei genähten Waren</strong> ab dem Tag, an dem du oder eine von dir benannte Person (nicht die Versandfirma) die Ware
+        in Besitz genommen hast. Bei mehreren Waren einer Bestellung, die getrennt geliefert werden, ab Erhalt der letzten Ware.</li>
+  </ul>
+  <p>Um dein Widerrufsrecht auszuüben, musst du uns (<em class="platzhalter">[Vorname Nachname, Anschrift, E-Mail]</em>)
+     mittels einer eindeutigen Erklärung (z. B. per E-Mail) über deinen Entschluss informieren. Du kannst dafür das
+     Formular unten auf dieser Seite oder das Muster-Widerrufsformular verwenden.</p>
+
+  <h2>Folgen des Widerrufs</h2>
+  <p>Wenn du diesen Vertrag widerrufst, zahlen wir dir alle Zahlungen unverzüglich und spätestens binnen vierzehn
+     Tagen ab dem Tag zurück, an dem die Mitteilung über deinen Widerruf bei uns eingegangen ist. Wir verwenden dasselbe
+     Zahlungsmittel, das du bei der ursprünglichen Bestellung eingesetzt hast, es sei denn, mit dir wurde ausdrücklich
+     etwas anderes vereinbart. Dir werden keine Entgelte berechnet. Dazu gehören auch die Lieferkosten
+     (außer Zusatzkosten, wenn du eine andere als die günstigste Standardlieferung gewählt hast).</p>
+  <p><strong>Bei genähten Waren:</strong> Wir können die Rückzahlung verweigern, bis wir die Ware zurückerhalten haben oder du nachgewiesen hast,
+     dass du sie zurückgeschickt hast. Bitte schick die Ware spätestens binnen vierzehn Tagen ab deinem Widerruf an
+     <em class="platzhalter">[Anschrift]</em> zurück. <em class="platzhalter">[Du trägst die unmittelbaren Kosten der Rücksendung. / Wir tragen die Kosten der Rücksendung.]</em>
+     Für einen Wertverlust musst du nur aufkommen, wenn er auf einen Umgang mit der Ware zurückgeht, der zur Prüfung von Beschaffenheit,
+     Eigenschaften und Funktionsweise nicht notwendig war.</p>
+  <div class="hinweis-box">✏️ Werden Stücke <strong>nach Kundenwunsch</strong> genäht (z. B. mit Namen), besteht dafür in der Regel kein Widerrufsrecht
+     (§ 312g Abs. 2 Nr. 1 BGB). Das sollte dann im Artikel klar dabeistehen.</div>
+
+  <h2>Vorzeitiges Erlöschen bei digitalen Inhalten</h2>
+  <p>Das Widerrufsrecht erlischt bei Verträgen über digitale Inhalte, die nicht auf einem körperlichen Datenträger
+     geliefert werden, wenn wir mit der Ausführung begonnen haben, nachdem du ausdrücklich zugestimmt hast, dass wir vor
+     Ablauf der Widerrufsfrist beginnen, und du deine Kenntnis davon bestätigt hast, dass du dadurch dein Widerrufsrecht verlierst.</p>
+
+  <h2>Muster-Widerrufsformular</h2>
+  <p class="klein-grau">(Wenn du den Vertrag widerrufen willst, fülle dieses Formular aus und sende es zurück.)</p>
+  <p>An <em class="platzhalter">[Vorname Nachname, Anschrift, E-Mail]</em>:<br>
+     Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*) /
+     die Erbringung der folgenden Dienstleistung (*)<br>
+     Bestellt am (*) / erhalten am (*)<br>
+     Name des/der Verbraucher(s)<br>
+     Anschrift des/der Verbraucher(s)<br>
+     Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)<br>
+     Datum<br>
+     <span class="klein-grau">(*) Unzutreffendes streichen.</span></p>
+
+  <h2 id="widerrufen">↩️ Vertrag hier widerrufen</h2>
+  <p>Mit diesem Formular kannst du deinen Vertrag ganz einfach online widerrufen.</p>
+  <form class="formular" id="widerruf-form" novalidate>
+    <div class="hinweis-box rosa">🧪 Testmodus: Bitte nur erfundene Testdaten eingeben, nichts wird verschickt.</div>
+    <label for="w-name">Name *</label>
+    <input type="text" id="w-name" required autocomplete="name">
+    <label for="w-mail">E-Mail-Adresse *</label>
+    <input type="email" id="w-mail" required autocomplete="email">
+    <label for="w-nr">Bestellnummer *</label>
+    <input type="text" id="w-nr" required placeholder="z. B. KBB-123456">
+    <label for="w-text">Welcher Vertrag / welche Artikel? (optional)</label>
+    <textarea id="w-text" rows="3"></textarea>
+    <p><button class="knopf" type="submit">Widerruf bestätigen</button></p>
+  </form>
+</article>
+</main>
+<script src="js/produkte.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

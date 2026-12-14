@@ -110,6 +110,18 @@
         "senioren-hilfe/vorschau-server.ps1"
       ],
       "port": 5191
+    },
+    {
+      "name": "kiki-shop",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "shop/vorschau-server.ps1"
+      ],
+      "port": 5192
     }
   ]
 }
