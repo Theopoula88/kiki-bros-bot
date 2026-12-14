@@ -179,9 +179,9 @@ const PRODUKTE = [
   },
   {
     id: 'aemterplan', kat: 'wochenplaner', icon: '🧹', kopf: 'tea',
-    name: 'Ämterplan für die Familie',
+    name: 'Unser Familienplan',
     preis: 2.90,
-    text: "Wer deckt den Tisch, wer füttert Percy und Alfi? So weiß jeder, was dran ist. Als PDF zum Ausdrucken.",
+    text: "Wer deckt den Tisch, wer füttert Percy und Alfi? Namen und Aufgaben eintragen, an den Kühlschrank hängen, fertig. Als PDF zum Ausdrucken.",
     bald: true,
   },
   {
