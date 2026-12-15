@@ -8,10 +8,9 @@
 <!--
   „Profi-Suche“ – das schwere Such-Spiel von kiki.bros.bot (für Große)
   In jedem Bild verstecken sich DREI winzige Köpfe: Biskoti, Alfi und Percy.
-  3 Level mit je 2 Bildern:
-    Level 1 „Adlerauge“     – ganzes Bild sichtbar, Köpfe winzig, schräg, halb durchsichtig
-    Level 2 „Taschenlampe“  – Bild ist dunkel, nur ein runder Lichtkreis zeigt etwas
-    Level 3 „Meister“       – noch kleinerer Lichtkreis, noch kleinere Köpfe
+  3 Level mit je 3 Bildern: Level 1 „Adlerauge“, Level 2 „Spürnase“, Level 3 „Meister“.
+  Köpfe winzig, schräg, halb durchsichtig, von Level zu Level kleiner.
+  Das LETZTE Bild jedes Levels ist dunkel: nur ein runder Lichtkreis (Taschenlampe) zeigt etwas.
   Hilfe-Taste: zeigt einen Bereich, in dem ein Kopf steckt (+20 Sekunden).
   Finde-Taste: zeigt einen Kopf genau (+60 Sekunden).
   Eine Stoppuhr läuft, die beste Zeit pro Level wird im Browser gemerkt.
@@ -191,10 +190,10 @@
 const TEXTE = {
   de: { titel: 'Profi-Suche', untertitel: 'Das schwere Such-Spiel für Große', start: '🏠 Start', zumShop: '🛍️ Zum Shop',
         wahlTitel: 'Findest du alle drei?',
-        wahlText: 'In jedem Bild verstecken sich drei winzige Köpfe: Biskoti, Alfi und Percy. Sie sind klein, schräg und halb durchsichtig. Die Uhr läuft!',
-        l1: '1 · Adlerauge 👁️', l1Text: 'Ganzes Bild sichtbar, aber die Köpfe sind winzig',
-        l2: '2 · Taschenlampe 🔦', l2Text: 'Das Bild ist dunkel. Nur dein Lichtkreis zeigt etwas',
-        l3: '3 · Meister 🌑', l3Text: 'Winzige Lampe, noch kleinere Köpfe, nur eine Hilfe',
+        wahlText: 'In jedem Bild verstecken sich drei winzige Köpfe: Biskoti, Alfi und Percy. Sie sind klein, schräg und halb durchsichtig. Das letzte Bild jedes Levels ist dunkel, da hilft nur die Taschenlampe 🔦. Die Uhr läuft!',
+        l1: '1 · Adlerauge 👁️', l1Text: 'Winzige Köpfe, 3 Hilfen pro Bild, große Taschenlampe',
+        l2: '2 · Spürnase 🐾', l2Text: 'Noch kleinere Köpfe, 2 Hilfen pro Bild, mittlere Taschenlampe',
+        l3: '3 · Meister 🌑', l3Text: 'Allerkleinste Köpfe, nur 1 Hilfe pro Bild, winzige Taschenlampe',
         bestzeit: (z) => `Bestzeit: ${z}`,
         bildNr: (n, m) => `Bild ${n}/${m}`, fehler: (n) => `❌ ${n}`,
         hilfe: (n) => `💡 Hilfe (${n}) +20 s`, finde: '🔎 Finden +60 s',
@@ -209,10 +208,10 @@ const TEXTE = {
         allesGeschafft: 'Du hast alle 3 Level geschafft. Echte Such-Profis! 🏆' },
   en: { titel: 'Pro Search', untertitel: 'The hard search game for grown-ups', start: '🏠 Start', zumShop: '🛍️ To the shop',
         wahlTitel: 'Can you find all three?',
-        wahlText: 'Three tiny heads are hiding in every picture: Biskoti, Alfi and Percy. They are small, tilted and half see-through. The clock is ticking!',
-        l1: '1 · Eagle eye 👁️', l1Text: 'The whole picture is visible, but the heads are tiny',
-        l2: '2 · Flashlight 🔦', l2Text: 'The picture is dark. Only your circle of light shows something',
-        l3: '3 · Master 🌑', l3Text: 'Tiny lamp, even smaller heads, only one hint',
+        wahlText: 'Three tiny heads are hiding in every picture: Biskoti, Alfi and Percy. They are small, tilted and half see-through. The last picture of every level is dark, only the flashlight helps 🔦. The clock is ticking!',
+        l1: '1 · Eagle eye 👁️', l1Text: 'Tiny heads, 3 hints per picture, big flashlight',
+        l2: '2 · Sniffer nose 🐾', l2Text: 'Even smaller heads, 2 hints per picture, medium flashlight',
+        l3: '3 · Master 🌑', l3Text: 'The tiniest heads, only 1 hint per picture, tiny flashlight',
         bestzeit: (z) => `Best time: ${z}`,
         bildNr: (n, m) => `Picture ${n}/${m}`, fehler: (n) => `❌ ${n}`,
         hilfe: (n) => `💡 Hint (${n}) +20 s`, finde: '🔎 Find +60 s',
@@ -227,10 +226,10 @@ const TEXTE = {
         allesGeschafft: 'You finished all 3 levels. Real search pros! 🏆' },
   el: { titel: 'Αναζήτηση για Επαγγελματίες', untertitel: 'Το δύσκολο παιχνίδι αναζήτησης για μεγάλους', start: '🏠 Αρχή', zumShop: '🛍️ Στο κατάστημα',
         wahlTitel: 'Μπορείς να βρεις και τους τρεις;',
-        wahlText: 'Σε κάθε εικόνα κρύβονται τρία μικροσκοπικά κεφάλια: ο Biskoti, ο Alfi και ο Percy. Είναι μικρά, γερτά και μισοδιάφανα. Το ρολόι τρέχει!',
-        l1: '1 · Μάτι αετού 👁️', l1Text: 'Όλη η εικόνα φαίνεται, αλλά τα κεφάλια είναι μικροσκοπικά',
-        l2: '2 · Φακός 🔦', l2Text: 'Η εικόνα είναι σκοτεινή. Μόνο ο κύκλος φωτός σου δείχνει κάτι',
-        l3: '3 · Μάστορας 🌑', l3Text: 'Μικροσκοπικός φακός, ακόμα μικρότερα κεφάλια, μόνο μία βοήθεια',
+        wahlText: 'Σε κάθε εικόνα κρύβονται τρία μικροσκοπικά κεφάλια: ο Biskoti, ο Alfi και ο Percy. Είναι μικρά, γερτά και μισοδιάφανα. Η τελευταία εικόνα κάθε επιπέδου είναι σκοτεινή, βοηθάει μόνο ο φακός 🔦. Το ρολόι τρέχει!',
+        l1: '1 · Μάτι αετού 👁️', l1Text: 'Μικροσκοπικά κεφάλια, 3 βοήθειες ανά εικόνα, μεγάλος φακός',
+        l2: '2 · Λαγωνικό 🐾', l2Text: 'Ακόμα μικρότερα κεφάλια, 2 βοήθειες ανά εικόνα, μεσαίος φακός',
+        l3: '3 · Μάστορας 🌑', l3Text: 'Τα πιο μικροσκοπικά κεφάλια, μόνο 1 βοήθεια ανά εικόνα, μικροσκοπικός φακός',
         bestzeit: (z) => `Καλύτερος χρόνος: ${z}`,
         bildNr: (n, m) => `Εικόνα ${n}/${m}`, fehler: (n) => `❌ ${n}`,
         hilfe: (n) => `💡 Βοήθεια (${n}) +20 δ`, finde: '🔎 Βρες +60 δ',
@@ -255,11 +254,14 @@ const ZIELE = [
 ];
 // groesse = Anteil der Bildbreite. sicht = Deckkraft. licht = Radius der Taschenlampe (Anteil der Bildbreite), null = hell.
 // hilfen = so viele Hilfen gibt es pro Bild.
+// Pro Level ist nur EIN Bild dunkel (Taschenlampe): das letzte, als kleines Finale.
 const LEVEL = [
-  { bilder: ['wiese-fadenspiel', 'tomaten'],     groesse: 0.042, sicht: 0.7,  licht: null, hilfen: 3 },
-  { bilder: ['suessigkeiten', 'see-familie'],    groesse: 0.038, sicht: 0.8,  licht: 0.15, hilfen: 2 },
-  { bilder: ['lagerfeuer', 'laptop'],            groesse: 0.03,  sicht: 0.65, licht: 0.09, hilfen: 1 },
+  { bilder: ['wiese-fadenspiel', 'tomaten', 'eis-garten'],       groesse: 0.042, sicht: 0.7,  licht: 0.18, hilfen: 3 },
+  { bilder: ['suessigkeiten', 'skatepark', 'see-familie'],       groesse: 0.036, sicht: 0.7,  licht: 0.14, hilfen: 2 },
+  { bilder: ['laptop', 'bonbonfabrik', 'lagerfeuer'],            groesse: 0.03,  sicht: 0.6,  licht: 0.10, hilfen: 1 },
 ];
+const istDunkel = () => bildIdx === L().bilder.length - 1;   // nur das letzte Bild im Level
+const LICHT = () => istDunkel() ? L().licht : null;
 const STRAFE_HILFE = 20, STRAFE_FINDE = 60;   // Sekunden, die auf die Uhr kommen
 
 /* ---------- 3. Spielstand ---------- */
@@ -303,12 +305,12 @@ function levelStarten(l) {
 function bildStarten() {
   gefunden = {};
   hilfenUebrig = L().hilfen;
-  meldung.textContent = L().licht ? t('lampeTipp') : '';
+  meldung.textContent = LICHT() ? t('lampeTipp') : '';
   $('weiterKnopf').hidden = true; $('hilfeKnopf').hidden = false; $('findeKnopf').hidden = false;
   bildEl.querySelectorAll('.ziel, .hilfe-kreis, .daneben').forEach((e) => e.remove());
   // Taschenlampe an oder aus
-  dunkel.hidden = !L().licht;
-  bildEl.classList.toggle('dunkel', !!L().licht);
+  dunkel.hidden = !LICHT();
+  bildEl.classList.toggle('dunkel', !!LICHT());
   lampeSetzen(null);
   szene.onload = () => {
     bildEl.style.aspectRatio = `${szene.naturalWidth} / ${szene.naturalHeight}`;
@@ -321,19 +323,33 @@ function bildStarten() {
   zieleZeichnen(); infosZeichnen();
 }
 
-// Die drei Köpfe an Zufallsplätze setzen, nicht zu nah am Rand und nicht zu nah beieinander
+/* Die drei Köpfe verstecken.
+   Das Bild wird in 6 x 6 = 36 Felder geteilt. Jeder Kopf bekommt ein eigenes Feld und sitzt darin an einem Zufallsplatz.
+   Der Browser merkt sich für jedes Bild die Felder der letzten 10 Spiele (10 x 3 = 30 Felder).
+   Die sind gesperrt, es bleiben also immer mindestens 6 freie Felder übrig.
+   So sitzt ein Kopf frühestens nach 10 Spielen wieder an derselben Stelle. */
+const RASTER = 6, MERKEN = 10;
 function zieleVerstecken(seitenVerhaeltnis) {
   const g = L().groesse * 100;            // Breite in % der Bildbreite
   const gh = g * seitenVerhaeltnis;       // Höhe in % der Bildhöhe
-  const plaetze = [];
-  ZIELE.forEach((z) => {
-    let x, y, versuche = 0;
-    do {
-      x = 3 + Math.random() * (94 - g);
-      y = 3 + Math.random() * (94 - gh);
-      versuche++;
-    } while (versuche < 200 && plaetze.some((p) => Math.hypot(p.x - x, (p.y - y) / seitenVerhaeltnis) < 18));
-    plaetze.push({ x, y });
+  const feld = 94 / RASTER;               // Feldgröße in % (3 % Rand rundherum)
+  const merkKey = 'profi-suche-felder-' + L().bilder[bildIdx];
+  let verlauf = [];                       // Liste der letzten Spiele, je 3 Feld-Nummern
+  try { verlauf = JSON.parse(localStorage.getItem(merkKey)) || []; } catch (e) { verlauf = []; }
+  const gesperrt = new Set(verlauf.flat());
+  const frei = [...Array(RASTER * RASTER).keys()].filter((f) => !gesperrt.has(f)).sort(() => Math.random() - 0.5);
+  // Möglichst Felder wählen, die nicht direkt nebeneinander liegen
+  const nachbar = (a, b) => Math.abs(a % RASTER - b % RASTER) <= 1 && Math.abs(Math.floor(a / RASTER) - Math.floor(b / RASTER)) <= 1;
+  const gewaehlt = [];
+  for (const f of frei) if (gewaehlt.length < 3 && !gewaehlt.some((w) => nachbar(w, f))) gewaehlt.push(f);
+  for (const f of frei) if (gewaehlt.length < 3 && !gewaehlt.includes(f)) gewaehlt.push(f);
+  verlauf.push(gewaehlt);
+  try { localStorage.setItem(merkKey, JSON.stringify(verlauf.slice(-MERKEN))); } catch (e) {}
+
+  ZIELE.forEach((z, i) => {
+    const f = gewaehlt[i];
+    const x = 3 + (f % RASTER) * feld + Math.random() * Math.max(0, feld - g);
+    const y = 3 + Math.floor(f / RASTER) * feld + Math.random() * Math.max(0, feld - gh);
     const el = document.createElement('button');
     el.className = 'ziel';
     el.dataset.ziel = z.id;
@@ -359,9 +375,9 @@ function infosZeichnen() {
 
 /* ---------- 6. Taschenlampe ---------- */
 function lampeSetzen(e) {
-  if (!L().licht) return;
+  if (!LICHT()) return;
   const r = bildEl.getBoundingClientRect();
-  dunkel.style.setProperty('--lr', (L().licht * r.width) + 'px');
+  dunkel.style.setProperty('--lr', (LICHT() * r.width) + 'px');
   if (!e) { dunkel.style.setProperty('--lx', '50%'); dunkel.style.setProperty('--ly', '50%'); return; }
   dunkel.style.setProperty('--lx', (e.clientX - r.left) + 'px');
   dunkel.style.setProperty('--ly', (e.clientY - r.top) + 'px');
