@@ -89,6 +89,10 @@
   /* Leicht: farbiger Rand, damit die Figur auffällt */
   .biskoti.rand img { box-shadow: 0 0 0 3px #ff5fa2, 0 0 10px 3px rgba(255,95,162,.6); }
   /* Größere Tippfläche als das Bild, damit auch winzige Figuren gut zu treffen sind */
+  /* Übersetzung für Bilder mit deutschem Text (z. B. Jotis Sprechblase) */
+  .bildtext { margin: 10px 0 0; padding: 10px 14px; background: #fff; border-radius: 14px; border: 2px solid #ddd0ea;
+    font-size: 1.05rem; text-align: center; }
+  .bildtext b { color: var(--flieder); }
   .biskoti .treffer { position: absolute; inset: -12px; border-radius: 50%; }
 </style>
 </head>
@@ -128,6 +132,7 @@
     <div class="bild" id="bild">
       <img class="szene" id="szene" alt="">
     </div>
+    <p class="bildtext" id="bildtext" hidden></p>
     <p class="meldung" id="meldung" aria-live="polite"></p>
     <div class="knoepfe">
       <button class="knopf hell" id="tippKnopf" data-t="tipp"></button>
@@ -207,6 +212,22 @@ const STUFEN = {
 };
 const REIHENFOLGE = ['leicht', 'mittel', 'schwer'];
 
+// Bilder mit deutschem Text: Übersetzung erscheint unter dem Bild (nur auf Englisch und Griechisch)
+const BILDTEXTE = {
+  wertvoll: { wer: 'Joti',
+              en: 'You are valuable, just the way you are. 💙',
+              el: 'Αξίζεις, ακριβώς όπως είσαι. 💙' },
+};
+const SAGT = { de: (w) => `${w} sagt:`, en: (w) => `${w} says:`, el: (w) => `Ο ${w} λέει:` };
+
+function bildtextZeigen() {
+  const el = $('bildtext');
+  const bt = figurId && runde < 6 ? BILDTEXTE[FIGUR().bilder[runde]] : null;
+  if (!bt || !bt[sprache]) { el.hidden = true; return; }
+  el.innerHTML = `<b>${SAGT[sprache](bt.wer)}</b> „${bt[sprache]}“`;
+  el.hidden = false;
+}
+
 let figurId = null, stufeId = null, runde = 0, gefunden = false, figurEl = null;
 const FIGUR = () => FIGUREN[figurId];
 const $ = (id) => document.getElementById(id);
@@ -269,6 +290,7 @@ function rundeStarten() {
   figurEl.innerHTML = `<img src="bilder/${FIGUR().kopf}" alt=""><span class="treffer"></span>`;
   bildEl.appendChild(figurEl);
   hakenZeichnen();
+  bildtextZeigen();
 }
 
 bildEl.addEventListener('click', (e) => {
@@ -341,6 +363,7 @@ function texteSetzen() {
   kopfAktualisieren();
   if (figurId && !$('spiel').hidden) {
     hakenZeichnen();
+    bildtextZeigen();
     if (gefunden) meldung.textContent = t('gefunden')[runde];
   }
   if (figurId && !$('ende').hidden) endeZeigen();
