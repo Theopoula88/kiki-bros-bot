@@ -228,6 +228,7 @@ const DATEN = {
       'kiki-zopf': 'Kiki with braid', 'kiki-zwinkern': 'Kiki winking', 'kiki-schmetterling': 'Kiki with butterfly',
       'kiki-dutt': 'Kiki with bun', 'kiki-zwei-dutts': 'Kiki with two buns', 'mick-2': 'Mick laughing',
       'joanna-zopf': 'Joanna with braid', 'biskoti-kopfhoerer': 'Biskoti with headphones',
+      'fp-kiki-lila': 'Kiki purple', 'fp-kiki-blau': 'Kiki blue', 'fp-jungs': 'The boys', 'fp-joanna-alfi': 'Joanna and Alfi',
     },
   },
   el: {
@@ -276,6 +277,7 @@ const DATEN = {
       'kiki-zopf': 'Kiki με κοτσίδα', 'kiki-zwinkern': 'Kiki κλείνει το μάτι', 'kiki-schmetterling': 'Kiki με πεταλούδα',
       'kiki-dutt': 'Kiki με κότσο', 'kiki-zwei-dutts': 'Kiki με δύο κότσους', 'mick-2': 'Mick γελάει',
       'joanna-zopf': 'Joanna με κοτσίδα', 'biskoti-kopfhoerer': 'Biskoti με ακουστικά',
+      'fp-kiki-lila': 'Kiki μωβ', 'fp-kiki-blau': 'Kiki μπλε', 'fp-jungs': 'Τα αγόρια', 'fp-joanna-alfi': 'Joanna και Alfi',
     },
   },
 };

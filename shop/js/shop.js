@@ -246,9 +246,11 @@ function kategorieZeichnen() {
             <img src="${m.bild}" alt="${sicher(motivName(m))}" loading="lazy"></button>`).join('')}
           <span class="motiv-name">${t('motiv')}: <strong>${sicher(motivName(mot[0]))}</strong></span>
         </div>` : '';
-    const vorschau = p.vorschau && !gratis ? `<a class="knopf zart klein" href="${p.vorschau}" target="_blank" rel="noopener">${t('ansehen')}</a>` : '';
+    // Gibt es eine eigene Seite je Motiv (Finanzplaner), zeigt „Ansehen“ die Seite des ersten Motivs
+    const vorschauLink = (p.vorschauJeMotiv && mot.length && p.vorschauJeMotiv[mot[0].id]) || p.vorschau;
+    const vorschau = p.vorschau && !gratis ? `<a class="knopf zart klein" data-vorschau href="${vorschauLink}" target="_blank" rel="noopener">${t('ansehen')}</a>` : '';
     return `
-      <article class="produkt">
+      <article class="produkt" data-produkt="${p.id}">
         ${p.bald ? `<span class="etikett">${t('etikettBald')}</span>` : ''}${gratis ? `<span class="etikett gratis">${t('etikettGeschenk')}</span>` : ''}
         <div class="bild" aria-hidden="true">${mot.length ? `<img class="kopf" src="${mot[0].bild}" alt="">` : produktBild(p)}</div>
         <h3>${sicher(produktName(p))}</h3>
@@ -282,6 +284,10 @@ function kategorieZeichnen() {
       const m = motivVon(mk.dataset.motiv);
       karte.querySelector('.bild img').src = m.bild;
       karte.querySelector('.motiv-name strong').textContent = motivName(m);
+      // „Ansehen“ auf die Seite dieses Motivs umstellen (falls es eine eigene gibt)
+      const p = PRODUKTE.find((x) => x.id === karte.dataset.produkt);
+      const link = karte.querySelector('[data-vorschau]');
+      if (p && p.vorschauJeMotiv && p.vorschauJeMotiv[m.id] && link) link.href = p.vorschauJeMotiv[m.id];
       return;
     }
     const b = e.target.closest('[data-kaufen]');

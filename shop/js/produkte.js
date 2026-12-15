@@ -203,8 +203,15 @@ const PRODUKTE = [
     name: 'Finanzplaner',
     preis: 5.90,
     text: 'Einnahmen, Ausgaben und Sparziele, auf Deutsch und Griechisch.',
-    vorschau: '../finanzplaner/',
-    motive: ['mick-2', 'joti', 'kiki-zopf', 'kiki-schmetterling'],  // 2 Jungs, 2 Mädchen
+    vorschau: '../finanzplaner-kiki/kiki-lila.html',
+    // Vier Fassungen: jeder Knopf öffnet bei „Ansehen“ seine eigene Seite
+    motive: ['fp-kiki-lila', 'fp-kiki-blau', 'fp-jungs', 'fp-joanna-alfi'],
+    vorschauJeMotiv: {
+      'fp-kiki-lila':   '../finanzplaner-kiki/kiki-lila.html',
+      'fp-kiki-blau':   '../finanzplaner-kiki/kiki-blau.html',
+      'fp-jungs':       '../finanzplaner-kiki/die-jungs.html',
+      'fp-joanna-alfi': '../finanzplaner-kiki/joanna-alfi.html',
+    },
   },
   {
     id: 'wetter-app', kat: 'helfer', icon: '☀️', kopf: 'biskoti-kopfhoerer',
@@ -268,4 +275,9 @@ const MOTIVE = [
   { id: 'alfi',               name: 'Alfi',              bild: 'bilder/koepfe/alfi.webp' },
   { id: 'percy',              name: 'Percy',             bild: 'bilder/koepfe/percy.webp' },
   { id: 'tea',                name: 'Tea',               bild: 'bilder/koepfe/tea.webp' },
+  // Die vier Fassungen des Finanzplaners (finanzplaner-kiki/)
+  { id: 'fp-kiki-lila',       name: 'Kiki lila',         bild: 'bilder/koepfe/kiki-flieder.webp' },
+  { id: 'fp-kiki-blau',       name: 'Kiki blau',         bild: 'bilder/koepfe/kiki.webp' },
+  { id: 'fp-jungs',           name: 'Die Jungs',         bild: 'bilder/koepfe/mick.webp' },
+  { id: 'fp-joanna-alfi',     name: 'Joanna und Alfi',   bild: 'bilder/koepfe/joanna.webp' },
 ];
