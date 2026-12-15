@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesezeichen zum Ausdrucken, kiki.bros.bot</title>
+<meta name="theme-color" content="#7b4fa6">
+<!--
+  Gratis Lesezeichen von kiki.bros.bot (Überraschungs-Kachel im Shop)
+  20 Lesezeichen (3 pro A4-Seite). Jedes Bild wird GANZ gezeigt, nie abgeschnitten. Am Bildschirm: Knöpfe „Drucken“ und „PDF herunterladen“.
+  Beim Drucken verschwinden die Knöpfe, es bleiben nur die Lesezeichen.
+  Texte ändern: unten in LESEZEICHEN. Neues PDF: diese Seite in Edge öffnen → Strg+P → Als PDF speichern
+  (Ränder „Keine“, Hintergrundgrafiken an) und als lesezeichen.pdf in diesen Ordner legen.
+-->
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #2b2340; }
+  body { background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%), radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb; }
+
+  /* Bildschirm-Kopf */
+  .kopfzeile { max-width: 900px; margin: 0 auto; padding: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .kopfzeile .symbol { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 2rem; border: 3px solid #3fbf9f; }
+  .kopfzeile h1 { margin: 0; font-size: 1.5rem; color: #7b4fa6; }
+  .kopfzeile p { margin: 2px 0 0; }
+  .sprache { margin-left: auto; display: flex; gap: 4px; }
+  .sprache button { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+  .sprache button[aria-pressed="true"] { background: #7b4fa6; color: #fff; border-color: #7b4fa6; }
+  .knoepfe { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .knoepfe a, .knoepfe button { font: inherit; font-weight: 700; font-size: .95rem; text-decoration: none; border: 0; border-radius: 999px;
+    padding: 8px 16px; cursor: pointer; background: #7b4fa6; color: #fff; }
+  .knoepfe .mint { background: #3fbf9f; }
+  .tipp { max-width: 900px; margin: 0 auto 10px; padding: 0 14px; line-height: 1.45; }
+
+  /* Druckblätter */
+  .blatt { width: 210mm; height: 297mm; margin: 0 auto 10mm; background: #fff; display: flex; justify-content: center; align-items: center;
+    gap: 6mm; padding: 10mm; box-shadow: 0 4px 18px rgba(123,79,166,.18); }
+  .zeichen { width: 60mm; height: 240mm; border: 0.3mm dashed #c9b8dc; padding: 1.5mm; flex: none; }
+  .innen { height: 100%; border-radius: 5mm; overflow: hidden; position: relative; display: flex; flex-direction: column;
+    background: var(--hell); border: 1mm solid var(--farbe); }
+  .loch { display: block; margin: 4mm auto 3mm; width: 6mm; height: 6mm; border-radius: 50%; flex: none;
+    background: #fff; border: 0.5mm solid var(--farbe); }
+  /* Bild immer ganz zeigen: volle Breite, eigene Höhe, nichts wird abgeschnitten */
+  .bild { display: block; width: calc(100% - 6mm); margin: 0 auto; border-radius: 3mm; flex: none; }
+  .kopf { width: 20mm; height: 20mm; border-radius: 50%; margin: 5mm auto 0; flex: none; border: 1mm solid #fff; box-shadow: 0 0 0 .5mm var(--farbe);
+    background-size: cover; position: relative; }
+  .spruch { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2mm 3mm;
+    font-family: "Segoe Print", "Comic Sans MS", cursive; font-weight: 700; font-size: 16pt; line-height: 1.3; }
+  .deko { display: block; width: 34mm; margin: 0 auto 2mm; flex: none; }
+  .zeile { margin: 0 4mm; border-bottom: .3mm dotted var(--farbe); height: 7mm; font-size: 6.5pt; color: #7a6e8c; }
+  .marke { text-align: center; font-size: 7pt; font-weight: 700; color: var(--farbe); padding: 2.5mm 0 3mm; }
+
+  @media screen and (max-width: 820px) { .blatt { zoom: .45; } }
+  @media print {
+    body { background: #fff; }
+    .kopfzeile, .tipp { display: none; }
+    .blatt { margin: 0; box-shadow: none; break-after: page; }
+  }
+</style>
+</head>
+<body>
+<header class="kopfzeile">
+  <div class="symbol" aria-hidden="true">📚</div>
+  <div><h1 data-t="titel"></h1><p data-t="untertitel"></p></div>
+  <div class="sprache" role="group" aria-label="Sprache">
+    <button data-sprache="de">DE</button><button data-sprache="en">EN</button><button data-sprache="el">ΕΛ</button>
+  </div>
+  <div class="knoepfe">
+    <button id="drucken" data-t="drucken"></button>
+    <a href="lesezeichen.pdf" download="kiki-bros-bot-lesezeichen.pdf" data-t="pdf"></a>
+    <a class="mint" href="../shop/" data-t="zumShop"></a>
+  </div>
+</header>
+<p class="tipp" data-t="tipp"></p>
+<main id="blaetter"></main>
+
+<script>
+const B = 'bilder/';
+// bild = Bild oben (wird immer ganz gezeigt), kopf = runder Kopf, farbe = Rahmenfarbe
+const LESEZEICHEN = [
+  // Kiki
+  { bild: 'kiki-herz', kopf: 'kiki', farbe: '#7b4fa6', hell: '#f6effc',
+    de: 'Hier habe ich aufgehört 💜', en: 'This is where I stopped 💜', el: 'Εδώ σταμάτησα 💜' },
+  { bild: 'rosen', kopf: 'kiki', farbe: '#c2577f', hell: '#fdf0f5',
+    de: 'Nur noch ein Kapitel? 🌹', en: 'Just one more chapter? 🌹', el: 'Μόνο ένα κεφάλαιο ακόμα; 🌹' },
+  { bild: 'eis-garten', kopf: 'kiki', farbe: '#3a7fd5', hell: '#eef4fd',
+    de: 'Lesen ist wie Eis essen: Man will immer mehr 🍦', en: 'Reading is like ice cream: you always want more 🍦', el: 'Το διάβασμα είναι σαν το παγωτό: θέλεις πάντα κι άλλο 🍦' },
+  { bild: 'tomaten', kopf: 'kiki', farbe: '#8a5cc2', hell: '#f6effc',
+    de: 'Kiki hebt deine Seite auf 🍅', en: 'Kiki saves your page 🍅', el: 'Η Kiki φυλάει τη σελίδα σου 🍅' },
+  // Biskoti
+  { bild: 'musik', kopf: 'biskoti', farbe: '#2f6fd0', hell: '#eef4fd',
+    de: 'Biskoti hält deine Seite fest 🤖', en: 'Biskoti keeps your page safe 🤖', el: 'Ο Biskoti κρατάει τη σελίδα σου 🤖' },
+  { bild: 'lagerfeuer', kopf: 'biskoti', farbe: '#24519c', hell: '#eef4fd',
+    de: 'Geschichten sind am schönsten zu zweit 🔥', en: 'Stories are best shared 🔥', el: 'Οι ιστορίες είναι πιο ωραίες μαζί 🔥' },
+  { bild: 'wiese-fadenspiel', kopf: 'biskoti', farbe: '#2f9c8a', hell: '#eaf8f4',
+    de: 'Der rote Faden geht hier weiter 🧶', en: 'The story continues here 🧶', el: 'Η ιστορία συνεχίζεται εδώ 🧶' },
+  { bild: 'bonbonfabrik', kopf: 'biskoti', farbe: '#3a7fd5', hell: '#eef4fd',
+    de: 'Ein Buch ist süßer als jedes Bonbon 🍬', en: 'A book is sweeter than any candy 🍬', el: 'Ένα βιβλίο είναι πιο γλυκό από κάθε καραμέλα 🍬' },
+  // Percy
+  { bild: 'percy', kopf: 'percy', farbe: '#4a4458', hell: '#f3f1f6',
+    de: 'Percy schläft hier, bis du weiterliest 🐾', en: 'Percy sleeps here until you read on 🐾', el: 'Ο Percy κοιμάται εδώ μέχρι να συνεχίσεις 🐾' },
+  // Alfi
+  { bild: 'joanna-alfi', kopf: 'alfi', farbe: '#d9739f', hell: '#fdf0f5',
+    de: 'Alfi wartet hier auf dich ☁️', en: 'Alfi is waiting for you here ☁️', el: 'Ο Alfi σε περιμένει εδώ ☁️' },
+  { bild: 'haustuer', kopf: 'alfi', farbe: '#2f6fd0', hell: '#eef4fd',
+    de: 'Pfote drauf: Hier geht’s weiter 🐶', en: 'Paw on it: continue here 🐶', el: 'Πατουσίτσα εδώ: συνέχεια εδώ 🐶' },
+  { bild: 'werkstatt', kopf: 'alfi', farbe: '#b07a3c', hell: '#fbf4ea',
+    de: 'Lesen ist Kuschelzeit 🧸', en: 'Reading is cuddle time 🧸', el: 'Το διάβασμα είναι ώρα για χουζούρι 🧸' },
+  // Joti
+  { bild: 'kiki-bros', kopf: 'joti', farbe: '#2f9c8a', hell: '#eaf8f4',
+    de: 'Joti merkt sich deine Seite 🏀', en: 'Joti remembers your page 🏀', el: 'Ο Joti θυμάται τη σελίδα σου 🏀' },
+  { bild: 'abendessen', kopf: 'joti', farbe: '#3f8f4f', hell: '#eef8ef',
+    de: 'Erst essen, dann weiterlesen 🍝', en: 'Dinner first, then read on 🍝', el: 'Πρώτα φαγητό, μετά διάβασμα 🍝' },
+  { bild: 'tennis', kopf: 'joti', farbe: '#2f6fd0', hell: '#eef4fd',
+    de: 'Pause! Gleich geht’s weiter 🎾', en: 'Break! Back in a moment 🎾', el: 'Διάλειμμα! Συνεχίζουμε σε λίγο 🎾' },
+  // Mick
+  { bild: 'naehen', kopf: 'mick', farbe: '#a33a6b', hell: '#fdf0f5',
+    de: 'Mick hat genau hingeschaut: Hier geht’s weiter 🤓', en: 'Mick took a close look: continue here 🤓', el: 'Ο Mick κοίταξε καλά: συνέχεια εδώ 🤓' },
+  { bild: 'skaten', kopf: 'mick', farbe: '#3a7fd5', hell: '#eef4fd',
+    de: 'Mit Schwung ins nächste Kapitel 🛹', en: 'Rolling into the next chapter 🛹', el: 'Με φόρα στο επόμενο κεφάλαιο 🛹' },
+  { bild: 'suessigkeiten', kopf: 'mick', farbe: '#3fa3bf', hell: '#ecf7fa',
+    de: 'Bücher sind Türen zu neuen Welten ✨', en: 'Books are doors to new worlds ✨', el: 'Τα βιβλία είναι πόρτες σε νέους κόσμους ✨' },
+  // Die ganze Familie
+  { bild: 'familie', kopf: 'joanna', farbe: '#7b4fa6', hell: '#f6effc',
+    de: 'Zusammen lesen ist am schönsten 💜', en: 'Reading together is the best 💜', el: 'Το διάβασμα μαζί είναι το καλύτερο 💜' },
+  { bild: 'schaukel', kopf: 'kiki', farbe: '#d9739f', hell: '#fdf0f5',
+    de: 'Zurücklehnen, schaukeln, weiterlesen 🌸', en: 'Lean back, swing, read on 🌸', el: 'Χαλάρωσε, κουνήσου, συνέχισε το διάβασμα 🌸' },
+];
+
+const TEXTE = {
+  de: { titel: 'Lesezeichen zum Ausdrucken', untertitel: 'Ein Geschenk von uns, ganz gratis 🎀', drucken: '🖨️ Drucken',
+        pdf: '⬇️ PDF herunterladen', zumShop: '🛍️ Zum Shop', name: 'Name:',
+        tipp: '<strong>So geht’s:</strong> Auf festem Papier ausdrucken, entlang der gestrichelten Linie ausschneiden, oben ein Loch stanzen und ein schönes Band durchziehen. Unten kannst du deinen Namen eintragen. 💜' },
+  en: { titel: 'Bookmarks to print', untertitel: 'A gift from us, completely free 🎀', drucken: '🖨️ Print',
+        pdf: '⬇️ Download PDF (German)', zumShop: '🛍️ To the shop', name: 'Name:',
+        tipp: '<strong>How it works:</strong> Print on thick paper, cut along the dashed line, punch a hole at the top and pull a pretty ribbon through. You can write your name at the bottom. 💜' },
+  el: { titel: 'Σελιδοδείκτες για εκτύπωση', untertitel: 'Ένα δώρο από εμάς, εντελώς δωρεάν 🎀', drucken: '🖨️ Εκτύπωση',
+        pdf: '⬇️ Λήψη PDF (στα γερμανικά)', zumShop: '🛍️ Στο κατάστημα', name: 'Όνομα:',
+        tipp: '<strong>Πώς γίνεται:</strong> Τύπωσε σε χοντρό χαρτί, κόψε στη διακεκομμένη γραμμή, άνοιξε μια τρυπούλα πάνω και πέρασε μια όμορφη κορδέλα. Κάτω μπορείς να γράψεις το όνομά σου. 💜' },
+};
+
+let sprache = localStorage.getItem('kikiSprache') || 'de';
+if (!TEXTE[sprache]) sprache = 'de';
+
+function zeichnen() {
+  const t = TEXTE[sprache];
+  document.documentElement.lang = sprache;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t[el.dataset.t]; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  const zeichen = (l, i) => `
+    <div class="zeichen"><div class="innen" style="--farbe:${l.farbe};--hell:${l.hell}">
+      <span class="loch"></span>
+      <img class="bild" src="${B}${l.bild}.jpg" alt="">
+      <div class="kopf" style="background-image:url(${B}kopf-${l.kopf}.jpg)"></div>
+      <div class="spruch">${l[sprache]}</div>
+      <img class="deko" src="${B}blueten-klein-${i % 2 + 1}.png" alt="">
+      <div class="zeile">${t.name}</div>
+      <div class="marke">kiki.bros.bot</div>
+    </div></div>`;
+  let html = '';
+  for (let i = 0; i < LESEZEICHEN.length; i += 3) html += `<section class="blatt">${LESEZEICHEN.slice(i, i + 3).map((l, j) => zeichen(l, i + j)).join('')}</section>`;
+  document.getElementById('blaetter').innerHTML = html;
+}
+
+document.querySelector('.sprache').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sprache]');
+  if (!b) return;
+  sprache = b.dataset.sprache;
+  localStorage.setItem('kikiSprache', sprache);
+  zeichnen();
+});
+document.getElementById('drucken').addEventListener('click', () => window.print());
+zeichnen();
+</script>
+</body>
+</html>

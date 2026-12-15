@@ -179,11 +179,12 @@ const PRODUKTE = [
     bald: true,
   },
   {
-    id: 'lesezeichen', kat: 'printables', icon: '📚', kopf: 'kiki-zwinkern',
+    // gratis, liegt in der Überraschungs-Kachel
+    id: 'lesezeichen', kat: 'ueberraschung', icon: '📚', kopf: 'kiki-zwinkern',
     name: 'Lesezeichen',
-    preis: 1.90,
-    text: "Lesezeichen mit unseren Figuren, damit du nie wieder deine Seite suchen musst. Als PDF zum Ausdrucken.",
-    bald: true,
+    preis: 0,
+    text: "20 Lesezeichen mit unseren Figuren, damit du nie wieder deine Seite suchen musst. Gratis zum Ausdrucken!",
+    vorschau: '../lesezeichen/',
   },
   {
     id: 'belohnungstafel', kat: 'printables', icon: '✅', kopf: 'joti',
