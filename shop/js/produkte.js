@@ -215,11 +215,19 @@ const PRODUKTE = [
     bald: true,
   },
   {
-    id: 'raetselheft', kat: 'werkstatt', icon: '🧩', kopf: 'kiki-schmetterling',
-    name: 'Rätselheft',
-    preis: 3.90,
-    text: "Labyrinthe, Fehlersuchbilder und Punkt zu Punkt Bilder mit unseren Figuren. Als PDF zum Ausdrucken.",
-    bald: true,
+    // Zwei Rätselbögen (Teas Wunsch: zwei Altersstufen, je 2,50 €). Die echten PDFs liegen privat (druckvorlagen-privat)
+    id: 'raetselbogen-klein', kat: 'werkstatt', icon: '🧩', kopf: 'kiki-schmetterling',
+    name: 'Rätselbogen 4 bis 8 Jahre',
+    preis: 2.50,
+    text: 'Labyrinth, Fehlersuchbild, Punkt zu Punkt und Malen nach Zahlen mit unseren Figuren, mit Lösungen. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-raetselbogen-klein.webp',
+  },
+  {
+    id: 'raetselbogen-gross', kat: 'werkstatt', icon: '🧠', kopf: 'biskoti-kopfhoerer',
+    name: 'Rätselbogen 6 bis 10 Jahre',
+    preis: 2.50,
+    text: 'Die kniffligere Ausgabe: großes Labyrinth, 5 kleine Unterschiede, Schmetterling zum Verbinden und ein Roboter zum Ausmalen. Mit Lösungen, auf Deutsch, Englisch und Griechisch.',
+    vorschau: 'bilder/muster-raetselbogen-gross.webp',
   },
   {
     id: 'wochenplaner-druck', kat: 'wochenplaner', icon: '📄', kopf: 'joanna',
