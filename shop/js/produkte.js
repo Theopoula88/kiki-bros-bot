@@ -119,8 +119,8 @@ const PRODUKTE = [
     id: 'biskoti-sucht', kat: 'printables', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,
-    text: 'Wo hat sich Biskoti versteckt? Ein Suchbild für die ganze Familie. Als PDF zum Ausdrucken.',
-    bald: true,
+    text: 'Wo hat sich Biskoti versteckt? 6 Suchbilder für die ganze Familie, in jedem verstecken sich 5 Biskotis. Mit Lösungen, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-suchbilder.webp', // nur ein Muster, das echte PDF liegt privat (druckvorlagen-privat)
   },
   {
     id: 'briefpapier', kat: 'printables', icon: '✉️', kopf: 'joanna',
