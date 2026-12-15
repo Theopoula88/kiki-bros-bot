@@ -75,14 +75,21 @@ Es ist **nicht** an den eigenen Shop kiki.bros.bot gebunden, sondern ein eigenst
 - Wird ein Kontakt gelöscht, werden seine PDFs mitgelöscht (das Fenster fragt vorher)
 - Wichtig: Das ist eine Kopie zum Nachschlagen. Rechnungen weiter ordentlich aufbewahren (Buchhaltung, Finanzamt: 8–10 Jahre)
 
+**Zusatz fertig: Einstellungen mit Visitenkarte** (Knopf „⚙ Einstellungen“ oben)
+- Visitenkarte oder Logo (Bild: JPG, PNG) hochladen oder hineinziehen
+- Das Bild erscheint oben im Kopfbereich links neben dem Namen
+- Die Hauptfarbe wird automatisch aus dem Bild geholt; bis zu 5 Farbvorschläge zum Anklicken
+- Farben werden bei Bedarf etwas abgedunkelt, damit weiße Schrift auf Knöpfen lesbar bleibt
+- Name des Betriebs eintragen, „Übernehmen“ – fertig. „Zurücksetzen“ stellt alles auf den Anfang
+- So geht die Vorführung beim Kunden: Einstellungen → Visitenkarte rein → Name → Übernehmen
+- Eine PDF-Visitenkarte vorher als Bild speichern (z. B. Screenshot)
+
 Die Daten liegen nur im Browser auf diesem Computer. **Darum regelmäßig „Sicherung speichern“ klicken!**
 
 Starten: `vorschau-server.ps1` mit Rechtsklick → „Mit PowerShell ausführen“, dann http://localhost:5193 öffnen.
 
-Name und Farbe für eine Kundin oder einen Kunden ändern:
-- Name: ganz oben in `js/crm.js` bei `CRM_NAME`
-- Farbe: ganz oben in `css/crm.css` bei `--haupt`
+Name, Logo und Farbe für eine Kundin oder einen Kunden ändern: einfach über „⚙ Einstellungen“ (kein Code nötig).
 
 **Alle 4 Bausteine von der Folie sind gebaut.**
 
-Ideen für später (noch nicht entschieden): echte KI als Zusatz zum Zusammenfassen von Anfragen (braucht API-Schlüssel in `.env`, kleinen Server, Datenschutz-Vertrag), Einstellungen für Name/Farbe/Logo ohne Code, Startseite mit Überblick.
+Ideen für später (noch nicht entschieden): echte KI als Zusatz zum Zusammenfassen von Anfragen (braucht API-Schlüssel in `.env`, kleinen Server, Datenschutz-Vertrag), Startseite mit Überblick.

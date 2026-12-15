@@ -264,3 +264,19 @@ dialog h3 { margin: 0; }
 }
 .marke.rechnung { background: #e7f5ec; color: #1e7a46; }
 .dokument .knopf { padding: 4px 10px; font-size: 0.85rem; }
+
+/* ---------- Einstellungen / eigenes Logo ---------- */
+.kopf-titel { display: flex; align-items: center; gap: 14px; }
+#crm-logo { max-height: 56px; max-width: 160px; object-fit: contain; border-radius: 6px; }
+.klein-text { font-size: 0.85rem; margin: 0; }
+input[type="color"] { height: 42px; padding: 2px; cursor: pointer; }
+.farb-vorschau {
+  display: inline-block; padding: 9px 16px; border-radius: 8px;
+  background: var(--haupt); color: #fff; text-align: center;
+}
+#farb-vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--grau); }
+#farb-vorschlaege button {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px var(--linie); cursor: pointer;
+}
+#karten-ablage img { max-height: 70px; border-radius: 6px; }

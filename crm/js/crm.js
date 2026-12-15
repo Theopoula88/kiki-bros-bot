@@ -24,6 +24,7 @@ function vervollstaendigen(d) {
   d.chancen = d.chancen || [];   // Verkaufschancen im Pipeline-Board
   d.aufgaben = d.aufgaben || []; // Aufgaben und Wiedervorlagen
   d.dokumente = d.dokumente || []; // Angaben zu PDFs (die Dateien selbst liegen in dokumente.js)
+  d.einstellungen = d.einstellungen || {}; // Name, Logo und Farbe des Betriebs (einstellungen.js)
   return d;
 }
 
@@ -33,6 +34,7 @@ function allesNeuZeigen() {
   zeigeDetails();
   if (typeof zeigeBoard === 'function') zeigeBoard();
   if (typeof zeigeAufgaben === 'function') zeigeAufgaben();
+  if (typeof einstellungenAnwenden === 'function') einstellungenAnwenden();
 }
 
 function speichern() {

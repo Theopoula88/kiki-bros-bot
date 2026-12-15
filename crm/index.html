@@ -8,11 +8,15 @@
 </head>
 <body>
   <header class="kopf">
-    <div>
+    <div class="kopf-titel">
+      <img id="crm-logo" alt="Logo" hidden>
+      <div>
       <h1 id="crm-name">Kleines CRM</h1>
       <p class="untertitel">CRM = Customer Relationship Management · Kundenbeziehungen pflegen: Kontakte, Verkäufe und Aufgaben an einem Ort</p>
+      </div>
     </div>
     <nav class="kopf-knoepfe">
+      <button class="knopf leise" id="btn-einstellungen">⚙ Einstellungen</button>
       <button class="knopf leise" id="btn-beispiel">Beispieldaten laden</button>
       <button class="knopf leise" id="btn-sichern">Sicherung speichern</button>
       <label class="knopf leise">
@@ -95,6 +99,30 @@
     </section>
   </main>
 
+  <!-- Fenster: Einstellungen (Name, Logo, Farben des Betriebs) -->
+  <dialog id="einstellungen-dialog">
+    <form id="einstellungen-form" method="dialog" class="formular">
+      <h3 class="breit">Einstellungen</h3>
+
+      <div class="breit ablage" id="karten-ablage">
+        <span>🪪 Visitenkarte oder Logo hier hineinziehen oder</span>
+        <label class="knopf leise">Bild auswählen<input type="file" accept="image/*" hidden id="karten-datei"></label>
+      </div>
+      <p class="hinweis breit klein-text">Das Bild wird oben links als Logo gezeigt. Die Farben werden automatisch daraus übernommen und können unten noch geändert werden.</p>
+
+      <label class="breit">Name des Betriebs<input name="name" placeholder="z. B. Blumen Musterfrau"></label>
+      <label>Hauptfarbe<input name="farbe" type="color"></label>
+      <label>Vorschau<span class="farb-vorschau" id="farb-vorschau">Knopf</span></label>
+      <div class="breit" id="farb-vorschlaege"></div>
+
+      <div class="zeile breit">
+        <button class="knopf" value="speichern">Übernehmen</button>
+        <button class="knopf leise" value="abbrechen" formnovalidate>Abbrechen</button>
+        <button class="knopf gefahr" value="zuruecksetzen" formnovalidate>Zurücksetzen</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Fenster zum Bearbeiten einer Karte -->
   <dialog id="auftrag-dialog">
     <form id="auftrag-form" method="dialog" class="formular">
@@ -132,6 +160,7 @@
   <script src="js/aufgaben.js"></script>
   <script src="js/import.js"></script>
   <script src="js/dokumente.js"></script>
+  <script src="js/einstellungen.js"></script>
   <script src="js/assistent.js"></script>
 </body>
 </html>
