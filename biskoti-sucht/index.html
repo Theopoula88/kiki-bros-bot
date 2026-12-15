@@ -214,17 +214,28 @@ const REIHENFOLGE = ['leicht', 'mittel', 'schwer'];
 
 // Bilder mit deutschem Text: Übersetzung erscheint unter dem Bild (nur auf Englisch und Griechisch)
 const BILDTEXTE = {
-  wertvoll: { wer: 'Joti',
-              en: 'You are valuable, just the way you are. 💙',
-              el: 'Αξίζεις, ακριβώς όπως είσαι. 💙' },
+  wertvoll: [
+    { wer: 'Joti', en: 'You are valuable, just the way you are. 💙', el: 'Αξίζεις, ακριβώς όπως είσαι. 💙' },
+  ],
+  'ki-frage': [
+    { wer: 'Mick', en: 'Can AI lie too?', el: 'Μπορεί η τεχνητή νοημοσύνη να λέει ψέματα;' },
+    { wer: 'Kiki', en: 'Yes, AI can lie, for example to trick or to harm. That is why you should always stay critical! 💙',
+                   el: 'Ναι, η τεχνητή νοημοσύνη μπορεί να λέει ψέματα, για παράδειγμα για να εξαπατήσει ή να βλάψει. Γι’ αυτό να είσαι πάντα κριτικός! 💙' },
+  ],
+  'kiki-biskoti-comic': [
+    { wer: 'Biskoti', en: 'Kiki, how do I use AI?', el: 'Kiki, πώς χρησιμοποιώ την τεχνητή νοημοσύνη;' },
+    { wer: 'Kiki', en: 'Easy, Biskoti! You ask me a question, say what you need, and I help you with text, pictures or ideas!',
+                   el: 'Πολύ απλό, Biskoti! Μου κάνεις μια ερώτηση, λες τι χρειάζεσαι και σε βοηθάω με κείμενο, εικόνες ή ιδέες!' },
+  ],
 };
-const SAGT = { de: (w) => `${w} sagt:`, en: (w) => `${w} says:`, el: (w) => `Ο ${w} λέει:` };
+const SAGT = { de: (w) => `${w} sagt:`, en: (w) => `${w} says:`, el: (w) => `${w === 'Kiki' ? 'Η' : 'Ο'} ${w} λέει:` };
 
 function bildtextZeigen() {
   const el = $('bildtext');
   const bt = figurId && runde < 6 ? BILDTEXTE[FIGUR().bilder[runde]] : null;
-  if (!bt || !bt[sprache]) { el.hidden = true; return; }
-  el.innerHTML = `<b>${SAGT[sprache](bt.wer)}</b> „${bt[sprache]}“`;
+  if (!bt || !bt[0][sprache]) { el.hidden = true; return; }
+  const [auf, zu] = sprache === 'el' ? ['«', '»'] : ['“', '”'];   // Anführungszeichen je Sprache
+  el.innerHTML = bt.map((z) => `<b>${SAGT[sprache](z.wer)}</b> ${auf}${z[sprache]}${zu}`).join('<br>');
   el.hidden = false;
 }
 
