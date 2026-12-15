@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Handy-Hintergründe kiki.bros.bot</title>
+<meta name="theme-color" content="#7b4fa6">
+<!--
+  Gratis Handy-Hintergründe von kiki.bros.bot (Überraschungs-Kachel im Shop)
+  Die Bilder liegen fertig in bilder/ (1080 × 1920 Pixel, passend fürs Handy).
+  Neues Bild dazu? Bild in bilder/ legen (name.jpg und name-klein.jpg) und unten in HINTERGRUENDE eintragen.
+-->
+<style>
+  :root { --flieder: #7b4fa6; --mint: #3fbf9f; --text: #2b2340; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%),
+                radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb;
+  }
+  .seite { max-width: 980px; margin: 0 auto; padding: 14px 14px 40px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header .symbol { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    font-size: 2rem; border: 3px solid var(--mint); }
+  h1 { margin: 0; font-size: 1.6rem; color: var(--flieder); }
+  header p { margin: 2px 0 0; }
+  .sprache { margin-left: auto; display: flex; gap: 4px; }
+  .sprache button { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+  .sprache button[aria-pressed="true"] { background: var(--flieder); color: #fff; border-color: var(--flieder); }
+  .oben { display: flex; gap: 8px; width: 100%; justify-content: flex-end; }
+  .oben a { font-weight: 700; font-size: .9rem; text-decoration: none; border-radius: 999px; padding: 7px 14px; background: var(--mint); color: #fff; }
+  .tipp { background: #fff; border-radius: 18px; padding: 12px 16px; margin: 14px 0; box-shadow: 0 4px 14px rgba(123,79,166,.12); line-height: 1.45; }
+  .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  figure { margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 12px; text-align: center;
+    box-shadow: 0 4px 14px rgba(123,79,166,.14); }
+  figure img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; display: block; cursor: zoom-in; }
+  figcaption { font-weight: 700; margin: 8px 0 8px; }
+  .laden { display: inline-block; text-decoration: none; font-weight: 700; font-size: .9rem; border-radius: 999px;
+    padding: 7px 14px; background: var(--flieder); color: #fff; }
+  .gross { position: fixed; inset: 0; background: rgba(29,22,48,.88); display: grid; place-items: center; padding: 16px; z-index: 5; }
+  .gross[hidden] { display: none; }
+  .gross img { max-height: 82vh; max-width: 100%; border-radius: 18px; }
+  .gross .zeile { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+  .gross button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  footer { text-align: center; margin-top: 26px; font-size: .9rem; color: #6d6280; }
+</style>
+</head>
+<body>
+<div class="seite">
+  <header>
+    <div class="symbol" aria-hidden="true">📱</div>
+    <div>
+      <h1 data-t="titel"></h1>
+      <p data-t="untertitel"></p>
+    </div>
+    <div class="sprache" role="group" aria-label="Sprache">
+      <button data-sprache="de">DE</button><button data-sprache="en">EN</button><button data-sprache="el">ΕΛ</button>
+    </div>
+    <nav class="oben"><a href="../shop/" data-t="zumShop"></a></nav>
+  </header>
+
+  <p class="tipp" data-t="tipp"></p>
+  <div class="raster" id="raster"></div>
+  <footer data-t="fuss"></footer>
+</div>
+
+<!-- Großansicht -->
+<div class="gross" id="gross" hidden>
+  <div>
+    <img id="grossBild" alt="">
+    <div class="zeile">
+      <a class="laden" id="grossLaden" download data-t="laden"></a>
+      <button id="zu" data-t="zu"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Name, Datei (ohne .jpg) – die Namen in allen drei Sprachen
+const HINTERGRUENDE = [
+  { datei: 'kiki',         name: { de: 'Kiki mit Lolli',       en: 'Kiki with lollipop',  el: 'Η Kiki με γλειφιτζούρι' } },
+  { datei: 'kiki-flieder', name: { de: 'Kiki in Flieder',      en: 'Kiki in lilac',       el: 'Η Kiki στα λιλά' } },
+  { datei: 'kiki-mint',    name: { de: 'Kiki in Mint',         en: 'Kiki in mint',        el: 'Η Kiki στο μέντα' } },
+  { datei: 'joanna-alfi',  name: { de: 'Joanna und Alfi',      en: 'Joanna and Alfi',     el: 'Η Joanna και ο Alfi' } },
+  { datei: 'kiki-bros',    name: { de: 'Kiki und die Jungs',   en: 'Kiki and the boys',   el: 'Η Kiki και τα αγόρια' } },
+  { datei: 'familie',      name: { de: 'Die ganze Familie',    en: 'The whole family',    el: 'Όλη η οικογένεια' } },
+  { datei: 'schaukel',     name: { de: 'Auf der Bootsschaukel', en: 'On the boat swing',  el: 'Στην κούνια-βάρκα' } },
+];
+
+const TEXTE = {
+  de: {
+    titel: 'Handy-Hintergründe', untertitel: 'Ein Geschenk von uns, ganz gratis 🎀', zumShop: '🛍️ Zum Shop',
+    tipp: '<strong>So geht’s:</strong> Auf „Herunterladen“ tippen. Auf dem <strong>iPhone</strong> das Bild antippen, dann lange drauf drücken und „Zu Fotos hinzufügen“ wählen. Danach in den Einstellungen unter „Hintergrundbild“ auswählen. Die Bilder sind nur für dich privat, bitte nicht verkaufen oder woanders hochladen. 💜',
+    laden: '⬇️ Herunterladen', zu: 'Schließen', fuss: '© 2026 kiki.bros.bot · mit 💜 gemalt',
+  },
+  en: {
+    titel: 'Phone wallpapers', untertitel: 'A gift from us, completely free 🎀', zumShop: '🛍️ To the shop',
+    tipp: '<strong>How it works:</strong> Tap “Download”. On an <strong>iPhone</strong> tap the picture, press and hold it and choose “Add to Photos”. Then pick it as your wallpaper in Settings. The pictures are for your private use only, please don’t sell them or upload them elsewhere. 💜',
+    laden: '⬇️ Download', zu: 'Close', fuss: '© 2026 kiki.bros.bot · painted with 💜',
+  },
+  el: {
+    titel: 'Φόντα για το κινητό', untertitel: 'Ένα δώρο από εμάς, εντελώς δωρεάν 🎀', zumShop: '🛍️ Στο κατάστημα',
+    tipp: '<strong>Πώς γίνεται:</strong> Πάτα «Λήψη». Σε <strong>iPhone</strong> πάτα την εικόνα, κράτα πατημένο και διάλεξε «Προσθήκη στις Φωτογραφίες». Μετά διάλεξέ τη ως φόντο στις Ρυθμίσεις. Οι εικόνες είναι μόνο για προσωπική χρήση, σε παρακαλούμε μην τις πουλάς και μην τις ανεβάζεις αλλού. 💜',
+    laden: '⬇️ Λήψη', zu: 'Κλείσιμο', fuss: '© 2026 kiki.bros.bot · ζωγραφισμένο με 💜',
+  },
+};
+
+// Sprache: zuerst die eigene, sonst die aus dem Shop, sonst Deutsch
+let sprache = localStorage.getItem('kikiSprache') || 'de';
+if (!TEXTE[sprache]) sprache = 'de';
+
+function zeichnen() {
+  const t = TEXTE[sprache];
+  document.documentElement.lang = sprache;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t[el.dataset.t]; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  document.getElementById('raster').innerHTML = HINTERGRUENDE.map((h, i) => `
+    <figure>
+      <img src="bilder/${h.datei}-klein.jpg" alt="${h.name[sprache]}" data-nr="${i}" loading="lazy">
+      <figcaption>${h.name[sprache]}</figcaption>
+      <a class="laden" href="bilder/${h.datei}.jpg" download="kiki-bros-bot-${h.datei}.jpg">${t.laden}</a>
+    </figure>`).join('');
+}
+
+document.querySelector('.sprache').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sprache]');
+  if (!b) return;
+  sprache = b.dataset.sprache;
+  localStorage.setItem('kikiSprache', sprache);   // gleiche Sprache wie im Shop
+  zeichnen();
+});
+
+// Bild antippen = groß zeigen (zum Speichern auf dem iPhone)
+const gross = document.getElementById('gross');
+document.getElementById('raster').addEventListener('click', (e) => {
+  const nr = e.target.dataset.nr;
+  if (nr === undefined) return;
+  const h = HINTERGRUENDE[nr];
+  document.getElementById('grossBild').src = `bilder/${h.datei}.jpg`;
+  document.getElementById('grossBild').alt = h.name[sprache];
+  const l = document.getElementById('grossLaden');
+  l.href = `bilder/${h.datei}.jpg`; l.download = `kiki-bros-bot-${h.datei}.jpg`;
+  gross.hidden = false;
+});
+document.getElementById('zu').addEventListener('click', () => { gross.hidden = true; });
+gross.addEventListener('click', (e) => { if (e.target === gross) gross.hidden = true; });
+
+zeichnen();
+</script>
+</body>
+</html>

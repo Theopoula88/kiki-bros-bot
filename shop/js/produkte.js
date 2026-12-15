@@ -32,7 +32,7 @@ const KATEGORIEN = [
   { id: 'werkstatt',    titel: 'Kikis Spaßwerkstatt', icon: '🎲', bild: 'bilder/koepfe/kiki-mint.webp', farbe: 'flieder', text: 'Witz des Tages & Ausredengenerator', extra: 2 },
   { id: 'helfer',       titel: 'Kleine Helfer-Apps',  icon: '🤖', bild: 'bilder/koepfe/biskoti.webp', farbe: 'flieder',    text: 'Von Biskoti persönlich gebaut' },
   { id: 'geschenke',    titel: 'Gutscheine',          icon: '🎁', bild: 'bilder/koepfe/percy.webp', farbe: 'minze',   text: 'Freude verschenken' },
-  { id: 'ueberraschung',titel: 'Überraschung',        icon: '🎀', farbe: 'lavendel',    text: 'Psst … kommt bald!' },
+  { id: 'ueberraschung',titel: 'Überraschung',        icon: '🎀', farbe: 'lavendel',    text: 'Psst … kleine Geschenke für dich!' },
 ];
 
 /* Die Waren.
@@ -70,6 +70,21 @@ const PRODUKTE = [
     preis: 0,                       // erstmal gratis, wie „Wer versteckt sich?“
     text: 'Das schwere Such-Spiel für Große: drei winzige Köpfe pro Bild, Stoppuhr und Taschenlampe im Dunkeln!',
     vorschau: '../profi-suche/',
+  },
+  {
+    // ÜBERRASCHUNG: kleine Gratis-Geschenke
+    id: 'handy-hintergruende', kat: 'ueberraschung', icon: '📱', kopf: 'kiki-zwinkern',
+    name: 'Handy-Hintergründe',
+    preis: 0,
+    text: 'Unsere Figuren für dein Handy: sieben zuckersüße Hintergrundbilder zum Herunterladen, gratis!',
+    vorschau: '../handy-hintergruende/',
+  },
+  {
+    id: 'figuren-quiz', kat: 'ueberraschung', icon: '🎀', kopf: 'alfi',
+    name: 'Welche Figur bist du?',
+    preis: 0,
+    text: 'Sieben lustige Fragen, und am Ende weißt du, ob du Kiki, Biskoti, Percy, Alfi, Joti oder Mick bist!',
+    vorschau: '../figuren-quiz/',
   },
   {
     // Sobald das Spiel online ist: bald entfernen, vorschau: '../ordnername/' ergänzen, Preis prüfen

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Welche Figur bist du? kiki.bros.bot</title>
+<meta name="theme-color" content="#7b4fa6">
+<!--
+  Quiz „Welche Figur bist du?“ von kiki.bros.bot (Überraschungs-Kachel im Shop)
+  7 Fragen, jede Antwort gibt einer Figur einen Punkt. Wer am Ende die meisten Punkte hat, ist „deine“ Figur.
+  Figuren: Kiki, Biskoti, Percy, Alfi, Joti, Mick (Köpfe kommen aus ../shop/bilder/koepfe/).
+  Fragen ändern? Unten in FRAGEN: jede Antwort hat einen Text in 3 Sprachen und eine Figur (fig).
+-->
+<style>
+  :root { --flieder: #7b4fa6; --mint: #3fbf9f; --text: #2b2340; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%),
+                radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb;
+  }
+  .seite { max-width: 680px; margin: 0 auto; padding: 14px 14px 40px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header .symbol { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    font-size: 2rem; border: 3px solid var(--mint); }
+  h1 { margin: 0; font-size: 1.5rem; color: var(--flieder); }
+  header p { margin: 2px 0 0; }
+  .sprache { margin-left: auto; display: flex; gap: 4px; }
+  .sprache button { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+  .sprache button[aria-pressed="true"] { background: var(--flieder); color: #fff; border-color: var(--flieder); }
+  .oben { display: flex; gap: 8px; width: 100%; justify-content: flex-end; }
+  .oben a { font-weight: 700; font-size: .9rem; text-decoration: none; border-radius: 999px; padding: 7px 14px; background: var(--mint); color: #fff; }
+  .karte { background: #fff; border-radius: 22px; padding: 18px; margin-top: 16px; box-shadow: 0 4px 16px rgba(123,79,166,.14); text-align: center; }
+  .koepfe { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .koepfe img { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #e6d6f7; }
+  .knopf { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 20px; cursor: pointer;
+    background: var(--flieder); color: #fff; text-decoration: none; display: inline-block; }
+  .knopf.mint { background: var(--mint); }
+  .fortschritt { height: 10px; background: #efe6f8; border-radius: 99px; overflow: hidden; margin: 4px 0 14px; }
+  .fortschritt div { height: 100%; background: linear-gradient(90deg, var(--flieder), var(--mint)); transition: width .3s; }
+  .nummer { color: #8a7d9c; font-weight: 700; font-size: .9rem; }
+  h2 { margin: 6px 0 16px; font-size: 1.3rem; }
+  .antworten { display: grid; gap: 10px; }
+  .antworten button { font: inherit; font-size: 1.05rem; text-align: left; border: 2px solid #e6d6f7; background: #fbf8fe;
+    border-radius: 16px; padding: 12px 14px; cursor: pointer; color: var(--text); }
+  .antworten button:hover, .antworten button:focus-visible { border-color: var(--flieder); background: #f3ebfb; outline: none; }
+  .ergebnis img { width: 150px; height: 150px; border-radius: 50%; border: 5px solid var(--mint); box-shadow: 0 6px 18px rgba(63,191,159,.35); }
+  .ergebnis h2 { color: var(--flieder); font-size: 1.6rem; }
+  .ergebnis p { line-height: 1.5; font-size: 1.05rem; }
+  .ergebnis .zeile { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .pop { animation: pop .45s ease; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  [hidden] { display: none !important; }
+  footer { text-align: center; margin-top: 26px; font-size: .9rem; color: #6d6280; }
+</style>
+</head>
+<body>
+<div class="seite">
+  <header>
+    <div class="symbol" aria-hidden="true">🎀</div>
+    <div>
+      <h1 data-t="titel"></h1>
+      <p data-t="untertitel"></p>
+    </div>
+    <div class="sprache" role="group" aria-label="Sprache">
+      <button data-sprache="de">DE</button><button data-sprache="en">EN</button><button data-sprache="el">ΕΛ</button>
+    </div>
+    <nav class="oben"><a href="../shop/" data-t="zumShop"></a></nav>
+  </header>
+
+  <!-- 1. Start -->
+  <section class="karte" id="start">
+    <p data-t="startText"></p>
+    <div class="koepfe" id="koepfe"></div>
+    <button class="knopf" id="los" data-t="los"></button>
+  </section>
+
+  <!-- 2. Fragen -->
+  <section class="karte" id="frage" hidden>
+    <div class="nummer" id="nummer"></div>
+    <div class="fortschritt"><div id="balken"></div></div>
+    <h2 id="frageText"></h2>
+    <div class="antworten" id="antworten"></div>
+  </section>
+
+  <!-- 3. Ergebnis -->
+  <section class="karte ergebnis" id="ergebnis" hidden>
+    <p class="nummer" data-t="duBist"></p>
+    <img id="ergBild" alt="">
+    <h2 id="ergName"></h2>
+    <p id="ergText"></p>
+    <div class="zeile">
+      <button class="knopf" id="nochmal" data-t="nochmal"></button>
+      <a class="knopf mint" href="../handy-hintergruende/" data-t="hintergruende"></a>
+    </div>
+  </section>
+  <footer>© 2026 kiki.bros.bot · 💜</footer>
+</div>
+
+<script>
+const KOPF = '../shop/bilder/koepfe/';
+const FIGUREN = {
+  kiki: { bild: 'kiki.webp', name: 'Kiki',
+    de: 'Fröhlich, kreativ und voller Ideen! Du bringst alle zum Lachen, liebst bunte Farben, und ein Lolli ist bei dir nie weit weg. 🍭',
+    en: 'Cheerful, creative and full of ideas! You make everyone laugh, you love bright colours, and a lollipop is never far away. 🍭',
+    el: 'Χαρούμενη, δημιουργική και γεμάτη ιδέες! Κάνεις όλους να γελάνε, λατρεύεις τα χρώματα και ένα γλειφιτζούρι δεν είναι ποτέ μακριά. 🍭' },
+  biskoti: { bild: 'biskoti.webp', name: 'Biskoti',
+    de: 'Neugierig, schlau und immer hilfsbereit! Du willst alles wissen, tüftelst gern, und für einen Keks machst du fast alles. 🍪',
+    en: 'Curious, clever and always ready to help! You want to know everything, you love to tinker, and you would do almost anything for a cookie. 🍪',
+    el: 'Περίεργος, έξυπνος και πάντα πρόθυμος να βοηθήσει! Θέλεις να μάθεις τα πάντα, σου αρέσει να ψάχνεις, και για ένα μπισκότο κάνεις σχεδόν τα πάντα. 🍪' },
+  percy: { bild: 'percy.webp', name: 'Percy',
+    de: 'Treu, gemütlich und ein bisschen frech! Du hörst genau hin, wenn es um Leckerli geht, und überhörst gern mal „Komm her!“. 🐾',
+    en: 'Loyal, cosy and a little bit cheeky! You listen very closely when treats are mentioned, and sometimes you just don’t hear “Come here!”. 🐾',
+    el: 'Πιστός, βολεμένος και λίγο τσαχπίνης! Ακούς πολύ προσεκτικά όταν γίνεται λόγος για λιχουδιές, και καμιά φορά δεν ακούς το «Έλα εδώ!». 🐾' },
+  alfi: { bild: 'alfi.webp', name: 'Alfi',
+    de: 'Flauschig, lieb und ein echter Kuschelkönig! Du machst jeden Tag ein bisschen weicher, und beim Verstecken findet dich keiner. ☁️',
+    en: 'Fluffy, sweet and a true cuddle king! You make every day a little softer, and nobody can find you at hide and seek. ☁️',
+    el: 'Αφράτος, γλυκός και αληθινός βασιλιάς της αγκαλιάς! Κάνεις κάθε μέρα λίγο πιο τρυφερή, και στο κρυφτό δεν σε βρίσκει κανείς. ☁️' },
+  joti: { bild: 'joti.webp', name: 'Joti',
+    de: 'Groß, stark und immer zur Stelle! Du hilfst gern, bist sportlich und kommst an jedes obere Regal. 🏀',
+    en: 'Tall, strong and always there for others! You like to help, you are sporty and you can reach every top shelf. 🏀',
+    el: 'Ψηλός, δυνατός και πάντα παρών! Σου αρέσει να βοηθάς, είσαι αθλητικός και φτάνεις κάθε ψηλό ράφι. 🏀' },
+  mick: { bild: 'mick.webp', name: 'Mick',
+    de: 'Klug, genau und ein echter Entdecker! Mit deiner Brille siehst du Dinge, die andere übersehen, und du liest gern. 🤓',
+    en: 'Smart, careful and a true explorer! With your glasses you see things others miss, and you love to read. 🤓',
+    el: 'Έξυπνος, προσεκτικός και αληθινός εξερευνητής! Με τα γυαλιά σου βλέπεις πράγματα που άλλοι δεν βλέπουν, και σου αρέσει το διάβασμα. 🤓' },
+};
+
+// Jede Antwort: [Text DE, Text EN, Text EL, Figur]
+const FRAGEN = [
+  { de: 'Was machst du am liebsten am Wochenende?', en: 'What do you like doing most at the weekend?', el: 'Τι σου αρέσει να κάνεις πιο πολύ το Σαββατοκύριακο;',
+    a: [['Mit Freunden etwas Buntes basteln', 'Making something colourful with friends', 'Να φτιάχνω κάτι πολύχρωμο με φίλους', 'kiki'],
+        ['Am Computer tüfteln', 'Tinkering on the computer', 'Να ψάχνω πράγματα στον υπολογιστή', 'biskoti'],
+        ['Lange schlafen und kuscheln', 'Sleeping in and cuddling', 'Να κοιμάμαι πολύ και να χουζουρεύω', 'percy'],
+        ['Sport machen und draußen sein', 'Doing sports and being outside', 'Να κάνω αθλητισμό και να είμαι έξω', 'joti']] },
+  { de: 'Was ist dein Lieblingssnack?', en: 'What is your favourite snack?', el: 'Ποιο είναι το αγαπημένο σου σνακ;',
+    a: [['Ein riesiger Lolli', 'A giant lollipop', 'Ένα τεράστιο γλειφιτζούρι', 'kiki'],
+        ['Kekse, ganz viele Kekse', 'Cookies, lots of cookies', 'Μπισκότα, πολλά μπισκότα', 'biskoti'],
+        ['Ein kleines Leckerli', 'A little treat', 'Μια μικρή λιχουδιά', 'alfi'],
+        ['Popcorn beim Lesen', 'Popcorn while reading', 'Ποπκόρν την ώρα που διαβάζω', 'mick']] },
+  { de: 'Wie würden dich deine Freunde beschreiben?', en: 'How would your friends describe you?', el: 'Πώς θα σε περιέγραφαν οι φίλοι σου;',
+    a: [['Treu und gemütlich', 'Loyal and cosy', 'Πιστός/ή και βολεμένος/η', 'percy'],
+        ['Klug und genau', 'Smart and careful', 'Έξυπνος/η και προσεκτικός/ή', 'mick'],
+        ['Lieb und flauschig', 'Sweet and fluffy', 'Γλυκός/ιά και αφράτος/η', 'alfi'],
+        ['Hilfsbereit und stark', 'Helpful and strong', 'Πρόθυμος/η και δυνατός/ή', 'joti']] },
+  { de: 'Welche Farbe magst du am liebsten?', en: 'Which colour do you like best?', el: 'Ποιο χρώμα σου αρέσει πιο πολύ;',
+    a: [['Türkis und Blau', 'Turquoise and blue', 'Τιρκουάζ και μπλε', 'kiki'],
+        ['Kuschelweiß', 'Cuddly white', 'Αφράτο λευκό', 'alfi'],
+        ['Schwarz-Weiß', 'Black and white', 'Ασπρόμαυρο', 'percy'],
+        ['Silber mit Blinklichtern', 'Silver with blinking lights', 'Ασημί με φωτάκια που αναβοσβήνουν', 'biskoti']] },
+  { de: 'Was nimmst du mit auf eine einsame Insel?', en: 'What would you take to a desert island?', el: 'Τι θα έπαιρνες μαζί σου σε ένα ερημικό νησί;',
+    a: [['Meine Brille und ein dickes Buch', 'My glasses and a thick book', 'Τα γυαλιά μου και ένα χοντρό βιβλίο', 'mick'],
+        ['Einen Ball', 'A ball', 'Μια μπάλα', 'joti'],
+        ['Ein sehr langes Ladekabel', 'A very long charging cable', 'Έναν πολύ μακρύ φορτιστή', 'biskoti'],
+        ['Meine Kuscheldecke', 'My cuddly blanket', 'Την κουβερτούλα μου', 'alfi']] },
+  { de: 'Welche Superkraft hättest du gern?', en: 'Which superpower would you like?', el: 'Ποια υπερδύναμη θα ήθελες;',
+    a: [['Alle zum Lachen bringen', 'Making everyone laugh', 'Να κάνω όλους να γελάνε', 'kiki'],
+        ['Alles auf der Welt wissen', 'Knowing everything in the world', 'Να ξέρω τα πάντα στον κόσμο', 'biskoti'],
+        ['Überall Leckerli erschnüffeln', 'Sniffing out treats everywhere', 'Να μυρίζω λιχουδιές παντού', 'percy'],
+        ['An jedes obere Regal kommen', 'Reaching every top shelf', 'Να φτάνω κάθε ψηλό ράφι', 'joti']] },
+  { de: 'Wo findet man dich am ehesten?', en: 'Where are people most likely to find you?', el: 'Πού είναι πιο πιθανό να σε βρει κανείς;',
+    a: [['In der Leseecke', 'In the reading corner', 'Στη γωνιά του διαβάσματος', 'mick'],
+        ['Auf dem Sofa, ganz oben auf dem Kissen', 'On the sofa, right on top of the cushion', 'Στον καναπέ, πάνω στο μαξιλάρι', 'percy'],
+        ['Auf dem Sportplatz', 'On the sports field', 'Στο γήπεδο', 'joti'],
+        ['Im Garten zwischen den Blumen', 'In the garden among the flowers', 'Στον κήπο ανάμεσα στα λουλούδια', 'kiki']] },
+];
+
+const TEXTE = {
+  de: { titel: 'Welche Figur bist du?', untertitel: 'Das kiki.bros.bot Quiz 🎀', zumShop: '🛍️ Zum Shop',
+        startText: 'Beantworte 7 lustige Fragen und finde heraus, wer aus unserer Familie am besten zu dir passt!',
+        los: 'Los geht’s ✨', frage: (n, g) => `Frage ${n} von ${g}`, duBist: 'Du bist …',
+        nochmal: '🔄 Nochmal spielen', hintergruende: '📱 Passende Handy-Hintergründe' },
+  en: { titel: 'Which character are you?', untertitel: 'The kiki.bros.bot quiz 🎀', zumShop: '🛍️ To the shop',
+        startText: 'Answer 7 fun questions and find out who in our family suits you best!',
+        los: 'Let’s go ✨', frage: (n, g) => `Question ${n} of ${g}`, duBist: 'You are …',
+        nochmal: '🔄 Play again', hintergruende: '📱 Matching phone wallpapers' },
+  el: { titel: 'Ποιος χαρακτήρας είσαι;', untertitel: 'Το κουίζ του kiki.bros.bot 🎀', zumShop: '🛍️ Στο κατάστημα',
+        startText: 'Απάντησε σε 7 διασκεδαστικές ερωτήσεις και μάθε ποιος από την οικογένειά μας σου ταιριάζει περισσότερο!',
+        los: 'Πάμε ✨', frage: (n, g) => `Ερώτηση ${n} από ${g}`, duBist: 'Είσαι …',
+        nochmal: '🔄 Παίξε ξανά', hintergruende: '📱 Φόντα για το κινητό' },
+};
+
+let sprache = localStorage.getItem('kikiSprache') || 'de';
+if (!TEXTE[sprache]) sprache = 'de';
+let nr = 0, punkte = {}, ergebnis = null;
+const $ = (id) => document.getElementById(id);
+const zeige = (id) => ['start', 'frage', 'ergebnis'].forEach((s) => { $(s).hidden = s !== id; });
+
+// Antworten bei jeder Frage mischen, damit die Reihenfolge nicht verrät, wer wer ist
+const mischen = (liste) => liste.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+let reihen = [];
+
+function frageZeichnen() {
+  const f = FRAGEN[nr], i = ['de', 'en', 'el'].indexOf(sprache);
+  $('nummer').textContent = TEXTE[sprache].frage(nr + 1, FRAGEN.length);
+  $('balken').style.width = (nr / FRAGEN.length * 100) + '%';
+  $('frageText').textContent = f[sprache];
+  $('antworten').innerHTML = reihen[nr].map((a) => `<button data-fig="${a[3]}">${a[i]}</button>`).join('');
+  $('frage').classList.remove('pop'); void $('frage').offsetWidth; $('frage').classList.add('pop');
+}
+
+function ergebnisZeichnen() {
+  const f = FIGUREN[ergebnis];
+  $('ergBild').src = KOPF + f.bild; $('ergBild').alt = f.name;
+  $('ergName').textContent = f.name + '!';
+  $('ergText').textContent = f[sprache];
+}
+
+function starten() {
+  nr = 0; punkte = {}; ergebnis = null;
+  reihen = FRAGEN.map((f) => mischen(f.a));
+  zeige('frage'); frageZeichnen();
+}
+
+$('antworten').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fig]');
+  if (!b) return;
+  punkte[b.dataset.fig] = (punkte[b.dataset.fig] || 0) + 1;
+  nr++;
+  if (nr < FRAGEN.length) { frageZeichnen(); return; }
+  // Gewinner: meiste Punkte; bei Gleichstand entscheidet der Zufall
+  const max = Math.max(...Object.values(punkte));
+  const beste = Object.keys(punkte).filter((k) => punkte[k] === max);
+  ergebnis = beste[Math.floor(Math.random() * beste.length)];
+  ergebnisZeichnen(); zeige('ergebnis');
+  $('ergebnis').classList.remove('pop'); void $('ergebnis').offsetWidth; $('ergebnis').classList.add('pop');
+});
+$('los').addEventListener('click', starten);
+$('nochmal').addEventListener('click', starten);
+
+function texteZeichnen() {
+  const t = TEXTE[sprache];
+  document.documentElement.lang = sprache;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t[el.dataset.t]; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  if (!$('frage').hidden) frageZeichnen();
+  if (!$('ergebnis').hidden) ergebnisZeichnen();
+}
+document.querySelector('.sprache').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sprache]');
+  if (!b) return;
+  sprache = b.dataset.sprache;
+  localStorage.setItem('kikiSprache', sprache);
+  texteZeichnen();
+});
+
+$('koepfe').innerHTML = Object.values(FIGUREN).map((f) => `<img src="${KOPF + f.bild}" alt="${f.name}" title="${f.name}">`).join('');
+texteZeichnen();
+</script>
+</body>
+</html>
