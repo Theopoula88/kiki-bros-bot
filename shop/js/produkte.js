@@ -147,7 +147,7 @@ const PRODUKTE = [
     id: 'merksatzkarten', kat: 'printables', icon: '💌', kopf: 'kiki-schmetterling',
     name: 'Merksatzkarten',
     preis: 7.90,
-    text: "60 kleine Mutmacher von kiki.bros.bot zum Ausschneiden, für jeden Tag. Als PDF zum Ausdrucken.",
+    text: "60 kleine Mutmacher von kiki.bros.bot zum Ausschneiden, für jeden Tag. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.",
     vorschau: 'bilder/muster-merksatzkarten.webp', // nur ein Muster, das echte PDF liegt privat (druckvorlagen-privat)
   },
   {
