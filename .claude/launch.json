@@ -146,6 +146,18 @@
         "finanzplaner-kiki/vorschau-server.ps1"
       ],
       "port": 5194
+    },
+    {
+      "name": "biskoti-sucht",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "biskoti-sucht/vorschau-server.ps1"
+      ],
+      "port": 5195
     }
   ]
 }
