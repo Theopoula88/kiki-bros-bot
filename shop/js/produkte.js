@@ -140,8 +140,8 @@ const PRODUKTE = [
     id: 'urkunden', kat: 'printables', icon: '🏅', kopf: 'mick',
     name: 'Urkunden',
     preis: 2.90,
-    text: 'Kleine Urkunden für große Momente, zum Beispiel „Held des Tages“ oder „Super aufgeräumt“. Als PDF zum Ausdrucken.',
-    bald: true,
+    text: '12 Urkunden für große Momente, zum Beispiel „Superstar des Tages“, „Super aufgeräumt“ oder „Herz aus Gold“. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-urkunden.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat)
   },
   {
     id: 'merksatzkarten', kat: 'printables', icon: '💌', kopf: 'kiki-schmetterling',

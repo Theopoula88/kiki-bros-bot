@@ -153,6 +153,8 @@
     box-shadow: 0 20px 50px rgba(0,0,0,.5);
   }
   .fenster img.titelbild { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; }
+  /* Bild mit Sprechblasen: immer ganz zeigen, nichts abschneiden */
+  .fenster img.titelbild.ganz { aspect-ratio: 1/1; object-fit: contain; max-height: 55vh; background: #e9efff; }
   .fenster .inhalt { padding: 14px 18px 20px; }
   .fenster h2 { margin: 0 0 6px; }
   .fenster p { margin: 6px 0 14px; }
@@ -191,7 +193,7 @@
 <!-- Startbildschirm -->
 <div class="ueberlagerung zeigen" id="start">
   <div class="fenster">
-    <img class="titelbild" src="bilder/ki-frage.webp" alt="Mick und eine Freundin fragen sich, ob KI lügen kann">
+    <img class="titelbild ganz" src="bilder/ki-frage.webp" alt="Mick fragt: Kann KI auch lügen? Kiki antwortet: Ja, KI kann lügen, zum Beispiel um zu täuschen oder zu schaden. Deshalb immer kritisch bleiben!">
     <div class="inhalt">
       <h2>Solitär kiki.bros.bot</h2>
       <p>Bring alle Karten nach Farbe sortiert von <b>Ass</b> bis <b>König</b> auf die vier Ablagen oben rechts.</p>
