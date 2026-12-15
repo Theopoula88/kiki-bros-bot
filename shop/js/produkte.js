@@ -65,6 +65,13 @@ const PRODUKTE = [
     vorschau: '../biskoti-sucht/',
   },
   {
+    id: 'profi-suche', kat: 'spiele', icon: '🔦', kopf: 'biskoti-kopfhoerer',
+    name: 'Profi-Suche',
+    preis: 0,                       // erstmal gratis, wie „Wer versteckt sich?“
+    text: 'Das schwere Such-Spiel für Große: drei winzige Köpfe pro Bild, Stoppuhr und Taschenlampe im Dunkeln!',
+    vorschau: '../profi-suche/',
+  },
+  {
     // Sobald das Spiel online ist: bald entfernen, vorschau: '../ordnername/' ergänzen, Preis prüfen
     id: 'mensch-aergere-dich-nicht', kat: 'spiele', icon: '🎲', kopf: 'joti',
     name: 'Würfel Ärger',
