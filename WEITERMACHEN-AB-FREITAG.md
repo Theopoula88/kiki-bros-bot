@@ -87,5 +87,5 @@ hochladen und sagen, was geändert werden soll. Für einen kompletten Neubau `cr
 ## 6. Noch offen (wenn ich Lust habe)
 
 - Shop online stellen (z. B. GitHub Pages).
-- Vor dem echten Verkauf: die Familienplan-PDFs aus `shop/druckvorlagen/` aus dem öffentlichen Shop-Ordner nehmen.
+- Die Familienplan-PDFs sind seit 15.12.2026 aus dem Shop-Ordner raus. Sie liegen in `Downloads` (familienplan-deutsch/-elliniko/-english.pdf und familienplan-vorlage.html). Erst nach dem Bezahlen an Kunden schicken.
 - Den lokalen Zweig `senioren-hilfe-export` hochladen oder löschen.
