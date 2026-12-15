@@ -396,7 +396,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
   padding-top: 5.5rem;
 }
 
-/* Kiki erklärt KI – Comic-Bereich */
+/* Comic-Bereich mit Kiki und Biskoti */
 .comic { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
 .comic img { border-radius: var(--rund); border: 8px solid #fff; box-shadow: var(--schatten); }
 .comic .sprech {
