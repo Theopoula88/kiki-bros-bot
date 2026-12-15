@@ -158,6 +158,11 @@ Alles (außer PDF-Dateien) liegt als **ein JSON-Objekt** im `localStorage` unter
 - **Leere Vorlage herunterladen** (CSV mit Überschriften und einer Beispielzeile).
 - **Export:** „Kontakte als Excel-Liste speichern“ → CSV mit `;`, BOM am Anfang (damit deutsches Excel Umlaute richtig zeigt),
   Spalten: Name, Firma, Straße, PLZ, Ort, Telefon, E-Mail, Kategorie, Quelle, Notiz (letzte Notiz).
+- **Verkäufe für die Buchhaltung:** Auswahl Zeitraum (Letzter Monat, Dieser Monat, Dieses Jahr, Letztes Jahr, Alle),
+  Vorschau „von – bis: X Verkäufe, zusammen Y €“. Export aller Chancen mit Stufe Gewonnen im Zeitraum (nach `gewonnenAm`),
+  sortiert nach Datum. Spalten: Verkaufsdatum (TT.MM.JJJJ), Leistung, Betrag (EUR) mit Komma und immer 2 Nachkommastellen,
+  Name, Firma, Straße, PLZ, Ort, E-Mail, Telefon. Hinweis im CRM: ersetzt keine Buchhaltung.
+- **Beträge:** ganze Beträge ohne Cent anzeigen (2.400 €), sonst centgenau (99,50 €). Eingabefeld Wert mit Schritt 0,01.
 
 ### Zusatz: Dokumente (PDFs beim Kontakt)
 - Bereich „Dokumente“: gestricheltes Ablagefeld „📄 PDF hier hineinziehen oder [Datei auswählen] als [Angebot ▾]“

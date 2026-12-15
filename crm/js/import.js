@@ -198,3 +198,45 @@ document.getElementById('btn-export').addEventListener('click', () => {
 document.getElementById('btn-vorlage').addEventListener('click', () => {
   csvHerunterladen('kontakte-vorlage.csv', [EXPORT_KOPF, ['Erika Musterfrau', 'Blumen Musterfrau', 'Musterweg 1', '12345', 'Musterstadt', '0123 456780', 'erika@beispiel.de', 'Kunde', 'Empfehlung', 'Beispielzeile, bitte überschreiben']]);
 });
+
+// ---------- Verkäufe für die Buchhaltung ----------
+// Nimmt alle Chancen mit Stufe "Gewonnen" im gewählten Zeitraum.
+// Den Zeitraum rechnet die Funktion "zeitraum" aus assistent.js aus.
+function verkaeufeImZeitraum() {
+  const auswahl = document.getElementById('verkauf-zeitraum').value;
+  const z = auswahl ? zeitraum(auswahl) : null;
+  const liste = daten.chancen
+    .filter(c => c.stufe === 'gewonnen')
+    .filter(c => !z || (c.gewonnenAm && c.gewonnenAm >= z.von && c.gewonnenAm <= z.bis))
+    .sort((a, b) => (a.gewonnenAm || '').localeCompare(b.gewonnenAm || ''));
+  return { liste, z };
+}
+
+function verkaufVorschauZeigen() {
+  const { liste, z } = verkaeufeImZeitraum();
+  const summe = liste.reduce((s, c) => s + (Number(c.wert) || 0), 0);
+  const wann = z ? `${datumKurz(z.von)} bis ${datumKurz(z.bis)}` : 'insgesamt';
+  document.getElementById('verkauf-vorschau').textContent =
+    `${wann}: ${liste.length} ${liste.length === 1 ? 'Verkauf' : 'Verkäufe'}, zusammen ${euro(summe)}.`;
+}
+
+// Datum für Excel: 15.12.2026 / Betrag für deutsches Excel: Komma statt Punkt
+const datumDeutsch = t => t ? t.split('-').reverse().join('.') : '';
+const betragDeutsch = w => (Number(w) || 0).toFixed(2).replace('.', ',');   // immer mit Cent: 450,00
+
+document.getElementById('verkauf-zeitraum').addEventListener('change', verkaufVorschauZeigen);
+
+document.getElementById('btn-verkaeufe-export').addEventListener('click', () => {
+  const { liste, z } = verkaeufeImZeitraum();
+  if (!liste.length) { alert('In diesem Zeitraum gibt es keine gewonnenen Aufträge.'); return; }
+  const kopf = ['Verkaufsdatum', 'Leistung', 'Betrag (EUR)', 'Name', 'Firma', 'Straße', 'PLZ', 'Ort', 'E-Mail', 'Telefon'];
+  const zeilen = liste.map(c => {
+    const k = daten.kontakte.find(x => x.id === c.kontaktId) || {};
+    return [datumDeutsch(c.gewonnenAm), c.titel, betragDeutsch(c.wert), k.name, k.firma, k.strasse, k.plz, k.ort, k.email, k.telefon];
+  });
+  const name = z ? `verkaeufe-${z.von}-bis-${z.bis}.csv` : `verkaeufe-alle-${tagText(0)}.csv`;
+  csvHerunterladen(name, [kopf, ...zeilen]);
+});
+
+// Vorschau aktualisieren, wenn der Reiter geöffnet wird
+document.querySelector('[data-ansicht="import"]').addEventListener('click', verkaufVorschauZeigen);

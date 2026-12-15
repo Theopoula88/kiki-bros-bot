@@ -23,8 +23,11 @@ function stufeSetzen(chance, stufe, datum) {
   else delete chance.gewonnenAm;
 }   // Welche Karte ist gerade im Bearbeiten-Fenster offen?
 
+// Ganze Beträge ohne Cent (2.400 €), sonst centgenau (99,50 €)
 function euro(betrag) {
-  return (Number(betrag) || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const zahl = Number(betrag) || 0;
+  const cent = Number.isInteger(zahl) ? 0 : 2;
+  return zahl.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: cent, maximumFractionDigits: cent });
 }
 
 function kontaktName(id) {

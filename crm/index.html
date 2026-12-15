@@ -111,6 +111,24 @@
       <p class="hinweis">Speichert alle Kontakte als CSV-Datei, die sich direkt in Excel öffnen lässt.</p>
       <button class="knopf" id="btn-export">Kontakte als Excel-Liste speichern</button>
     </section>
+
+    <section class="spalte">
+      <h3>Verkäufe für die Buchhaltung</h3>
+      <p class="hinweis">Alle gewonnenen Aufträge als Excel-Liste: Datum, Leistung, Betrag und Kundenadresse.
+        Diese Liste kann ins Rechnungsprogramm übernommen oder ans Steuerbüro geschickt werden.
+        Das CRM ersetzt keine Buchhaltung, es liefert ihr nur die Daten.</p>
+      <div class="zeile">
+        <select id="verkauf-zeitraum" style="width:auto">
+          <option value="letzten monat">Letzter Monat</option>
+          <option value="diesen monat">Dieser Monat</option>
+          <option value="dieses jahr">Dieses Jahr</option>
+          <option value="letztes jahr">Letztes Jahr</option>
+          <option value="">Alle Verkäufe</option>
+        </select>
+        <button class="knopf" id="btn-verkaeufe-export">Verkäufe als Excel-Liste speichern</button>
+      </div>
+      <p class="meldung" id="verkauf-vorschau"></p>
+    </section>
   </main>
 
   <!-- Fenster: Einstellungen (Name, Logo, Farben des Betriebs) -->
@@ -143,7 +161,7 @@
       <h3 class="breit">Verkaufschance</h3>
       <label class="breit">Titel *<input name="titel" required placeholder="z. B. Neue Website"></label>
       <label>Kontakt<select name="kontaktId"></select></label>
-      <label>Wert in €<input name="wert" type="number" min="0" step="1"></label>
+      <label>Wert in €<input name="wert" type="number" min="0" step="0.01"></label>
       <label>Stufe<select name="stufe"></select></label>
       <label>Gewonnen am<input name="gewonnenAm" type="date" title="Wird automatisch gesetzt, wenn die Karte auf „Gewonnen“ kommt"></label>
       <div class="zeile breit">

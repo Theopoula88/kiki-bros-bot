@@ -58,6 +58,9 @@ Es ist **nicht** an den eigenen Shop kiki.bros.bot gebunden, sondern ein eigenst
 - Umlaute aus älteren Excel-Versionen werden richtig gelesen
 - „Leere Vorlage herunterladen“: eine fertige Excel-Liste zum Ausfüllen
 - Export: alle Kontakte als Excel-Liste speichern
+- **Verkäufe für die Buchhaltung:** gewonnene Aufträge eines Zeitraums (letzter Monat, dieser Monat, dieses/letztes Jahr, alle)
+  als Excel-Liste mit Datum, Leistung, Betrag (mit Cent) und Kundenadresse. Fürs Rechnungsprogramm oder das Steuerbüro.
+  Das CRM ersetzt keine Buchhaltung (Rechnungen müssen GoBD-konform sein, E-Rechnung wird Pflicht).
 
 **Zusatz fertig: Assistent ohne KI** (Knopf „💬 Assistent“ unten rechts)
 - Beantwortet Fragen direkt aus den eigenen Daten, z. B. „Wie viele Verkäufe hatte ich letzte Woche?“, „Was ist heute fällig?“, „Was ist offen?“, „Telefon von Musterfrau“, „Überblick“

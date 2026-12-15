@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Kleines CRM als Einzeldatei, erstellt am 15.12.2026 11:02 aus index.html, css/ und js/. Nicht direkt bearbeiten: Änderungen in den Einzeldateien machen und einzeldatei-bauen.ps1 erneut ausführen. -->
+<!-- Kleines CRM als Einzeldatei, erstellt am 15.12.2026 11:23 aus index.html, css/ und js/. Nicht direkt bearbeiten: Änderungen in den Einzeldateien machen und einzeldatei-bauen.ps1 erneut ausführen. -->
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -432,6 +432,24 @@ a.knopf { text-decoration: none; display: inline-block; }
       <p class="hinweis">Speichert alle Kontakte als CSV-Datei, die sich direkt in Excel öffnen lässt.</p>
       <button class="knopf" id="btn-export">Kontakte als Excel-Liste speichern</button>
     </section>
+
+    <section class="spalte">
+      <h3>Verkäufe für die Buchhaltung</h3>
+      <p class="hinweis">Alle gewonnenen Aufträge als Excel-Liste: Datum, Leistung, Betrag und Kundenadresse.
+        Diese Liste kann ins Rechnungsprogramm übernommen oder ans Steuerbüro geschickt werden.
+        Das CRM ersetzt keine Buchhaltung, es liefert ihr nur die Daten.</p>
+      <div class="zeile">
+        <select id="verkauf-zeitraum" style="width:auto">
+          <option value="letzten monat">Letzter Monat</option>
+          <option value="diesen monat">Dieser Monat</option>
+          <option value="dieses jahr">Dieses Jahr</option>
+          <option value="letztes jahr">Letztes Jahr</option>
+          <option value="">Alle Verkäufe</option>
+        </select>
+        <button class="knopf" id="btn-verkaeufe-export">Verkäufe als Excel-Liste speichern</button>
+      </div>
+      <p class="meldung" id="verkauf-vorschau"></p>
+    </section>
   </main>
 
   <!-- Fenster: Einstellungen (Name, Logo, Farben des Betriebs) -->
@@ -464,7 +482,7 @@ a.knopf { text-decoration: none; display: inline-block; }
       <h3 class="breit">Verkaufschance</h3>
       <label class="breit">Titel *<input name="titel" required placeholder="z. B. Neue Website"></label>
       <label>Kontakt<select name="kontaktId"></select></label>
-      <label>Wert in €<input name="wert" type="number" min="0" step="1"></label>
+      <label>Wert in €<input name="wert" type="number" min="0" step="0.01"></label>
       <label>Stufe<select name="stufe"></select></label>
       <label>Gewonnen am<input name="gewonnenAm" type="date" title="Wird automatisch gesetzt, wenn die Karte auf „Gewonnen“ kommt"></label>
       <div class="zeile breit">
@@ -830,8 +848,11 @@ function stufeSetzen(chance, stufe, datum) {
   else delete chance.gewonnenAm;
 }   // Welche Karte ist gerade im Bearbeiten-Fenster offen?
 
+// Ganze Beträge ohne Cent (2.400 €), sonst centgenau (99,50 €)
 function euro(betrag) {
-  return (Number(betrag) || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const zahl = Number(betrag) || 0;
+  const cent = Number.isInteger(zahl) ? 0 : 2;
+  return zahl.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: cent, maximumFractionDigits: cent });
 }
 
 function kontaktName(id) {
@@ -1353,6 +1374,48 @@ document.getElementById('btn-vorlage').addEventListener('click', () => {
   csvHerunterladen('kontakte-vorlage.csv', [EXPORT_KOPF, ['Erika Musterfrau', 'Blumen Musterfrau', 'Musterweg 1', '12345', 'Musterstadt', '0123 456780', 'erika@beispiel.de', 'Kunde', 'Empfehlung', 'Beispielzeile, bitte überschreiben']]);
 });
 
+// ---------- Verkäufe für die Buchhaltung ----------
+// Nimmt alle Chancen mit Stufe "Gewonnen" im gewählten Zeitraum.
+// Den Zeitraum rechnet die Funktion "zeitraum" aus assistent.js aus.
+function verkaeufeImZeitraum() {
+  const auswahl = document.getElementById('verkauf-zeitraum').value;
+  const z = auswahl ? zeitraum(auswahl) : null;
+  const liste = daten.chancen
+    .filter(c => c.stufe === 'gewonnen')
+    .filter(c => !z || (c.gewonnenAm && c.gewonnenAm >= z.von && c.gewonnenAm <= z.bis))
+    .sort((a, b) => (a.gewonnenAm || '').localeCompare(b.gewonnenAm || ''));
+  return { liste, z };
+}
+
+function verkaufVorschauZeigen() {
+  const { liste, z } = verkaeufeImZeitraum();
+  const summe = liste.reduce((s, c) => s + (Number(c.wert) || 0), 0);
+  const wann = z ? `${datumKurz(z.von)} bis ${datumKurz(z.bis)}` : 'insgesamt';
+  document.getElementById('verkauf-vorschau').textContent =
+    `${wann}: ${liste.length} ${liste.length === 1 ? 'Verkauf' : 'Verkäufe'}, zusammen ${euro(summe)}.`;
+}
+
+// Datum für Excel: 15.12.2026 / Betrag für deutsches Excel: Komma statt Punkt
+const datumDeutsch = t => t ? t.split('-').reverse().join('.') : '';
+const betragDeutsch = w => (Number(w) || 0).toFixed(2).replace('.', ',');   // immer mit Cent: 450,00
+
+document.getElementById('verkauf-zeitraum').addEventListener('change', verkaufVorschauZeigen);
+
+document.getElementById('btn-verkaeufe-export').addEventListener('click', () => {
+  const { liste, z } = verkaeufeImZeitraum();
+  if (!liste.length) { alert('In diesem Zeitraum gibt es keine gewonnenen Aufträge.'); return; }
+  const kopf = ['Verkaufsdatum', 'Leistung', 'Betrag (EUR)', 'Name', 'Firma', 'Straße', 'PLZ', 'Ort', 'E-Mail', 'Telefon'];
+  const zeilen = liste.map(c => {
+    const k = daten.kontakte.find(x => x.id === c.kontaktId) || {};
+    return [datumDeutsch(c.gewonnenAm), c.titel, betragDeutsch(c.wert), k.name, k.firma, k.strasse, k.plz, k.ort, k.email, k.telefon];
+  });
+  const name = z ? `verkaeufe-${z.von}-bis-${z.bis}.csv` : `verkaeufe-alle-${tagText(0)}.csv`;
+  csvHerunterladen(name, [kopf, ...zeilen]);
+});
+
+// Vorschau aktualisieren, wenn der Reiter geöffnet wird
+document.querySelector('[data-ansicht="import"]').addEventListener('click', verkaufVorschauZeigen);
+
 </script>
   <script>
 // ===== js/dokumente.js =====
@@ -1774,7 +1837,7 @@ function datenauskunftHtml(k) {
     .map(d => `${sicher(d.art)}: ${sicher(d.name)} (gespeichert am ${datumText(d.datum)})`);
 
   return `<!DOCTYPE html>
-<!-- Kleines CRM als Einzeldatei, erstellt am 15.12.2026 11:02 aus index.html, css/ und js/. Nicht direkt bearbeiten: Änderungen in den Einzeldateien machen und einzeldatei-bauen.ps1 erneut ausführen. -->
+<!-- Kleines CRM als Einzeldatei, erstellt am 15.12.2026 11:23 aus index.html, css/ und js/. Nicht direkt bearbeiten: Änderungen in den Einzeldateien machen und einzeldatei-bauen.ps1 erneut ausführen. -->
 <html lang="de"><head><meta charset="UTF-8"><title>Datenauskunft ${sicher(k.name)}</title>
 <style>
   body { font-family: system-ui, "Segoe UI", Arial, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 20px; color: #222; line-height: 1.5; }
