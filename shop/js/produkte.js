@@ -196,10 +196,10 @@ const PRODUKTE = [
   },
   {
     id: 'jahreskalender', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-dutt',
-    name: 'Jahreskalender',
+    name: 'Jahreskalender 2027',
     preis: 4.90,
-    text: 'Zwölf zuckersüße Monatsblätter mit viel Platz für eure Geburtstage, Feiertage und Lieblingstermine. Als PDF zum Ausdrucken.',
-    bald: true,
+    text: 'Deckblatt und zwölf zuckersüße Monatsblätter, jeden Monat mit einem anderen aus unserer Familie, und viel Platz für eure Termine. Mit den Feiertagen in Deutschland oder Griechenland. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-jahreskalender.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/jahreskalender)
   },
   {
     id: 'geburtstagskalender', kat: 'wochenplaner', icon: '🎂', kopf: 'kiki',
