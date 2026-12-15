@@ -112,8 +112,8 @@ const PRODUKTE = [
     id: 'bastelbogen', kat: 'printables', icon: '✂️', kopf: 'kiki-dutt',
     name: 'Bastelbogen',
     preis: 6.90,
-    text: 'Papierfiguren von Kiki, Joti, Mick und Biskoti und eine Lorbeerkrone zum Ausschneiden. Als PDF zum Ausdrucken.',
-    bald: true,
+    text: 'Zwei Hampelmänner zum Basteln, ein kleiner Roboter und eine Prinzessin, dazu Biskotis goldene Lorbeerkrone. Als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-bastelbogen.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat)
   },
   {
     id: 'biskoti-sucht', kat: 'printables', icon: '🔍', kopf: 'biskoti',
