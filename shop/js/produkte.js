@@ -201,6 +201,14 @@ const PRODUKTE = [
     bald: true,
   },
   {
+    // Teas eigener, edler Planer. Verkauf ab Januar über Digistore24, der Link für Käufer kommt dann von Netlify
+    id: 'wochenplaner-gold', kat: 'wochenplaner', icon: '✨', kopf: 'tea',
+    name: 'Wochenplaner Gold',
+    preis: 9.99,
+    text: 'Ein eleganter Wochenplaner in Weiß und Gold, verziert mit zarten Ranken. Mit deinem Namen, deinem Leitspruch und deiner Familie in eigenen Farben. Für Handy, Tablet und Laptop.',
+    bald: true,
+  },
+  {
     id: 'jahreskalender', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-dutt',
     name: 'Jahreskalender',
     preis: 4.90,
@@ -211,8 +219,8 @@ const PRODUKTE = [
     id: 'aemterplan', kat: 'wochenplaner', icon: '🧹', kopf: 'tea',
     name: 'Unser Familienplan',
     preis: 2.90,
-    text: "Wer deckt den Tisch, wer füttert Percy und Alfi? Namen und Aufgaben eintragen, an den Kühlschrank hängen, fertig. Als PDF zum Ausdrucken.",
-    bald: true,
+    text: "Wer deckt den Tisch, wer füttert Percy und Alfi? Namen und Aufgaben eintragen, an den Kühlschrank hängen, fertig. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.",
+    vorschau: 'bilder/muster-familienplan.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/familienplan)
   },
   {
     // Zwei Rätselbögen (Teas Wunsch: zwei Altersstufen, je 2,50 €). Die echten PDFs liegen privat (druckvorlagen-privat)
