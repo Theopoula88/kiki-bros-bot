@@ -21,6 +21,10 @@ Dann im Browser: http://localhost:5192 (springt von selbst zu /shop/; so gehen a
 In `js/produkte.js` einen Block in `PRODUKTE` kopieren, `id` ändern, `kat` auf die passende Kachel setzen.
 `bald: true` = sichtbar, aber noch nicht kaufbar.
 
+## Nach Änderungen: Handys zeigen sonst die alte Version
+Handys und Browser merken sich `js/…` und `css/stil.css`. Darum steht in allen `*.html` hinter diesen Dateien `?v=20261215`.
+Nach einer Änderung diese Zahl überall erhöhen (z. B. auf das heutige Datum), dann laden alle Besucher die neue Version.
+
 ## Vor dem echten Verkauf (Checkliste)
 - [ ] Alle gelben `[Platzhalter]` ersetzen (Startseite + Rechtstexte)
 - [ ] Rechtstexte prüfen lassen (Händlerbund, IT-Recht Kanzlei oder Anwalt)

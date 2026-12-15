@@ -46,7 +46,7 @@
   }
   .kopf { position: relative; }
   .kopf h1 { margin: 0; font-size: 1.6rem; padding-right: 90px; }
-  /* Sprachumschalter DE / ΕΛ oben rechts */
+  /* Sprachumschalter DE / EN / ΕΛ oben rechts */
   .sprache { position: absolute; top: 16px; right: 16px; display: flex; background: rgba(255,255,255,.15); border-radius: 999px; padding: 3px; }
   .sprache button { border: 0; background: none; color: #fff; font: inherit; font-weight: 700; font-size: .85rem;
     padding: 5px 11px; border-radius: 999px; cursor: pointer; opacity: .75; }
@@ -269,8 +269,9 @@
       <li class="biskoti"><img src="bilder/kopf-biskoti.webp" alt="">Biskoti</li>
       <li class="percy"><img src="bilder/kopf-percy.webp" alt="">Percy</li>
     </ul>
-    <div class="sprache kein-druck" role="group" aria-label="Sprache / Γλώσσα">
+    <div class="sprache kein-druck" role="group" aria-label="Sprache / Language / Γλώσσα">
       <button data-sprache="de" aria-label="Deutsch">DE</button>
+      <button data-sprache="en" aria-label="English">EN</button>
       <button data-sprache="el" aria-label="Ελληνικά">ΕΛ</button>
     </div>
     <h1 data-t="titel"></h1>
@@ -453,6 +454,65 @@ const TEXTE = {
     rhythmus: { 1: "monatlich", 3: "vierteljährlich", 6: "halbjährlich", 12: "jährlich" },
     kategorien: {},   // Deutsch: Kategorie-Namen bleiben, wie sie sind
   },
+  en: {
+    seitenTitel: "Budget Planner kiki.bros.bot",
+    titel: "💶 Budget Planner",
+    untertitel: "Income, fixed costs and spending at a glance – for the whole family.",
+    vorMonat: "Previous month", naechsterMonat: "Next month", heute: "Today",
+    tabUebersicht: "📊 Overview", tabZettel: "📝 Fixed costs list", tabAusgaben: "🛒 Spending",
+    tabEinnahmen: "💰 Income", tabSparen: "🐷 Savings goals", tabDaten: "⚙️ Data",
+    wohin: "Where is the money going this month?", faelligTitel: "Due this month",
+    zettelHinweis: "✍️ <b>Just type straight in:</b> write the name and amount in the field, and add a new line with “➕ Item” – as many as you like. Tick the box ☐ for what has already been paid this month. Everything is saved automatically.",
+    zettelTitel: "📝 Our fixed costs",
+    drucken: "🖨️ Print list / save as PDF",
+    ausgabenIm: "Spending in",
+    ausgabenText: "Groceries, fuel, day trips … everything that isn’t the same every month.",
+    datum: "Date", wofuer: "What for?", wofuerBeispiel: "e.g. weekly shop", kategorie: "Category",
+    betragEuro: "Amount €", eintragen: "Add",
+    budgetsTitel: "Monthly budgets",
+    budgetsText: "How much may be spent per category each month? Leave empty = no budget.",
+    einnahmenTitel: "Regular monthly income",
+    einnahmenText: "Salary, child benefit, side job … (net, so what really reaches your account).",
+    was: "What?", gehaltBeispiel: "e.g. salary", hinzufuegen: "Add",
+    sparTitel: "Savings goals", ziel: "Goal", urlaubBeispiel: "e.g. holiday", zielBetrag: "Target amount €",
+    schonGespart: "Already saved €", anlegen: "Create",
+    datenTitel: "Back up & load data",
+    datenText: "Everything is stored only in this browser. With a backup you can take your data to another device.",
+    export: "⬇️ Download backup", import: "⬆️ Load backup", beispiel: "🧪 Load sample data",
+    allesLoeschen: "🗑️ Delete everything",
+    sicherheit: "🔒 Please don’t enter IBANs, card numbers, PINs or passwords – the planner only needs names and amounts.",
+    kzEin: "Income", kzFix: "Fixed costs (due)", kzAus: "Spending", kzRest: "Left over", kzFehlt: "Short by",
+    leerUebersicht: "Nothing entered yet. Start in “📝 Fixed costs list” – or load sample data under “⚙️ Data”.",
+    nochOffen: (b, n) => `Still open: <b>${b}</b> (${n} ${n === 1 ? "item" : "items"})`, allesBezahlt: "✅ Everything paid!",
+    nichtsFaellig: "Nothing is due this month.", bezahlt: "paid",
+    ruecklageTitel: "🐷 Reserve for occasional costs",
+    ruecklageText: (b) => `Insurance and other costs that only come a few times a year work out at <b>${b}</b> per month. Put this amount aside every month and the big payments won’t hurt.`,
+    unterzeile: (n, m, j) => `${n} ${n === 1 ? "item" : "items"} · ${m} per month · ${j} per year`,
+    zettelLeer: "Still empty – type into the tiles below what gets paid regularly.",
+    stand: "As of: ", fixMonat: "Fixed costs / month", fixJahr: "Fixed costs / year", einMonat: "Income / month",
+    bleibt: "Left after fixed costs", proMon: "/mo.",
+    hakenFaellig: "paid this month?", hakenNicht: "not due this month",
+    betragAria: "Amount in euros", zeileLoeschen: "Delete line", wieOft: "How often?", ab: "from",
+    erstmals: "First due in month", am: "on day", tagAria: "Payment day", notiz: "Note", plus: "➕ Item",
+    betrag: "Amount", summe: "Total", loeschen: "Delete", keineAusgaben: "No spending this month yet.",
+    von: "of", keinBudget: "no budget", budget: "Budget", drueber: (b) => `${b} over`,
+    keineEinnahmen: "No income entered yet.", dazulegen: "Add amount", keineZiele: "No savings goals yet.",
+    zeileFrage: (n) => `Delete “${n || "this line"}”?`, einnahmeFrage: "Delete this income?",
+    zielFrage: "Delete this savings goal?",
+    zielPrompt: (n) => `How much are you adding to “${n}”? (minus to withdraw)`,
+    importFrage: "Replace your current data with the backup?",
+    importFehler: "This file is not a valid budget planner backup.",
+    loeschFrage: "Really delete ALL data? This cannot be undone.",
+    beispielFrage: "Sample data will replace your current data. Continue?",
+    monate: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    rhythmus: { 1: "monthly", 3: "quarterly", 6: "every 6 months", 12: "yearly" },
+    kategorien: {
+      "Wohnen": "Housing", "Energie": "Energy", "Versicherung": "Insurance", "Mobilität": "Transport",
+      "Handy & Internet": "Phone & Internet", "Abos": "Subscriptions", "Kreditkarten": "Credit cards",
+      "Kinder": "Children", "Lebensmittel": "Groceries", "Gesundheit": "Health", "Freizeit": "Leisure",
+      "Drugs & Rock'n'Roll": "Drugs & Rock'n'Roll", "Sparen": "Savings", "Sonstiges": "Other",
+    },
+  },
   el: {
     seitenTitel: "Οικονομικός Προγραμματισμός kiki.bros.bot",
     titel: "💶 Οικονομικός Προγραμματισμός",
@@ -515,7 +575,7 @@ const TEXTE = {
   },
 };
 const SPRACH_SPEICHER = "kiki-finanzplaner-sprache";
-let sprache = localStorage.getItem(SPRACH_SPEICHER) || (navigator.language.startsWith("el") ? "el" : "de");
+let sprache = localStorage.getItem(SPRACH_SPEICHER) || (navigator.language.startsWith("el") ? "el" : navigator.language.startsWith("de") ? "de" : "en");
 const t = (schluessel, ...werte) => {
   const x = TEXTE[sprache][schluessel] ?? TEXTE.de[schluessel];
   return typeof x === "function" ? x(...werte) : x;
@@ -657,7 +717,7 @@ function zettelSummen() {
   $("#zettelUnterzeile").textContent = daten.fix.length
     ? t("unterzeile", daten.fix.length, euro.format(proMonatGesamt), euro.format(proMonatGesamt * 12))
     : t("zettelLeer");
-  $("#druckDatum").textContent = t("stand") + new Date().toLocaleDateString(sprache === "el" ? "el-GR" : "de-DE");
+  $("#druckDatum").textContent = t("stand") + new Date().toLocaleDateString(({ el: "el-GR", en: "en-GB" }[sprache] || "de-DE"));
   $("#summenKacheln").innerHTML = `
     <div><span>${t("fixMonat")}</span><b>${euro.format(proMonatGesamt)}</b></div>
     <div><span>${t("fixJahr")}</span><b>${euro.format(proMonatGesamt * 12)}</b></div>
@@ -702,7 +762,7 @@ function zeigeZettel() {
 
 function zeigeAusgaben() {
   const liste = ausgabenDiesesMonats().sort((a, b) => b.datum.localeCompare(a.datum));
-  const datumsSprache = sprache === "el" ? "el-GR" : "de-DE";
+  const datumsSprache = ({ el: "el-GR", en: "en-GB" }[sprache] || "de-DE");
   $("#ausgabenTabelle").innerHTML = liste.length ? `
     <thead><tr><th>${t("datum")}</th><th>${t("wofuer")}</th><th class="nicht-handy">${t("kategorie")}</th><th class="geld">${t("betrag")}</th><th></th></tr></thead>
     <tbody>${liste.map((a) => `<tr>
@@ -882,6 +942,17 @@ $("#loeschKnopf").onclick = () => {
 
 // Erfundene Beispielwerte zum Ausprobieren – Namen in der gewählten Sprache
 // Aufbau: [deutscher Name, griechischer Name, Betrag, Rhythmus, Startmonat, Tag, Kategorie]
+// Englische Namen für die Beispieldaten
+const BEISPIEL_EN = {
+  "Miete (warm)": "Rent (incl. heating)", "Strom": "Electricity", "Handy (2 Verträge)": "Mobile (2 contracts)",
+  "Fitnessstudio": "Gym", "Sportverein Kinder": "Kids’ sports club", "Taschengeld": "Pocket money",
+  "Haftpflicht": "Liability insurance", "Hausrat": "Home contents insurance", "Kfz-Versicherung": "Car insurance",
+  "Kfz-Steuer": "Car tax", "Monatsticket": "Monthly travel pass", "Kreditkarte (Rate)": "Credit card (instalment)",
+  "Sparplan": "Savings plan", "Gehalt": "Salary", "Kindergeld (2 Kinder)": "Child benefit (2 children)", "Minijob": "Side job",
+  "Wocheneinkauf": "Weekly shop", "Tanken": "Fuel", "Apotheke": "Pharmacy", "Kino mit den Kindern": "Cinema with the kids",
+  "Konzert": "Concert", "Sommerurlaub": "Summer holiday", "Notgroschen": "Emergency fund",
+};
+const enName = (de) => (sprache === "en" && BEISPIEL_EN[de]) || de;
 const BEISPIEL_FIX = [
   ["Miete (warm)", "Ενοίκιο", 1150, 1, 1, 1, "Wohnen"],
   ["Strom", "Ρεύμα", 85, 1, 1, 15, "Energie"],
@@ -904,17 +975,17 @@ $("#beispielKnopf").onclick = () => {
   const k = monatsSchluessel(), id = neueId, gr = sprache === "el";
   daten = leereDaten();
   daten.einnahmen = (gr ? [["Μισθός", 2850], ["Επίδομα παιδιών", 510], ["Δεύτερη δουλειά", 450]]
-    : [["Gehalt", 2850], ["Kindergeld (2 Kinder)", 510], ["Minijob", 450]]).map(([name, betrag]) => ({ id: id(), name, betrag }));
+    : [["Gehalt", 2850], ["Kindergeld (2 Kinder)", 510], ["Minijob", 450]]).map(([name, betrag]) => ({ id: id(), name: enName(name), betrag }));
   daten.fix = BEISPIEL_FIX.map(([de, el, betrag, rhythmus, mon, tag, kategorie]) =>
-    ({ id: id(), name: gr ? el : de, betrag, rhythmus, monat: mon, tag, kategorie, notiz: "" }));
+    ({ id: id(), name: gr ? el : enName(de), betrag, rhythmus, monat: mon, tag, kategorie, notiz: "" }));
   daten.ausgaben = [
     ["03", "Wocheneinkauf", "Ψώνια εβδομάδας", "Lebensmittel", 124.5], ["05", "Tanken", "Βενζίνη", "Mobilität", 68],
     ["07", "Apotheke", "Φαρμακείο", "Gesundheit", 18.9], ["10", "Wocheneinkauf", "Ψώνια εβδομάδας", "Lebensmittel", 98.3],
     ["12", "Kino mit den Kindern", "Σινεμά με τα παιδιά", "Freizeit", 42], ["14", "Konzert", "Συναυλία", "Drugs & Rock'n'Roll", 55],
-  ].map(([tag, de, el, kategorie, betrag]) => ({ id: id(), datum: `${k}-${tag}`, text: gr ? el : de, kategorie, betrag }));
+  ].map(([tag, de, el, kategorie, betrag]) => ({ id: id(), datum: `${k}-${tag}`, text: gr ? el : enName(de), kategorie, betrag }));
   daten.budgets = { Lebensmittel: 500, Freizeit: 120, Mobilität: 150, Kinder: 100 };
   daten.ziele = gr ? [{ id: id(), name: "Καλοκαιρινές διακοπές", ziel: 2000, stand: 650 }, { id: id(), name: "Αποθεματικό έκτακτης ανάγκης", ziel: 5000, stand: 2300 }]
-    : [{ id: id(), name: "Sommerurlaub", ziel: 2000, stand: 650 }, { id: id(), name: "Notgroschen", ziel: 5000, stand: 2300 }];
+    : [{ id: id(), name: enName("Sommerurlaub"), ziel: 2000, stand: 650 }, { id: id(), name: enName("Notgroschen"), ziel: 5000, stand: 2300 }];
   speichern(); allesZeigen();
 };
 

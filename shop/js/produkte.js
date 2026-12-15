@@ -195,14 +195,6 @@ const PRODUKTE = [
     bald: true,
   },
   {
-    // Teas eigener, edler Planer. Verkauf ab Januar über Digistore24, der Link für Käufer kommt dann von Netlify
-    id: 'wochenplaner-gold', kat: 'wochenplaner', icon: '✨', kopf: 'tea',
-    name: 'Wochenplaner Gold',
-    preis: 9.99,
-    text: 'Ein eleganter Wochenplaner in Weiß und Gold, verziert mit zarten Ranken. Mit deinem Namen, deinem Leitspruch und deiner Familie in eigenen Farben. Für Handy, Tablet und Laptop.',
-    bald: true,
-  },
-  {
     id: 'jahreskalender', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-dutt',
     name: 'Jahreskalender',
     preis: 4.90,
@@ -235,8 +227,8 @@ const PRODUKTE = [
     id: 'wochenplaner-druck', kat: 'wochenplaner', icon: '📄', kopf: 'joanna',
     name: 'Wochenplaner zum Ausdrucken',
     preis: 2.90,
-    text: 'PDF-Vorlage zum Ausdrucken, für Kühlschrank, Schreibtisch & Co.',
-    bald: true,
+    text: 'Dein Wochenplan zum Ausdrucken, mit Kiki, Alfi, Percy oder Biskoti. Für Kühlschrank, Schreibtisch & Co. Auf Deutsch, Englisch und Griechisch.',
+    vorschau: 'bilder/muster-wochenplaner.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/wochenplaner-druck)
   },
   {
     id: 'finanzplaner', kat: 'finanzplaner', icon: '📊',
