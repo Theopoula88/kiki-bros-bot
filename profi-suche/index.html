@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Profi-Suche kiki.bros.bot</title>
+<meta name="theme-color" content="#2b2340">
+<!--
+  „Profi-Suche“ – das schwere Such-Spiel von kiki.bros.bot (für Große)
+  In jedem Bild verstecken sich DREI winzige Köpfe: Biskoti, Alfi und Percy.
+  3 Level mit je 2 Bildern:
+    Level 1 „Adlerauge“     – ganzes Bild sichtbar, Köpfe winzig, schräg, halb durchsichtig
+    Level 2 „Taschenlampe“  – Bild ist dunkel, nur ein runder Lichtkreis zeigt etwas
+    Level 3 „Meister“       – noch kleinerer Lichtkreis, noch kleinere Köpfe
+  Hilfe-Taste: zeigt einen Bereich, in dem ein Kopf steckt (+20 Sekunden).
+  Finde-Taste: zeigt einen Kopf genau (+60 Sekunden).
+  Eine Stoppuhr läuft, die beste Zeit pro Level wird im Browser gemerkt.
+  Alles steckt in dieser Datei: oben Aussehen (CSS), dann Gerüst (HTML), unten Logik (JavaScript).
+-->
+<style>
+  :root { --flieder: #7b4fa6; --flieder-hell: #f1e8fa; --mint: #3fbf9f; --text: #2b2340; --nacht: #1d1630; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%),
+                radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb;
+  }
+  .seite { max-width: 820px; margin: 0 auto; padding: 14px 14px 40px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header .lupe { width: 64px; height: 64px; border-radius: 50%; background: var(--nacht); display: grid; place-items: center;
+    font-size: 2rem; border: 3px solid var(--mint); }
+  h1 { margin: 0; font-size: 1.6rem; color: var(--flieder); }
+  header p { margin: 2px 0 0; }
+  .sprache { margin-left: auto; display: flex; gap: 4px; }
+  .sprache button { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+  .sprache button[aria-pressed="true"] { background: var(--flieder); color: #fff; border-color: var(--flieder); }
+  .oben { display: flex; gap: 8px; width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .oben a, .oben button { font: inherit; font-weight: 700; font-size: .9rem; text-decoration: none; cursor: pointer;
+    border: 0; border-radius: 999px; padding: 7px 14px; background: var(--flieder); color: #fff; }
+  .oben .shop { background: var(--mint); }
+  [hidden] { display: none !important; }
+
+  /* ---------- Startseite: Level wählen ---------- */
+  .karte { background: #fff; border-radius: 18px; padding: 18px 14px 22px; margin-top: 14px;
+    box-shadow: 0 10px 26px rgba(123,79,166,.15); text-align: center; }
+  .karte h2 { margin: 0 0 8px; color: var(--flieder); }
+  .karte .erklaerung { max-width: 520px; margin: 0 auto 14px; }
+  .koepfe-reihe { display: flex; justify-content: center; gap: 14px; margin: 6px 0 16px; }
+  .koepfe-reihe figure { margin: 0; font-weight: 700; }
+  .koepfe-reihe img { width: 64px; height: 64px; border-radius: 50%; display: block; margin: 0 auto 4px;
+    border: 3px solid var(--mint); }
+  .level { display: grid; gap: 10px; max-width: 420px; margin: 0 auto; }
+  .level button { border: 0; border-radius: 16px; padding: 14px 16px; font: inherit; font-size: 1.1rem; font-weight: 700;
+    cursor: pointer; text-align: left; color: var(--text); }
+  .level button small { display: block; font-weight: 400; font-size: .85rem; margin-top: 2px; }
+  .level button .best { font-weight: 700; color: var(--flieder); }
+  .level .l1 { background: #fff3cf; } .level .l2 { background: #fde1e1; } .level .l3 { background: #2b2340; color: #fff; }
+  .level .l3 .best { color: #a8f0dc; }
+
+  /* ---------- Spiel: Leiste oben ---------- */
+  .leiste { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px; }
+  .ziele { display: flex; gap: 8px; }
+  .ziele span { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 3px dashed #b9a3d4; background: #fff; }
+  .ziele img { width: 100%; height: 100%; border-radius: 50%; display: block; filter: grayscale(1); opacity: .55; }
+  .ziele span.ok { border: 3px solid var(--mint); }
+  .ziele span.ok img { filter: none; opacity: 1; }
+  .ziele span.ok::after { content: "✔"; position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--mint); color: #fff; font-size: .8rem; display: grid; place-items: center; font-weight: 700; }
+  .infos { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+  .infos span { background: #fff; border-radius: 999px; padding: 6px 12px; box-shadow: 0 2px 6px rgba(123,79,166,.15); }
+
+  /* ---------- Das Suchbild ---------- */
+  .bild { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 26px rgba(43,35,64,.35);
+    aspect-ratio: 1 / 1; background: var(--nacht); cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .bild.dunkel { touch-action: none; }   /* im Dunkeln: Finger zieht die Taschenlampe, statt die Seite zu schieben */
+  .bild > img.szene { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .ziel { position: absolute; aspect-ratio: 1 / 1; border-radius: 50%; padding: 0; border: 0; background: none; cursor: crosshair; z-index: 1; }
+  .ziel img { width: 100%; height: 100%; border-radius: 50%; display: block; pointer-events: none; }
+  .ziel .treffer { position: absolute; inset: -6px; border-radius: 50%; }   /* etwas größere Tippfläche */
+  .ziel.gefunden { z-index: 5; opacity: 1 !important; animation: huepf .7s ease forwards; }
+  .ziel.gefunden::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #fff;
+    box-shadow: 0 0 0 3px var(--mint), 0 0 14px 4px rgba(63,191,159,.7); }
+  @keyframes huepf { 0% { scale: 1; } 40% { scale: 2.2; } 100% { scale: 1.6; } }
+
+  /* Die Taschenlampe: schwarze Fläche mit einem runden Loch */
+  .dunkelheit { position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    --lx: 50%; --ly: 50%; --lr: 60px;
+    background: radial-gradient(circle at var(--lx) var(--ly), rgba(0,0,0,0) 0, rgba(0,0,0,0) var(--lr),
+                rgba(6,3,16,.97) calc(var(--lr) + 26px)); }
+
+  /* Hilfe: pulsierender Kreis um einen Bereich */
+  .hilfe-kreis { position: absolute; z-index: 4; border-radius: 50%; pointer-events: none; aspect-ratio: 1 / 1;
+    border: 4px dashed #ffd21f; box-shadow: 0 0 0 2px rgba(0,0,0,.55), inset 0 0 0 2px rgba(0,0,0,.55); animation: puls 1.4s ease-in-out infinite; }
+  @keyframes puls { 0%,100% { opacity: 1; scale: 1; } 50% { opacity: .45; scale: 1.06; } }
+
+  /* Daneben getippt */
+  .daneben { position: absolute; z-index: 6; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
+    border: 3px solid #ff6b8b; pointer-events: none; animation: weg .6s ease-out forwards; }
+  @keyframes weg { to { scale: 1.7; opacity: 0; } }
+
+  .meldung { min-height: 2.6em; margin: 12px 0 0; font-size: 1.1rem; font-weight: 600; text-align: center; }
+  .knoepfe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  .knopf { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer;
+    background: var(--flieder); color: #fff; }
+  .knopf.hell { background: var(--flieder-hell); color: var(--flieder); }
+  .knopf.gelb { background: #fff3cf; color: #7a5a00; }
+  .knopf:disabled { opacity: .45; cursor: not-allowed; }
+  .zurueck { border: 0; background: none; color: var(--flieder); font: inherit; font-weight: 700; cursor: pointer; margin-top: 14px; }
+
+  /* ---------- Level geschafft ---------- */
+  .ergebnis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 460px; margin: 14px auto; }
+  .ergebnis div { background: var(--flieder-hell); border-radius: 14px; padding: 10px 6px; }
+  .ergebnis b { display: block; font-size: 1.3rem; color: var(--flieder); }
+  .rekord { color: #c2185b; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="seite">
+  <header>
+    <div class="lupe" aria-hidden="true">🔦</div>
+    <div>
+      <h1 data-t="titel"></h1>
+      <p data-t="untertitel"></p>
+    </div>
+    <div class="sprache" role="group" aria-label="Sprache">
+      <button data-sprache="de">DE</button><button data-sprache="en">EN</button><button data-sprache="el">ΕΛ</button>
+    </div>
+    <nav class="oben">
+      <button id="startKnopf" data-t="start" hidden></button>
+      <a class="shop" href="../shop/" data-t="zumShop"></a>
+    </nav>
+  </header>
+
+  <!-- 1. Start: Level wählen -->
+  <section class="karte" id="wahl">
+    <h2 data-t="wahlTitel"></h2>
+    <p class="erklaerung" data-t="wahlText"></p>
+    <div class="koepfe-reihe">
+      <figure><img src="bilder/biskoti.webp" alt="">Biskoti</figure>
+      <figure><img src="bilder/alfi.webp" alt="">Alfi</figure>
+      <figure><img src="bilder/percy.webp" alt="">Percy</figure>
+    </div>
+    <div class="level" id="levelListe"></div>
+  </section>
+
+  <!-- 2. Spielen -->
+  <div id="spiel" hidden>
+    <div class="leiste">
+      <div class="ziele" id="ziele"></div>
+      <div class="infos">
+        <span id="bildNr"></span>
+        <span id="uhr">⏱ 0:00</span>
+        <span id="fehler"></span>
+      </div>
+    </div>
+    <div class="bild" id="bild">
+      <img class="szene" id="szene" alt="">
+      <div class="dunkelheit" id="dunkelheit" hidden></div>
+    </div>
+    <p class="meldung" id="meldung" aria-live="polite"></p>
+    <div class="knoepfe">
+      <button class="knopf gelb" id="hilfeKnopf"></button>
+      <button class="knopf hell" id="findeKnopf" data-t="finde"></button>
+      <button class="knopf" id="weiterKnopf" hidden></button>
+    </div>
+    <div class="knoepfe">
+      <button class="zurueck" data-zu="wahl" data-t="anderesLevel"></button>
+    </div>
+  </div>
+
+  <!-- 3. Level geschafft -->
+  <section class="karte" id="ende" hidden>
+    <h2 id="endeTitel"></h2>
+    <div class="ergebnis">
+      <div><span data-t="zeit"></span><b id="endeZeit"></b></div>
+      <div><span data-t="fehlerWort"></span><b id="endeFehler"></b></div>
+      <div><span data-t="hilfenWort"></span><b id="endeHilfen"></b></div>
+    </div>
+    <p id="endeRekord"></p>
+    <div class="knoepfe">
+      <button class="knopf" id="naechstesKnopf"></button>
+      <button class="knopf hell" id="nochmalKnopf" data-t="nochmal"></button>
+      <button class="knopf hell" data-zu="wahl" data-t="anderesLevel"></button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- 1. Texte in drei Sprachen ---------- */
+const TEXTE = {
+  de: { titel: 'Profi-Suche', untertitel: 'Das schwere Such-Spiel für Große', start: '🏠 Start', zumShop: '🛍️ Zum Shop',
+        wahlTitel: 'Findest du alle drei?',
+        wahlText: 'In jedem Bild verstecken sich drei winzige Köpfe: Biskoti, Alfi und Percy. Sie sind klein, schräg und halb durchsichtig. Die Uhr läuft!',
+        l1: '1 · Adlerauge 👁️', l1Text: 'Ganzes Bild sichtbar, aber die Köpfe sind winzig',
+        l2: '2 · Taschenlampe 🔦', l2Text: 'Das Bild ist dunkel. Nur dein Lichtkreis zeigt etwas',
+        l3: '3 · Meister 🌑', l3Text: 'Winzige Lampe, noch kleinere Köpfe, nur eine Hilfe',
+        bestzeit: (z) => `Bestzeit: ${z}`,
+        bildNr: (n, m) => `Bild ${n}/${m}`, fehler: (n) => `❌ ${n}`,
+        hilfe: (n) => `💡 Hilfe (${n}) +20 s`, finde: '🔎 Finden +60 s',
+        weiter: 'Nächstes Bild ➜', fertig: 'Ergebnis ansehen ➜',
+        lampeTipp: 'Zieh den Finger (oder die Maus) über das Bild, dann wandert die Taschenlampe mit.',
+        gefunden: (w) => `${w} gefunden! 🎉`, alleGefunden: 'Alle drei gefunden! 🌟',
+        daneben: 'Daneben! Such weiter. 🔍', hilfeText: 'Im gelben Kreis steckt jemand! 💡', findeText: (w) => `Da ist ${w}! 🔎`,
+        keineHilfe: 'Keine Hilfe mehr in diesem Bild.',
+        endeTitel: (l) => `Level ${l} geschafft! 🎉`, zeit: 'Zeit', fehlerWort: 'Daneben', hilfenWort: 'Hilfen',
+        rekord: '🏆 Neue Bestzeit!', alteBest: (z) => `Deine Bestzeit: ${z}`,
+        naechstes: (l) => `Weiter zu Level ${l} ➜`, nochmal: 'Nochmal spielen', anderesLevel: '↩ Anderes Level',
+        allesGeschafft: 'Du hast alle 3 Level geschafft. Echte Such-Profis! 🏆' },
+  en: { titel: 'Pro Search', untertitel: 'The hard search game for grown-ups', start: '🏠 Start', zumShop: '🛍️ To the shop',
+        wahlTitel: 'Can you find all three?',
+        wahlText: 'Three tiny heads are hiding in every picture: Biskoti, Alfi and Percy. They are small, tilted and half see-through. The clock is ticking!',
+        l1: '1 · Eagle eye 👁️', l1Text: 'The whole picture is visible, but the heads are tiny',
+        l2: '2 · Flashlight 🔦', l2Text: 'The picture is dark. Only your circle of light shows something',
+        l3: '3 · Master 🌑', l3Text: 'Tiny lamp, even smaller heads, only one hint',
+        bestzeit: (z) => `Best time: ${z}`,
+        bildNr: (n, m) => `Picture ${n}/${m}`, fehler: (n) => `❌ ${n}`,
+        hilfe: (n) => `💡 Hint (${n}) +20 s`, finde: '🔎 Find +60 s',
+        weiter: 'Next picture ➜', fertig: 'See result ➜',
+        lampeTipp: 'Drag your finger (or the mouse) across the picture and the flashlight follows.',
+        gefunden: (w) => `Found ${w}! 🎉`, alleGefunden: 'All three found! 🌟',
+        daneben: 'Missed! Keep looking. 🔍', hilfeText: 'Someone is hiding in the yellow circle! 💡', findeText: (w) => `There is ${w}! 🔎`,
+        keineHilfe: 'No hints left for this picture.',
+        endeTitel: (l) => `Level ${l} done! 🎉`, zeit: 'Time', fehlerWort: 'Missed', hilfenWort: 'Hints',
+        rekord: '🏆 New best time!', alteBest: (z) => `Your best time: ${z}`,
+        naechstes: (l) => `On to level ${l} ➜`, nochmal: 'Play again', anderesLevel: '↩ Other level',
+        allesGeschafft: 'You finished all 3 levels. Real search pros! 🏆' },
+  el: { titel: 'Αναζήτηση για Επαγγελματίες', untertitel: 'Το δύσκολο παιχνίδι αναζήτησης για μεγάλους', start: '🏠 Αρχή', zumShop: '🛍️ Στο κατάστημα',
+        wahlTitel: 'Μπορείς να βρεις και τους τρεις;',
+        wahlText: 'Σε κάθε εικόνα κρύβονται τρία μικροσκοπικά κεφάλια: ο Biskoti, ο Alfi και ο Percy. Είναι μικρά, γερτά και μισοδιάφανα. Το ρολόι τρέχει!',
+        l1: '1 · Μάτι αετού 👁️', l1Text: 'Όλη η εικόνα φαίνεται, αλλά τα κεφάλια είναι μικροσκοπικά',
+        l2: '2 · Φακός 🔦', l2Text: 'Η εικόνα είναι σκοτεινή. Μόνο ο κύκλος φωτός σου δείχνει κάτι',
+        l3: '3 · Μάστορας 🌑', l3Text: 'Μικροσκοπικός φακός, ακόμα μικρότερα κεφάλια, μόνο μία βοήθεια',
+        bestzeit: (z) => `Καλύτερος χρόνος: ${z}`,
+        bildNr: (n, m) => `Εικόνα ${n}/${m}`, fehler: (n) => `❌ ${n}`,
+        hilfe: (n) => `💡 Βοήθεια (${n}) +20 δ`, finde: '🔎 Βρες +60 δ',
+        weiter: 'Επόμενη εικόνα ➜', fertig: 'Δες το αποτέλεσμα ➜',
+        lampeTipp: 'Σύρε το δάχτυλο (ή το ποντίκι) πάνω στην εικόνα και ο φακός σε ακολουθεί.',
+        gefunden: (w) => `Βρήκες τον ${w}! 🎉`, alleGefunden: 'Βρήκες και τους τρεις! 🌟',
+        daneben: 'Άστοχο! Συνέχισε να ψάχνεις. 🔍', hilfeText: 'Κάποιος κρύβεται στον κίτρινο κύκλο! 💡', findeText: (w) => `Εκεί είναι ο ${w}! 🔎`,
+        keineHilfe: 'Δεν έχεις άλλη βοήθεια σε αυτή την εικόνα.',
+        endeTitel: (l) => `Το επίπεδο ${l} τελείωσε! 🎉`, zeit: 'Χρόνος', fehlerWort: 'Άστοχα', hilfenWort: 'Βοήθειες',
+        rekord: '🏆 Νέος καλύτερος χρόνος!', alteBest: (z) => `Ο καλύτερός σου χρόνος: ${z}`,
+        naechstes: (l) => `Συνέχεια στο επίπεδο ${l} ➜`, nochmal: 'Παίξε ξανά', anderesLevel: '↩ Άλλο επίπεδο',
+        allesGeschafft: 'Τελείωσες και τα 3 επίπεδα. Πραγματικοί επαγγελματίες! 🏆' },
+};
+let sprache = localStorage.getItem('profi-suche-sprache') || 'de';
+const t = (k, ...a) => { const v = TEXTE[sprache][k]; return typeof v === 'function' ? v(...a) : v; };
+
+/* ---------- 2. Was gesucht wird und die 3 Level ---------- */
+const ZIELE = [
+  { id: 'biskoti', name: 'Biskoti', kopf: 'biskoti.webp' },
+  { id: 'alfi',    name: 'Alfi',    kopf: 'alfi.webp' },
+  { id: 'percy',   name: 'Percy',   kopf: 'percy.webp' },
+];
+// groesse = Anteil der Bildbreite. sicht = Deckkraft. licht = Radius der Taschenlampe (Anteil der Bildbreite), null = hell.
+// hilfen = so viele Hilfen gibt es pro Bild.
+const LEVEL = [
+  { bilder: ['wiese-fadenspiel', 'tomaten'],     groesse: 0.042, sicht: 0.7,  licht: null, hilfen: 3 },
+  { bilder: ['suessigkeiten', 'see-familie'],    groesse: 0.038, sicht: 0.8,  licht: 0.15, hilfen: 2 },
+  { bilder: ['lagerfeuer', 'laptop'],            groesse: 0.03,  sicht: 0.65, licht: 0.09, hilfen: 1 },
+];
+const STRAFE_HILFE = 20, STRAFE_FINDE = 60;   // Sekunden, die auf die Uhr kommen
+
+/* ---------- 3. Spielstand ---------- */
+let level = 0, bildIdx = 0, gefunden = {}, fehler = 0, hilfenGenutzt = 0, hilfenUebrig = 0;
+let startZeit = 0, strafe = 0, uhrTimer = null, endZeit = 0;
+const $ = (id) => document.getElementById(id);
+const bildEl = $('bild'), szene = $('szene'), dunkel = $('dunkelheit'), meldung = $('meldung');
+const L = () => LEVEL[level];
+
+const zeitText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const sekunden = () => ((endZeit || Date.now()) - startZeit) / 1000 + strafe;   // echte Zeit + Strafsekunden
+const bestKey = (l) => 'profi-suche-best-' + l;
+const best = (l) => { const v = parseFloat(localStorage.getItem(bestKey(l))); return isNaN(v) ? null : v; };
+
+/* ---------- 4. Bildschirme ---------- */
+function zeige(welcher) {
+  ['wahl', 'spiel', 'ende'].forEach((id) => { $(id).hidden = id !== welcher; });
+  $('startKnopf').hidden = welcher === 'wahl';
+  if (welcher !== 'spiel') clearInterval(uhrTimer);
+  if (welcher === 'wahl') levelZeichnen();
+  window.scrollTo(0, 0);
+}
+function levelZeichnen() {
+  $('levelListe').innerHTML = LEVEL.map((_, i) => {
+    const b = best(i);
+    return `<button class="l${i + 1}" data-level="${i}">${t('l' + (i + 1))}<small>${t('l' + (i + 1) + 'Text')}</small>` +
+           (b != null ? `<small class="best">🏆 ${t('bestzeit', zeitText(b))}</small>` : '') + '</button>';
+  }).join('');
+}
+
+/* ---------- 5. Level und Bilder ---------- */
+function levelStarten(l) {
+  level = l; bildIdx = 0; fehler = 0; hilfenGenutzt = 0; strafe = 0; endZeit = 0;
+  zeige('spiel');
+  startZeit = Date.now();
+  clearInterval(uhrTimer);
+  uhrTimer = setInterval(infosZeichnen, 250);
+  bildStarten();
+}
+
+function bildStarten() {
+  gefunden = {};
+  hilfenUebrig = L().hilfen;
+  meldung.textContent = L().licht ? t('lampeTipp') : '';
+  $('weiterKnopf').hidden = true; $('hilfeKnopf').hidden = false; $('findeKnopf').hidden = false;
+  bildEl.querySelectorAll('.ziel, .hilfe-kreis, .daneben').forEach((e) => e.remove());
+  // Taschenlampe an oder aus
+  dunkel.hidden = !L().licht;
+  bildEl.classList.toggle('dunkel', !!L().licht);
+  lampeSetzen(null);
+  szene.onload = () => {
+    bildEl.style.aspectRatio = `${szene.naturalWidth} / ${szene.naturalHeight}`;
+    zieleVerstecken(szene.naturalWidth / szene.naturalHeight);
+    lampeSetzen(null);
+  };
+  const datei = 'bilder/' + L().bilder[bildIdx] + '.webp';
+  // Gleiches Bild wie vorher (z. B. „Nochmal spielen“): der Browser meldet dann kein neues Laden, also selbst verstecken
+  if (szene.complete && szene.src.endsWith(datei)) szene.onload(); else szene.src = datei;
+  zieleZeichnen(); infosZeichnen();
+}
+
+// Die drei Köpfe an Zufallsplätze setzen, nicht zu nah am Rand und nicht zu nah beieinander
+function zieleVerstecken(seitenVerhaeltnis) {
+  const g = L().groesse * 100;            // Breite in % der Bildbreite
+  const gh = g * seitenVerhaeltnis;       // Höhe in % der Bildhöhe
+  const plaetze = [];
+  ZIELE.forEach((z) => {
+    let x, y, versuche = 0;
+    do {
+      x = 3 + Math.random() * (94 - g);
+      y = 3 + Math.random() * (94 - gh);
+      versuche++;
+    } while (versuche < 200 && plaetze.some((p) => Math.hypot(p.x - x, (p.y - y) / seitenVerhaeltnis) < 18));
+    plaetze.push({ x, y });
+    const el = document.createElement('button');
+    el.className = 'ziel';
+    el.dataset.ziel = z.id;
+    el.setAttribute('aria-label', z.name);
+    const drehung = Math.round(Math.random() * 360);
+    el.style.cssText = `left:${x}%;top:${y}%;width:${g}%;rotate:${drehung}deg;opacity:${L().sicht}`;
+    el.innerHTML = `<img src="bilder/${z.kopf}" alt=""><span class="treffer"></span>`;
+    bildEl.appendChild(el);
+  });
+}
+
+function zieleZeichnen() {
+  $('ziele').innerHTML = ZIELE.map((z) =>
+    `<span class="${gefunden[z.id] ? 'ok' : ''}" title="${z.name}"><img src="bilder/${z.kopf}" alt="${z.name}"></span>`).join('');
+}
+function infosZeichnen() {
+  $('bildNr').textContent = t('bildNr', bildIdx + 1, L().bilder.length);
+  $('uhr').textContent = '⏱ ' + zeitText(sekunden());
+  $('fehler').textContent = t('fehler', fehler);
+  $('hilfeKnopf').textContent = t('hilfe', hilfenUebrig);
+  $('hilfeKnopf').disabled = hilfenUebrig <= 0;
+}
+
+/* ---------- 6. Taschenlampe ---------- */
+function lampeSetzen(e) {
+  if (!L().licht) return;
+  const r = bildEl.getBoundingClientRect();
+  dunkel.style.setProperty('--lr', (L().licht * r.width) + 'px');
+  if (!e) { dunkel.style.setProperty('--lx', '50%'); dunkel.style.setProperty('--ly', '50%'); return; }
+  dunkel.style.setProperty('--lx', (e.clientX - r.left) + 'px');
+  dunkel.style.setProperty('--ly', (e.clientY - r.top) + 'px');
+}
+bildEl.addEventListener('pointermove', lampeSetzen);
+bildEl.addEventListener('pointerdown', lampeSetzen);
+
+/* ---------- 7. Tippen ins Bild ---------- */
+bildEl.addEventListener('click', (e) => {
+  if (alleDa()) return;
+  const z = e.target.closest('.ziel');
+  if (z && !gefunden[z.dataset.ziel]) { treffer(z); meldung.textContent = alleDa() ? t('alleGefunden') : t('gefunden', ZIELE.find((x) => x.id === z.dataset.ziel).name); return; }
+  if (z) return;
+  fehler++;
+  const r = bildEl.getBoundingClientRect();
+  const k = document.createElement('span');
+  k.className = 'daneben';
+  k.style.left = (e.clientX - r.left) + 'px';
+  k.style.top = (e.clientY - r.top) + 'px';
+  bildEl.appendChild(k);
+  setTimeout(() => k.remove(), 700);
+  meldung.textContent = t('daneben');
+  infosZeichnen();
+});
+
+const alleDa = () => ZIELE.every((z) => gefunden[z.id]);
+
+function treffer(el) {
+  gefunden[el.dataset.ziel] = true;
+  el.classList.add('gefunden');
+  bildEl.querySelectorAll('.hilfe-kreis').forEach((h) => { if (h.dataset.fuer === el.dataset.ziel) h.remove(); });
+  zieleZeichnen();
+  if (alleDa()) {
+    bildEl.querySelectorAll('.hilfe-kreis').forEach((h) => h.remove());
+    $('hilfeKnopf').hidden = true; $('findeKnopf').hidden = true;
+    const letztes = bildIdx === L().bilder.length - 1;
+    if (letztes) endZeit = Date.now();
+    $('weiterKnopf').textContent = letztes ? t('fertig') : t('weiter');
+    $('weiterKnopf').hidden = false;
+    // Licht an, damit man das ganze Bild mit allen dreien sieht
+    dunkel.hidden = true;
+    $('weiterKnopf').focus();
+  }
+}
+
+// Ein noch nicht gefundener Kopf (zufällig)
+function offenesZiel() {
+  const offen = [...bildEl.querySelectorAll('.ziel')].filter((el) => !gefunden[el.dataset.ziel]);
+  return offen[Math.floor(Math.random() * offen.length)];
+}
+
+/* Hilfe-Taste: gelber Kreis um einen BEREICH, der Kopf liegt irgendwo darin (nicht in der Mitte) */
+$('hilfeKnopf').addEventListener('click', () => {
+  if (hilfenUebrig <= 0) { meldung.textContent = t('keineHilfe'); return; }
+  const ziel = offenesZiel();
+  if (!ziel) return;
+  hilfenUebrig--; hilfenGenutzt++; strafe += STRAFE_HILFE;
+  bildEl.querySelectorAll('.hilfe-kreis').forEach((h) => h.remove());
+  const groesse = 26;   // Durchmesser in % der Bildbreite
+  const zx = parseFloat(ziel.style.left) + L().groesse * 50;
+  const zy = parseFloat(ziel.style.top);
+  const ar = szene.naturalWidth / szene.naturalHeight || 1;
+  const winkel = Math.random() * Math.PI * 2, abstand = Math.random() * groesse * 0.3;
+  const kx = zx + Math.cos(winkel) * abstand, ky = zy + Math.sin(winkel) * abstand * ar;
+  const h = document.createElement('div');
+  h.className = 'hilfe-kreis';
+  h.dataset.fuer = ziel.dataset.ziel;
+  h.style.cssText = `width:${groesse}%;left:${kx - groesse / 2}%;top:${ky - groesse * ar / 2}%`;
+  bildEl.appendChild(h);
+  meldung.textContent = t('hilfeText');
+  infosZeichnen();
+});
+
+/* Finde-Taste: zeigt einen Kopf genau */
+$('findeKnopf').addEventListener('click', () => {
+  const ziel = offenesZiel();
+  if (!ziel) return;
+  strafe += STRAFE_FINDE; hilfenGenutzt++;
+  treffer(ziel);
+  if (!alleDa()) meldung.textContent = t('findeText', ZIELE.find((x) => x.id === ziel.dataset.ziel).name);
+  else meldung.textContent = t('alleGefunden');
+  infosZeichnen();
+});
+
+$('weiterKnopf').addEventListener('click', () => {
+  bildIdx++;
+  if (bildIdx < L().bilder.length) { bildStarten(); return; }
+  endeZeigen();
+});
+
+/* ---------- 8. Level geschafft ---------- */
+let neuerRekord = false;
+function endeZeigen(nurTexte) {
+  const s = sekunden();
+  if (!nurTexte) {
+    const alt = best(level);
+    neuerRekord = alt == null || s < alt;
+    if (neuerRekord) localStorage.setItem(bestKey(level), s.toFixed(1));
+  }
+  zeige('ende');
+  $('endeTitel').textContent = t('endeTitel', level + 1);
+  $('endeZeit').textContent = zeitText(s);
+  $('endeFehler').textContent = fehler;
+  $('endeHilfen').textContent = hilfenGenutzt;
+  $('endeRekord').innerHTML = neuerRekord ? `<span class="rekord">${t('rekord')}</span>` : t('alteBest', zeitText(best(level)));
+  const naechstes = level + 1 < LEVEL.length;
+  $('naechstesKnopf').hidden = !naechstes;
+  if (naechstes) $('naechstesKnopf').textContent = t('naechstes', level + 2);
+  else $('endeRekord').innerHTML += '<br>' + t('allesGeschafft');
+}
+$('naechstesKnopf').addEventListener('click', () => levelStarten(level + 1));
+$('nochmalKnopf').addEventListener('click', () => levelStarten(level));
+
+/* ---------- 9. Knöpfe allgemein ---------- */
+document.addEventListener('click', (e) => {
+  const l = e.target.closest('[data-level]');
+  if (l) { levelStarten(+l.dataset.level); return; }
+  if (e.target.closest('[data-zu="wahl"]') || e.target.closest('#startKnopf')) zeige('wahl');
+});
+
+/* ---------- 10. Sprache umschalten ---------- */
+function texteSetzen() {
+  document.documentElement.lang = sprache;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  document.title = t('titel') + ' kiki.bros.bot';
+  if (!$('wahl').hidden) levelZeichnen();
+  if (!$('spiel').hidden) { infosZeichnen(); meldung.textContent = ''; if (alleDa()) $('weiterKnopf').textContent = bildIdx === L().bilder.length - 1 ? t('fertig') : t('weiter'); }
+  if (!$('ende').hidden) endeZeigen(true);
+}
+document.querySelector('.sprache').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sprache]');
+  if (!b) return;
+  sprache = b.dataset.sprache;
+  localStorage.setItem('profi-suche-sprache', sprache);
+  texteSetzen();
+});
+
+texteSetzen();
+zeige('wahl');
+</script>
+</body>
+</html>

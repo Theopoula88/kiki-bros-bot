@@ -158,6 +158,18 @@
         "biskoti-sucht/vorschau-server.ps1"
       ],
       "port": 5195
+    },
+    {
+      "name": "profi-suche",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "profi-suche/vorschau-server.ps1"
+      ],
+      "port": 5196
     }
   ]
 }
