@@ -202,6 +202,13 @@ const PRODUKTE = [
     bald: true,
   },
   {
+    id: 'geburtstagskalender', kat: 'wochenplaner', icon: '🎂', kopf: 'kiki',
+    name: 'Geburtstagskalender',
+    preis: 2.90,
+    text: '12 Monatskacheln zum Eintragen: Wer hat wann Geburtstag? 8 Blätter, eins mit jedem aus unserer Familie, von Kiki bis Percy. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-geburtstagskalender.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/geburtstagskalender)
+  },
+  {
     id: 'aemterplan', kat: 'wochenplaner', icon: '🧹', kopf: 'tea',
     name: 'Unser Familienplan',
     preis: 2.90,
