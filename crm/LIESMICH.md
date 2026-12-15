@@ -113,6 +113,21 @@ Es ist **nicht** an den eigenen Shop kiki.bros.bot gebunden, sondern ein eigenst
 - Keine Verbindung zu Google nötig. Uhrzeit und Dauer: oben in `js/aufgaben.js` bei `KALENDER_UHRZEIT` und `KALENDER_DAUER_MIN`
 - Google Kalender am Computer: Datei über „Einstellungen → Importieren“ hochladen. Outlook und iPhone: Datei einfach öffnen
 
+## Das CRM als eine einzige Datei: `kleines-crm.html`
+
+- Enthält das komplette CRM in **einer** Datei. Öffnen per **Doppelklick** (Edge oder Chrome), kein Vorschau-Server nötig.
+- Gedacht zum Weitergeben an Kunden (USB-Stick, Mail) oder an eine andere KI, die das fertige CRM ändern soll.
+- **Nicht direkt bearbeiten.** Weitergebaut wird in den Einzeldateien (`index.html`, `css/`, `js/`).
+  Danach `einzeldatei-bauen.ps1` mit Rechtsklick → „Mit PowerShell ausführen“ starten. Das erzeugt `kleines-crm.html` neu.
+- **Wichtig für Kunden:** Der Browser merkt sich die Daten für genau diese Datei an genau diesem Ort.
+  Wird die Datei verschoben oder umbenannt, sind die Daten scheinbar weg → mit „Sicherung laden“ zurückholen.
+  Darum: Datei an einem festen Ort ablegen (z. B. Dokumente) und eine Verknüpfung auf den Desktop legen.
+- Die Daten aus der Vorschau (http://localhost:5193) und aus der Einzeldatei sind getrennt. Übertragen geht mit „Sicherung speichern“ / „Sicherung laden“.
+
+## Bauanleitung für eine andere KI: `BAUANLEITUNG-FUER-KI.md`
+
+Beschreibt jeden Baustein so genau, dass eine andere KI das CRM neu bauen kann. Einfach komplett hineinkopieren.
+
 Die Daten liegen nur im Browser auf diesem Computer. **Darum regelmäßig „Sicherung speichern“ klicken!**
 
 Starten: `vorschau-server.ps1` mit Rechtsklick → „Mit PowerShell ausführen“, dann http://localhost:5193 öffnen.

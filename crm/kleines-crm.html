@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<!-- Kleines CRM als Einzeldatei, erstellt am 15.12.2026 11:02 aus index.html, css/ und js/. Nicht direkt bearbeiten: Änderungen in den Einzeldateien machen und einzeldatei-bauen.ps1 erneut ausführen. -->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kleines CRM</title>
+  <style>
+/* Neutrales Design, damit jede Kundin / jeder Kunde es nutzen kann.
+   Die Hauptfarbe lässt sich hier oben an einer Stelle ändern. */
+:root {
+  --haupt: #2f6f8f;
+  --haupt-hell: #e6f0f5;
+  --text: #222;
+  --grau: #6b7280;
+  --linie: #dde2e6;
+  --hinter: #f6f7f9;
+  --rot: #b42318;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-size: 17px;
+  color: var(--text);
+  background: var(--hinter);
+  padding-bottom: 80px;   /* Platz, damit der Assistent-Knopf nichts verdeckt */
+}
+
+.kopf {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: center; justify-content: space-between;
+  padding: 14px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--linie);
+}
+.kopf h1 { margin: 0; font-size: 1.4rem; color: var(--haupt); }
+.untertitel { margin: 2px 0 0; color: var(--grau); font-size: 0.85rem; }
+.kopf-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.knopf {
+  font: inherit; font-size: 0.95rem;
+  padding: 8px 14px;
+  border: 1px solid var(--haupt);
+  border-radius: 8px;
+  background: var(--haupt); color: #fff;
+  cursor: pointer;
+}
+.knopf:hover { filter: brightness(1.1); }
+.knopf.leise { background: #fff; color: var(--haupt); }
+.knopf.gefahr { background: #fff; color: var(--rot); border-color: var(--rot); }
+
+.raster {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) 1fr;
+  gap: 20px;
+  padding: 20px 24px;
+}
+@media (max-width: 760px) { .raster { grid-template-columns: 1fr; } }
+
+.spalte {
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.liste-kopf { display: flex; flex-direction: column; gap: 10px; }
+input, textarea {
+  font: inherit; width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--linie); border-radius: 8px;
+}
+textarea { min-height: 80px; resize: vertical; }
+
+.zaehler { color: var(--grau); font-size: 0.9rem; margin: 12px 0 6px; }
+
+#kontaktliste { list-style: none; margin: 0; padding: 0; }
+#kontaktliste li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#kontaktliste li:hover { background: var(--hinter); }
+#kontaktliste li.aktiv { background: var(--haupt-hell); }
+#kontaktliste .name { font-weight: 600; }
+#kontaktliste .firma { color: var(--grau); font-size: 0.9rem; }
+
+.hinweis { color: var(--grau); }
+
+.formular { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.formular label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--grau); }
+.formular .breit { grid-column: 1 / -1; }
+@media (max-width: 500px) { .formular { grid-template-columns: 1fr; } }
+
+.zeile { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.notizen { margin-top: 24px; border-top: 1px solid var(--linie); padding-top: 16px; }
+.notizen h3 { margin: 0 0 10px; }
+.notiz {
+  background: var(--hinter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.notiz .datum { color: var(--grau); font-size: 0.85rem; display: block; margin-bottom: 4px; }
+
+/* ---------- Reiter (Kontakte / Pipeline) ---------- */
+.reiter { display: flex; gap: 4px; padding: 12px 24px 0; }
+.reiter-knopf {
+  font: inherit; padding: 8px 18px;
+  border: 1px solid var(--linie); border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: var(--hinter); color: var(--grau); cursor: pointer;
+}
+.reiter-knopf.aktiv { background: #fff; color: var(--haupt); font-weight: 600; }
+
+/* ---------- Pipeline-Board ---------- */
+#ansicht-pipeline { padding: 20px 24px; }
+.pipeline-kopf { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.pipeline-kopf .hinweis { margin: 0; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.stufe {
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 220px;
+}
+.stufe.drueber { background: var(--haupt-hell); border-color: var(--haupt); }
+.stufe h3 { margin: 0; font-size: 1rem; }
+.stufe .summe { color: var(--grau); font-size: 0.85rem; margin: 2px 0 10px; }
+.stufe.gewonnen h3 { color: #1e7a46; }
+.stufe.verloren h3 { color: var(--rot); }
+
+.karte {
+  background: var(--hinter);
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 8px;
+  cursor: grab;
+}
+.karte:hover { border-color: var(--haupt); }
+.karte .titel { font-weight: 600; }
+.karte .klein { color: var(--grau); font-size: 0.85rem; }
+
+select { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--linie); border-radius: 8px; background: #fff; }
+
+dialog { border: none; border-radius: 12px; padding: 20px; width: min(480px, 92vw); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog h3 { margin: 0; }
+
+/* ---------- Aufgaben und Wiedervorlagen ---------- */
+#ansicht-aufgaben { padding: 20px 24px; max-width: 900px; }
+.zahl {
+  display: inline-block; min-width: 1.4em;
+  padding: 0 6px; margin-left: 4px;
+  border-radius: 999px;
+  background: var(--rot); color: #fff;
+  font-size: 0.8rem; text-align: center;
+}
+.aufgabe-neu { display: grid; grid-template-columns: 2fr 1fr 1.4fr auto; gap: 8px; }
+@media (max-width: 760px) { .aufgabe-neu { grid-template-columns: 1fr; } }
+
+.gruppe { margin: 22px 0 6px; font-size: 1rem; }
+.gruppe.ueberfaellig { color: var(--rot); }
+.gruppe.heute { color: var(--haupt); }
+
+.aufgabe {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; margin-top: 6px;
+  background: var(--hinter); border-radius: 8px;
+}
+.aufgabe input[type="checkbox"] { width: 22px; height: 22px; flex: none; cursor: pointer; }
+.aufgabe .inhalt { flex: 1; }
+.aufgabe .klein { color: var(--grau); font-size: 0.85rem; }
+.aufgabe.erledigt .text { text-decoration: line-through; color: var(--grau); }
+.aufgabe.ueberfaellig { border-left: 4px solid var(--rot); }
+.aufgabe .weg {
+  border: none; background: none; cursor: pointer;
+  color: var(--grau); font-size: 1.2rem; padding: 4px 8px;
+}
+.aufgabe .weg:hover { color: var(--rot); }
+
+.wiedervorlage-neu { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; }
+@media (max-width: 500px) { .wiedervorlage-neu { grid-template-columns: 1fr; } }
+
+/* ---------- Import / Export ---------- */
+#ansicht-import { padding: 20px 24px; max-width: 1000px; display: grid; gap: 20px; }
+#ansicht-import h3 { margin-top: 0; }
+.schritte { margin: 0 0 14px; padding-left: 1.3em; line-height: 1.7; }
+.tabelle-rahmen { overflow-x: auto; margin-top: 16px; }
+.vorschau { border-collapse: collapse; font-size: 0.9rem; min-width: 100%; }
+.vorschau th, .vorschau td { border: 1px solid var(--linie); padding: 6px 8px; text-align: left; white-space: nowrap; }
+.vorschau thead th { background: var(--hinter); }
+.vorschau select { min-width: 130px; font-size: 0.85rem; padding: 4px 6px; }
+.meldung { margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: var(--haupt-hell); }
+.meldung.fehler { background: #fde8e6; color: var(--rot); }
+.haekchen { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.haekchen input { width: auto; }
+
+/* ---------- Assistent ---------- */
+.assistent-knopf {
+  position: fixed; right: 20px; bottom: 20px;
+  font: inherit; padding: 12px 18px;
+  border: none; border-radius: 999px;
+  background: var(--haupt); color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+.assistent {
+  position: fixed; right: 20px; bottom: 20px;
+  width: min(400px, calc(100vw - 40px));
+  height: min(560px, calc(100vh - 40px));
+  display: flex; flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--linie); border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+.assistent-kopf {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: var(--haupt); color: #fff;
+}
+.assistent-kopf .weg { border: none; background: none; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.verlauf { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.blase { max-width: 88%; padding: 8px 12px; border-radius: 12px; line-height: 1.45; }
+.blase.ich { align-self: flex-end; background: var(--haupt); color: #fff; }
+.blase.bot { align-self: flex-start; background: var(--hinter); }
+.blase ul { margin: 6px 0 0; padding-left: 1.2em; }
+.vorschlaege { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+.vorschlaege button {
+  font: inherit; font-size: 0.8rem;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--haupt); background: #fff; color: var(--haupt);
+  cursor: pointer;
+}
+.frage-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--linie); }
+
+/* ---------- Dokumente (PDFs beim Kontakt) ---------- */
+.ablage {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 14px; margin-bottom: 8px;
+  border: 2px dashed var(--linie); border-radius: 10px;
+  color: var(--grau);
+}
+.ablage.drueber { border-color: var(--haupt); background: var(--haupt-hell); }
+.ablage select { width: auto; }
+.dokument {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; margin-top: 6px;
+  background: var(--hinter); border-radius: 8px;
+}
+.dokument .inhalt { flex: 1; min-width: 0; }
+.dokument .name { font-weight: 600; overflow-wrap: anywhere; }
+.dokument .klein { color: var(--grau); font-size: 0.85rem; }
+.marke {
+  font-size: 0.75rem; padding: 2px 8px; border-radius: 999px;
+  background: var(--haupt-hell); color: var(--haupt); white-space: nowrap;
+}
+.marke.rechnung { background: #e7f5ec; color: #1e7a46; }
+.dokument .knopf { padding: 4px 10px; font-size: 0.85rem; }
+
+/* ---------- Einstellungen / eigenes Logo ---------- */
+/* Visitenkarte steht über dem Namen, damit sie groß genug und lesbar ist */
+.kopf-titel { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+#crm-logo {
+  height: 120px; max-width: 100%;
+  object-fit: contain; border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.klein-text { font-size: 0.85rem; margin: 0; }
+input[type="color"] { height: 42px; padding: 2px; cursor: pointer; }
+.farb-vorschau {
+  display: inline-block; padding: 9px 16px; border-radius: 8px;
+  background: var(--haupt); color: #fff; text-align: center;
+}
+#farb-vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--grau); }
+#farb-vorschlaege button {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px var(--linie); cursor: pointer;
+}
+#karten-ablage img { max-height: 70px; border-radius: 6px; }
+
+/* ---------- Sicherungs-Erinnerung ---------- */
+.erinnerung {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin: 14px 24px 0; padding: 12px 16px;
+  background: #fff4d6; border: 1px solid #f0c55a; border-radius: 10px;
+  color: #6b4e00;
+}
+.erinnerung span { flex: 1; min-width: 220px; }
+.erinnerung.gut { background: #e7f5ec; border-color: #8fd0a8; color: #1e5a36; }
+
+/* ---------- Links beim Kontakt ---------- */
+a.knopf { text-decoration: none; display: inline-block; }
+.links { margin-top: 0; }
+#kontaktliste .marke { font-weight: 400; margin-left: 4px; }
+
+/* ---------- Datenschutz beim Kontakt ---------- */
+.datenschutz-kasten {
+  background: var(--haupt-hell);
+  border-radius: 10px;
+  padding: 4px 16px 14px;
+  line-height: 1.5;
+}
+.datenschutz-kasten p { margin: 10px 0; }
+
+/* ---------- Kalender-Knopf an Aufgaben ---------- */
+.aufgabe .kalender {
+  border: none; background: none; cursor: pointer;
+  font-size: 1.15rem; padding: 4px 6px; border-radius: 6px;
+}
+.aufgabe .kalender:hover { background: var(--haupt-hell); }
+
+</style>
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-titel">
+      <img id="crm-logo" alt="Logo" hidden>
+      <div>
+      <h1 id="crm-name">Kleines CRM</h1>
+      <p class="untertitel">CRM = Customer Relationship Management · Kundenbeziehungen pflegen: Kontakte, Verkäufe und Aufgaben an einem Ort</p>
+      </div>
+    </div>
+    <nav class="kopf-knoepfe">
+      <button class="knopf leise" id="btn-einstellungen">⚙ Einstellungen</button>
+      <button class="knopf leise" id="btn-beispiel">Beispieldaten laden</button>
+      <button class="knopf leise" id="btn-sichern">Sicherung speichern</button>
+      <label class="knopf leise">
+        Sicherung laden
+        <input type="file" id="datei-laden" accept=".json" hidden>
+      </label>
+    </nav>
+  </header>
+
+  <!-- Erinnerung: lange nicht gesichert (sicherung.js) -->
+  <div class="erinnerung" id="sicherungs-erinnerung" hidden>
+    <span id="erinnerung-text"></span>
+    <button class="knopf" id="btn-jetzt-sichern">Jetzt sichern</button>
+    <button class="knopf leise" id="btn-spaeter">Morgen erinnern</button>
+  </div>
+
+  <!-- Hinweis direkt nach dem Sichern: Datei zusätzlich woanders ablegen (Backup) -->
+  <div class="erinnerung gut" id="sicherungs-hinweis" hidden>
+    <span id="hinweis-text"></span>
+    <button class="knopf" id="btn-hinweis-ok">Verstanden</button>
+  </div>
+
+  <nav class="reiter">
+    <button class="reiter-knopf aktiv" data-ansicht="kontakte">Kontakte</button>
+    <button class="reiter-knopf" data-ansicht="pipeline">Pipeline</button>
+    <button class="reiter-knopf" data-ansicht="aufgaben">Aufgaben <span class="zahl" id="faellig-zahl" hidden></span></button>
+    <button class="reiter-knopf" data-ansicht="import">Import / Export</button>
+  </nav>
+
+  <!-- Ansicht 1: Kontakte -->
+  <main class="raster ansicht" id="ansicht-kontakte">
+    <!-- Linke Spalte: Liste aller Kontakte -->
+    <section class="spalte liste">
+      <div class="liste-kopf">
+        <input type="search" id="suche" placeholder="Suchen (Name, Firma, Ort) …">
+        <select id="kategorie-filter" title="Nach Kategorie filtern"></select>
+        <button class="knopf" id="btn-neu">+ Neuer Kontakt</button>
+      </div>
+      <p class="zaehler" id="zaehler"></p>
+      <ul id="kontaktliste"></ul>
+    </section>
+
+    <!-- Rechte Spalte: Details des gewählten Kontakts -->
+    <section class="spalte details" id="details">
+      <p class="hinweis">Wähle links einen Kontakt aus oder lege einen neuen an.</p>
+    </section>
+  </main>
+
+  <!-- Ansicht 2: Pipeline-Board -->
+  <main class="ansicht" id="ansicht-pipeline" hidden>
+    <div class="pipeline-kopf">
+      <p class="hinweis">Karten mit der Maus in eine andere Spalte ziehen oder anklicken zum Bearbeiten.</p>
+      <button class="knopf" id="btn-neuer-auftrag">+ Neue Chance</button>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+
+  <!-- Ansicht 3: Aufgaben und Wiedervorlagen -->
+  <main class="ansicht" id="ansicht-aufgaben" hidden>
+    <section class="spalte">
+      <form id="aufgabe-form" class="aufgabe-neu">
+        <input name="text" required placeholder="Neue Aufgabe, z. B. Angebot nachfassen">
+        <input name="faellig" type="date" title="Fällig am">
+        <select name="kontaktId" title="Zu welchem Kontakt?"></select>
+        <button class="knopf" type="submit">Hinzufügen</button>
+      </form>
+      <div id="aufgabenliste"></div>
+    </section>
+  </main>
+
+  <!-- Ansicht 4: Import und Export -->
+  <main class="ansicht" id="ansicht-import" hidden>
+    <section class="spalte">
+      <h3>Kontakte aus Excel übernehmen</h3>
+      <ol class="schritte">
+        <li>In Excel: <em>Datei → Speichern unter → CSV (Trennzeichen-getrennt)</em></li>
+        <li>Diese CSV-Datei hier auswählen</li>
+        <li>Prüfen, welche Spalte wohin gehört, dann „Übernehmen“</li>
+      </ol>
+      <div class="zeile">
+        <label class="knopf">
+          CSV-Datei auswählen
+          <input type="file" id="csv-datei" accept=".csv,.txt" hidden>
+        </label>
+        <button class="knopf leise" id="btn-vorlage">Leere Vorlage herunterladen</button>
+      </div>
+      <div id="import-vorschau"></div>
+    </section>
+
+    <section class="spalte">
+      <h3>Kontakte nach Excel ausgeben</h3>
+      <p class="hinweis">Speichert alle Kontakte als CSV-Datei, die sich direkt in Excel öffnen lässt.</p>
+      <button class="knopf" id="btn-export">Kontakte als Excel-Liste speichern</button>
+    </section>
+  </main>
+
+  <!-- Fenster: Einstellungen (Name, Logo, Farben des Betriebs) -->
+  <dialog id="einstellungen-dialog">
+    <form id="einstellungen-form" method="dialog" class="formular">
+      <h3 class="breit">Einstellungen</h3>
+
+      <div class="breit ablage" id="karten-ablage">
+        <span>🪪 Visitenkarte oder Logo hier hineinziehen oder</span>
+        <label class="knopf leise">Bild auswählen<input type="file" accept="image/*" hidden id="karten-datei"></label>
+      </div>
+      <p class="hinweis breit klein-text">Das Bild wird oben links als Logo gezeigt. Die Farben werden automatisch daraus übernommen und können unten noch geändert werden.</p>
+
+      <label class="breit">Name des Betriebs<input name="name" placeholder="z. B. Blumen Musterfrau"></label>
+      <label>Hauptfarbe<input name="farbe" type="color"></label>
+      <label>Vorschau<span class="farb-vorschau" id="farb-vorschau">Knopf</span></label>
+      <div class="breit" id="farb-vorschlaege"></div>
+
+      <div class="zeile breit">
+        <button class="knopf" value="speichern">Übernehmen</button>
+        <button class="knopf leise" value="abbrechen" formnovalidate>Abbrechen</button>
+        <button class="knopf gefahr" value="zuruecksetzen" formnovalidate>Zurücksetzen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Fenster zum Bearbeiten einer Karte -->
+  <dialog id="auftrag-dialog">
+    <form id="auftrag-form" method="dialog" class="formular">
+      <h3 class="breit">Verkaufschance</h3>
+      <label class="breit">Titel *<input name="titel" required placeholder="z. B. Neue Website"></label>
+      <label>Kontakt<select name="kontaktId"></select></label>
+      <label>Wert in €<input name="wert" type="number" min="0" step="1"></label>
+      <label>Stufe<select name="stufe"></select></label>
+      <label>Gewonnen am<input name="gewonnenAm" type="date" title="Wird automatisch gesetzt, wenn die Karte auf „Gewonnen“ kommt"></label>
+      <div class="zeile breit">
+        <button class="knopf" value="speichern">Speichern</button>
+        <button class="knopf leise" value="abbrechen" formnovalidate>Abbrechen</button>
+        <button class="knopf gefahr" value="loeschen" formnovalidate id="btn-auftrag-loeschen">Löschen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Assistent: beantwortet Fragen zu den eigenen Daten (ohne KI, nichts verlässt den Computer) -->
+  <button class="assistent-knopf" id="assistent-auf" title="Assistent öffnen">💬 Assistent</button>
+  <aside class="assistent" id="assistent" hidden>
+    <div class="assistent-kopf">
+      <strong>Assistent</strong>
+      <button class="weg" id="assistent-zu" title="Schließen">✕</button>
+    </div>
+    <div class="verlauf" id="verlauf"></div>
+    <div class="vorschlaege" id="vorschlaege"></div>
+    <form id="frage-form" class="frage-form">
+      <input name="frage" autocomplete="off" placeholder="Frag mich etwas …">
+      <button class="knopf" type="submit">Fragen</button>
+    </form>
+  </aside>
+
+  <script>
+// ===== js/crm.js =====
+/* Kleines CRM – Baustein 1: Kontakte mit Notizen
+   - Alle Daten liegen im Browser (localStorage). Kein Server, keine Cloud.
+   - "Sicherung speichern" lädt eine .json-Datei herunter. Damit kann man
+     die Daten sichern oder auf einen anderen Computer mitnehmen.
+*/
+
+// ---------- Einstellungen (pro Kundin / Kunde anpassbar) ----------
+const CRM_NAME = 'Kleines CRM';          // Überschrift oben links
+const SPEICHER = 'kleines-crm-daten';    // Name des Speicherplatzes im Browser
+
+// Auswahl für "Kategorie" und Vorschläge für "Quelle" (alles freiwillig)
+const KATEGORIEN = ['Kunde', 'Interessent', 'Lieferant', 'Partner', 'Sonstiges'];
+const QUELLEN = ['Empfehlung', 'Website', 'Messe', 'Social Media', 'Telefon', 'Laufkundschaft', 'Visitenkarte'];
+
+// Alle Textfelder eines Kontakts (Reihenfolge = Reihenfolge im Formular)
+const KONTAKT_FELDER = ['name', 'firma', 'strasse', 'plz', 'ort', 'telefon', 'email', 'kategorie', 'quelle'];
+
+// ---------- Daten laden und speichern ----------
+let daten = laden();
+let aktiveId = null;
+
+function laden() {
+  let d;
+  try { d = JSON.parse(localStorage.getItem(SPEICHER)); } catch { d = null; }
+  return vervollstaendigen(d || {});
+}
+
+// Sorgt dafür, dass alle Listen vorhanden sind (auch bei alten Sicherungen)
+function vervollstaendigen(d) {
+  d.kontakte = d.kontakte || [];
+  d.chancen = d.chancen || [];   // Verkaufschancen im Pipeline-Board
+  d.aufgaben = d.aufgaben || []; // Aufgaben und Wiedervorlagen
+  d.dokumente = d.dokumente || []; // Angaben zu PDFs (die Dateien selbst liegen in dokumente.js)
+  d.einstellungen = d.einstellungen || {}; // Name, Logo und Farbe des Betriebs (einstellungen.js)
+  return d;
+}
+
+// Zeichnet alle Ansichten neu (z. B. nach dem Laden einer Sicherung)
+function allesNeuZeigen() {
+  zeigeListe();
+  zeigeDetails();
+  if (typeof zeigeBoard === 'function') zeigeBoard();
+  if (typeof zeigeAufgaben === 'function') zeigeAufgaben();
+  if (typeof einstellungenAnwenden === 'function') einstellungenAnwenden();
+}
+
+function speichern() {
+  localStorage.setItem(SPEICHER, JSON.stringify(daten));
+  // Für die Sicherungs-Erinnerung merken, dass es etwas Neues gibt (sicherung.js)
+  if (typeof aenderungMerken === 'function') aenderungMerken();
+}
+
+function neueId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// Schützt davor, dass eingegebener Text als HTML ausgeführt wird
+function sicher(text) {
+  return String(text ?? '').replace(/[&<>"']/g, z => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]
+  ));
+}
+
+function datumText(iso) {
+  return new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+// Datum als Text "2026-12-15", heute + so viele Tage (auch negativ)
+function tagText(inTagen = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + inTagen);
+  const zwei = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
+}
+
+function datumKurz(text) {
+  if (!text) return '';
+  const [j, m, t] = text.split('-');
+  return new Date(j, m - 1, t).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+// ---------- Anklickbare Links: Anrufen, E-Mail, Karte ----------
+// Das sind nur Links. Es gibt keine Verbindung zu Google oder einem Mail-Dienst:
+// "Anrufen" öffnet die Telefon-App, "E-Mail" das eigene Mailprogramm,
+// "Karte" öffnet Google Maps erst, wenn man darauf klickt.
+function kontaktLinksHtml(k) {
+  const links = [];
+  if (k.telefon) links.push(`<a class="knopf leise" href="tel:${encodeURIComponent(k.telefon.replace(/[^\d+]/g, ''))}">📞 Anrufen</a>`);
+  if (k.email) links.push(`<a class="knopf leise" href="mailto:${encodeURI(k.email.trim())}">✉️ E-Mail schreiben</a>`);
+  const adresse = [k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  if (adresse) links.push(`<a class="knopf leise" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}">🗺️ Auf Karte zeigen</a>`);
+  return links.length ? `<div class="zeile breit links">${links.join('')}</div>` : '';
+}
+
+// ---------- Liste links ----------
+function zeigeListe() {
+  const suche = document.getElementById('suche').value.trim().toLowerCase();
+  const filter = document.getElementById('kategorie-filter').value;
+  const liste = document.getElementById('kontaktliste');
+
+  const treffer = daten.kontakte
+    .filter(k => !filter || k.kategorie === filter)
+    .filter(k => [k.name, k.firma, k.strasse, k.plz, k.ort, k.quelle].join(' ').toLowerCase().includes(suche))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+  liste.innerHTML = treffer.map(k => `
+    <li data-id="${k.id}" class="${k.id === aktiveId ? 'aktiv' : ''}">
+      <div class="name">${sicher(k.name) || '(ohne Namen)'}${k.kategorie ? ` <span class="marke">${sicher(k.kategorie)}</span>` : ''}</div>
+      <div class="firma">${sicher([k.firma, k.ort].filter(Boolean).join(' · '))}</div>
+    </li>`).join('');
+
+  const gesamt = daten.kontakte.length;
+  document.getElementById('zaehler').textContent =
+    suche || filter ? `${treffer.length} von ${gesamt} Kontakten` : `${gesamt} Kontakte`;
+}
+
+// ---------- Details rechts ----------
+function zeigeDetails() {
+  const bereich = document.getElementById('details');
+  const k = daten.kontakte.find(x => x.id === aktiveId);
+
+  if (!k) {
+    bereich.innerHTML = '<p class="hinweis">Wähle links einen Kontakt aus oder lege einen neuen an.</p>';
+    return;
+  }
+
+  const notizen = [...(k.notizen || [])].reverse().map(n => `
+    <div class="notiz"><span class="datum">${datumText(n.datum)}</span>${sicher(n.text)}</div>
+  `).join('') || '<p class="hinweis">Noch keine Notizen.</p>';
+
+  bereich.innerHTML = `
+    <form id="kontakt-form" class="formular">
+      <label class="breit">Name *<input name="name" required value="${sicher(k.name)}"></label>
+      <label class="breit">Firma<input name="firma" value="${sicher(k.firma)}"></label>
+      <label class="breit">Straße und Hausnummer<input name="strasse" value="${sicher(k.strasse)}"></label>
+      <label>PLZ<input name="plz" inputmode="numeric" value="${sicher(k.plz)}"></label>
+      <label>Ort<input name="ort" value="${sicher(k.ort)}"></label>
+      <label>Telefon<input name="telefon" type="tel" value="${sicher(k.telefon)}"></label>
+      <label>E-Mail<input name="email" value="${sicher(k.email)}"></label>
+      <label>Kategorie<select name="kategorie">
+        <option value="">– keine –</option>
+        ${KATEGORIEN.map(x => `<option${x === k.kategorie ? ' selected' : ''}>${x}</option>`).join('')}
+      </select></label>
+      <label>Woher kommt der Kontakt?<input name="quelle" list="quellen-liste" value="${sicher(k.quelle)}" placeholder="z. B. Empfehlung"></label>
+      <datalist id="quellen-liste">${QUELLEN.map(q => `<option value="${q}">`).join('')}</datalist>
+      <p class="hinweis breit klein-text">Nur der Name ist Pflicht. Alles andere kann leer bleiben.</p>
+      ${kontaktLinksHtml(k)}
+      <div class="zeile breit">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+
+    <div class="notizen">
+      <h3>Notizen</h3>
+      <form id="notiz-form">
+        <textarea name="text" placeholder="Was wurde besprochen? Was ist wichtig?" required></textarea>
+        <div class="zeile"><button class="knopf" type="submit">Notiz hinzufügen</button></div>
+      </form>
+      ${notizen}
+    </div>
+
+    <div class="notizen" id="kontakt-aufgaben"></div>
+
+    <div class="notizen" id="kontakt-dokumente"></div>
+
+    <div class="notizen" id="kontakt-datenschutz"></div>`;
+
+  // Wiedervorlagen dieses Kontakts (kommt aus aufgaben.js)
+  if (typeof zeigeKontaktAufgaben === 'function') zeigeKontaktAufgaben(k);
+  // PDFs dieses Kontakts (kommt aus dokumente.js)
+  if (typeof zeigeKontaktDokumente === 'function') zeigeKontaktDokumente(k);
+  // Datenschutz: Auskunft und Löschen (kommt aus datenschutz.js)
+  if (typeof zeigeKontaktDatenschutz === 'function') zeigeKontaktDatenschutz(k);
+
+  document.getElementById('kontakt-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    KONTAKT_FELDER.forEach(feld => k[feld] = (f.get(feld) || '').trim());
+    speichern();
+    zeigeListe();
+    zeigeDetails();   // damit die Links (Anrufen, E-Mail, Karte) zu den neuen Angaben passen
+  });
+
+  document.getElementById('notiz-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = new FormData(e.target).get('text').trim();
+    if (!text) return;
+    k.notizen = k.notizen || [];
+    k.notizen.push({ datum: new Date().toISOString(), text });
+    speichern();
+    zeigeDetails();
+  });
+}
+
+// ---------- Knöpfe oben und links ----------
+document.getElementById('crm-name').textContent = CRM_NAME;
+document.title = CRM_NAME;
+
+document.getElementById('suche').addEventListener('input', zeigeListe);
+document.getElementById('kategorie-filter').innerHTML =
+  '<option value="">Alle Kategorien</option>' + KATEGORIEN.map(x => `<option>${x}</option>`).join('');
+document.getElementById('kategorie-filter').addEventListener('change', zeigeListe);
+
+document.getElementById('kontaktliste').addEventListener('click', e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  aktiveId = li.dataset.id;
+  zeigeListe();
+  zeigeDetails();
+});
+
+document.getElementById('btn-neu').addEventListener('click', () => {
+  const k = { id: neueId(), name: 'Neuer Kontakt', notizen: [] };
+  KONTAKT_FELDER.forEach(feld => { if (feld !== 'name') k[feld] = ''; });
+  daten.kontakte.push(k);
+  aktiveId = k.id;
+  speichern();
+  zeigeListe();
+  zeigeDetails();
+  document.querySelector('#kontakt-form input[name="name"]').select();
+});
+
+document.getElementById('btn-sichern').addEventListener('click', async () => {
+  // PDFs mit in die Sicherung packen (kommt aus dokumente.js)
+  const dateien = typeof dateienFuerSicherung === 'function' ? await dateienFuerSicherung() : {};
+  const blob = new Blob([JSON.stringify({ ...daten, dateien }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `crm-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
+  if (typeof sicherungErledigt === 'function') sicherungErledigt();
+  a.click();
+  if (typeof backupHinweisZeigen === 'function') backupHinweisZeigen(a.download);
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('datei-laden').addEventListener('change', async e => {
+  const datei = e.target.files[0];
+  if (!datei) return;
+  try {
+    const neu = JSON.parse(await datei.text());
+    if (!Array.isArray(neu.kontakte)) throw new Error('falsches Format');
+    if (!confirm('Die jetzigen Daten werden durch die Sicherung ersetzt. Weiter?')) return;
+    if (typeof dateienAusSicherung === 'function') await dateienAusSicherung(neu.dateien || {});
+    delete neu.dateien;
+    daten = vervollstaendigen(neu);
+    aktiveId = null;
+    speichern();
+    // Die Daten entsprechen jetzt genau einer Sicherung
+    if (typeof sicherungErledigt === 'function') sicherungErledigt();
+    allesNeuZeigen();
+  } catch {
+    alert('Diese Datei ist keine gültige CRM-Sicherung.');
+  } finally {
+    e.target.value = '';
+  }
+});
+
+// Erfundene Testdaten zum Ausprobieren und Vorführen
+document.getElementById('btn-beispiel').addEventListener('click', () => {
+  if (daten.kontakte.length && !confirm('Es gibt schon Kontakte. Beispieldaten trotzdem dazunehmen?')) return;
+  const jetzt = Date.now();
+  const tag = 86400000;
+  const beispiele = [
+    ['Erika Musterfrau', 'Blumen Musterfrau', 'Musterstadt', '0123 456780', 'erika@beispiel.de', 'Möchte ein Angebot für die Website.'],
+    ['Max Mustermann', 'Malerbetrieb Mustermann', 'Beispieldorf', '0123 456781', 'max@beispiel.de', 'Rückruf nächste Woche vereinbart.'],
+    ['Lena Probe', 'Café Probe', 'Testheim', '0123 456782', 'lena@beispiel.de', 'Interesse an Online-Terminbuchung.'],
+  ];
+  const chancen = [
+    ['Neue Website', 2400, 'angebot'],
+    ['Fassade Bürohaus', 8000, 'kontakt'],
+    ['Online-Terminbuchung', 600, 'neu'],
+  ];
+  beispiele.forEach(([name, firma, ort, telefon, email, notiz], i) => {
+    const kontaktId = neueId();
+    const [strasse, plz, kategorie, quelle] = [
+      ['Musterweg 1', '12345', 'Kunde', 'Empfehlung'],
+      ['Beispielstraße 7', '23456', 'Interessent', 'Messe'],
+      ['', '', 'Interessent', 'Website'],
+    ][i];
+    daten.kontakte.push({
+      id: kontaktId, name, firma, strasse, plz, ort, telefon, email, kategorie, quelle,
+      notizen: [{ datum: new Date(jetzt - (i + 1) * tag).toISOString(), text: notiz }],
+    });
+    const [titel, wert, stufe] = chancen[i];
+    daten.chancen.push({ id: neueId(), titel, wert, stufe, kontaktId });
+    // Beispiel-Aufgaben: eine überfällig, eine heute, eine in 3 Tagen
+    const [aufgabe, inTagen] = [['Angebot nachfassen', -1], ['Rückruf wegen Termin', 0], ['Fotos vom Café anfragen', 3]][i];
+    daten.aufgaben.push({ id: neueId(), text: aufgabe, faellig: tagText(inTagen), kontaktId, erledigt: false });
+  });
+  // Zwei Beispiel-Verkäufe: einer vor 2 Tagen, einer vor 9 Tagen
+  const [erika, max] = daten.kontakte.slice(-3);
+  daten.chancen.push({ id: neueId(), titel: 'Visitenkarten', wert: 300, stufe: 'gewonnen', gewonnenAm: tagText(-2), kontaktId: erika.id });
+  daten.chancen.push({ id: neueId(), titel: 'Flyer Frühjahr', wert: 450, stufe: 'gewonnen', gewonnenAm: tagText(-9), kontaktId: max.id });
+  speichern();
+  allesNeuZeigen();
+});
+
+// ---------- Reiter: zwischen Kontakte und Pipeline wechseln ----------
+document.querySelectorAll('.reiter-knopf').forEach(knopf => {
+  knopf.addEventListener('click', () => {
+    document.querySelectorAll('.reiter-knopf').forEach(k => k.classList.toggle('aktiv', k === knopf));
+    document.querySelectorAll('.ansicht').forEach(a => {
+      a.hidden = a.id !== 'ansicht-' + knopf.dataset.ansicht;
+    });
+    allesNeuZeigen();
+  });
+});
+
+zeigeListe();
+
+</script>
+  <script>
+// ===== js/pipeline.js =====
+/* Kleines CRM – Baustein 2: Pipeline-Board
+   Jede Karte ist eine Verkaufschance (z. B. "Neue Website für Café Probe").
+   Sie wandert von links nach rechts durch die Stufen.
+   Nutzt "daten", "speichern", "sicher" und "neueId" aus crm.js.
+*/
+
+// Die Stufen des Boards. Namen hier ändern, wenn eine Kundin andere braucht.
+const STUFEN = [
+  { id: 'neu',      name: 'Neu' },
+  { id: 'kontakt',  name: 'Im Gespräch' },
+  { id: 'angebot',  name: 'Angebot geschickt' },
+  { id: 'gewonnen', name: 'Gewonnen' },
+  { id: 'verloren', name: 'Verloren' },
+];
+
+let bearbeiteteId = null;
+
+// Setzt die Stufe und merkt sich, wann eine Chance gewonnen wurde.
+// (Wichtig für Fragen wie "Wie viele Verkäufe hatte ich letzte Woche?")
+function stufeSetzen(chance, stufe, datum) {
+  chance.stufe = stufe;
+  if (stufe === 'gewonnen') chance.gewonnenAm = datum || chance.gewonnenAm || tagText(0);
+  else delete chance.gewonnenAm;
+}   // Welche Karte ist gerade im Bearbeiten-Fenster offen?
+
+function euro(betrag) {
+  return (Number(betrag) || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+}
+
+function kontaktName(id) {
+  const k = daten.kontakte.find(x => x.id === id);
+  return k ? [k.name, k.firma].filter(Boolean).join(' · ') : '';
+}
+
+// ---------- Board zeichnen ----------
+function zeigeBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = STUFEN.map(stufe => {
+    const karten = daten.chancen.filter(c => c.stufe === stufe.id);
+    const summe = karten.reduce((s, c) => s + (Number(c.wert) || 0), 0);
+    return `
+      <section class="stufe ${stufe.id}" data-stufe="${stufe.id}">
+        <h3>${sicher(stufe.name)}</h3>
+        <p class="summe">${karten.length} · ${euro(summe)}</p>
+        ${karten.map(c => `
+          <div class="karte" draggable="true" data-id="${c.id}">
+            <div class="titel">${sicher(c.titel)}</div>
+            <div class="klein">${sicher(kontaktName(c.kontaktId)) || 'ohne Kontakt'}</div>
+            <div class="klein">${euro(c.wert)}${c.gewonnenAm ? ' · ' + datumKurz(c.gewonnenAm) : ''}</div>
+          </div>`).join('')}
+      </section>`;
+  }).join('');
+}
+
+// ---------- Ziehen und Ablegen ----------
+const board = document.getElementById('board');
+
+board.addEventListener('dragstart', e => {
+  const karte = e.target.closest('.karte');
+  if (karte) e.dataTransfer.setData('text/plain', karte.dataset.id);
+});
+
+board.addEventListener('dragover', e => {
+  const spalte = e.target.closest('.stufe');
+  if (!spalte) return;
+  e.preventDefault();   // erlaubt das Ablegen
+  board.querySelectorAll('.drueber').forEach(s => s !== spalte && s.classList.remove('drueber'));
+  spalte.classList.add('drueber');
+});
+
+board.addEventListener('dragleave', e => {
+  const spalte = e.target.closest('.stufe');
+  if (spalte && !spalte.contains(e.relatedTarget)) spalte.classList.remove('drueber');
+});
+
+board.addEventListener('drop', e => {
+  const spalte = e.target.closest('.stufe');
+  if (!spalte) return;
+  e.preventDefault();
+  const chance = daten.chancen.find(c => c.id === e.dataTransfer.getData('text/plain'));
+  if (chance && chance.stufe !== spalte.dataset.stufe) {
+    stufeSetzen(chance, spalte.dataset.stufe);
+    speichern();
+  }
+  zeigeBoard();
+});
+
+// ---------- Bearbeiten-Fenster ----------
+const dialog = document.getElementById('auftrag-dialog');
+const form = document.getElementById('auftrag-form');
+
+function oeffneDialog(chance) {
+  bearbeiteteId = chance ? chance.id : null;
+
+  const kontakte = [...daten.kontakte].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  form.kontaktId.innerHTML = '<option value="">– kein Kontakt –</option>' +
+    kontakte.map(k => `<option value="${k.id}">${sicher(kontaktName(k.id))}</option>`).join('');
+  form.stufe.innerHTML = STUFEN.map(s => `<option value="${s.id}">${sicher(s.name)}</option>`).join('');
+
+  form.titel.value = chance?.titel || '';
+  form.kontaktId.value = chance?.kontaktId || '';
+  form.wert.value = chance?.wert ?? '';
+  form.stufe.value = chance?.stufe || 'neu';
+  form.gewonnenAm.value = chance?.gewonnenAm || '';
+  document.getElementById('btn-auftrag-loeschen').hidden = !chance;
+
+  dialog.showModal();
+  form.titel.focus();
+}
+
+board.addEventListener('click', e => {
+  const karte = e.target.closest('.karte');
+  if (karte) oeffneDialog(daten.chancen.find(c => c.id === karte.dataset.id));
+});
+
+document.getElementById('btn-neuer-auftrag').addEventListener('click', () => oeffneDialog(null));
+
+dialog.addEventListener('close', () => {
+  const aktion = dialog.returnValue;
+  dialog.returnValue = '';
+
+  if (aktion === 'speichern') {
+    const werte = {
+      titel: form.titel.value.trim(),
+      kontaktId: form.kontaktId.value,
+      wert: form.wert.value === '' ? 0 : Number(form.wert.value),
+    };
+    let chance = daten.chancen.find(c => c.id === bearbeiteteId);
+    if (chance) Object.assign(chance, werte);
+    else daten.chancen.push(chance = { id: neueId(), ...werte });
+    stufeSetzen(chance, form.stufe.value, form.gewonnenAm.value);
+    speichern();
+  }
+
+  if (aktion === 'loeschen') {
+    const c = daten.chancen.find(x => x.id === bearbeiteteId);
+    if (c && confirm(`"${c.titel}" wirklich löschen?`)) {
+      daten.chancen = daten.chancen.filter(x => x.id !== c.id);
+      speichern();
+    }
+  }
+
+  bearbeiteteId = null;
+  zeigeBoard();
+});
+
+zeigeBoard();
+
+</script>
+  <script>
+// ===== js/aufgaben.js =====
+/* Kleines CRM – Baustein 3: Aufgaben und Wiedervorlagen
+   Eine Aufgabe hat einen Text, ein Fälligkeitsdatum und (wenn man will)
+   einen Kontakt. Eine "Wiedervorlage" ist einfach eine Aufgabe mit Datum
+   und Kontakt, z. B. "Erika Musterfrau am Freitag anrufen".
+   Nutzt "daten", "speichern", "sicher", "neueId" und "kontaktName" aus den anderen Dateien.
+*/
+
+// In welche Gruppe gehört eine Aufgabe?
+function gruppeVon(a) {
+  if (a.erledigt) return 'erledigt';
+  if (!a.faellig) return 'ohne';
+  const heute = tagText(0);
+  if (a.faellig < heute) return 'ueberfaellig';
+  if (a.faellig === heute) return 'heute';
+  return 'spaeter';
+}
+
+// ---------- Kalender-Knopf ----------
+// Erzeugt eine kleine Termindatei (.ics). Die öffnet Google Kalender, Outlook
+// oder das iPhone und trägt den Termin ein. Keine Verbindung zu Google nötig.
+const KALENDER_UHRZEIT = '09:00';   // Uhrzeit des Termins (hier änderbar)
+const KALENDER_DAUER_MIN = 30;      // Dauer in Minuten
+
+function icsText(text) {
+  // Sonderzeichen so schreiben, wie es das Kalender-Format verlangt
+  return String(text ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+
+function kalenderDatei(a) {
+  const k = daten.kontakte.find(x => x.id === a.kontaktId);
+  const [std, min] = KALENDER_UHRZEIT.split(':').map(Number);
+  const [j, m, t] = a.faellig.split('-').map(Number);
+  const start = new Date(j, m - 1, t, std, min);
+  const ende = new Date(start.getTime() + KALENDER_DAUER_MIN * 60000);
+  const zwei = n => String(n).padStart(2, '0');
+  const ortszeit = d => `${d.getFullYear()}${zwei(d.getMonth() + 1)}${zwei(d.getDate())}T${zwei(d.getHours())}${zwei(d.getMinutes())}00`;
+  const jetztUtc = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+
+  const beschreibung = k ? [
+    k.name + (k.firma ? ' · ' + k.firma : ''),
+    k.telefon ? 'Telefon: ' + k.telefon : '',
+    k.email ? 'E-Mail: ' + k.email : '',
+  ].filter(Boolean).join('\n') : '';
+
+  const zeilen = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kleines CRM//DE', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${a.id}@kleines-crm`,
+    `DTSTAMP:${jetztUtc}`,
+    `DTSTART:${ortszeit(start)}`,
+    `DTEND:${ortszeit(ende)}`,
+    `SUMMARY:${icsText(a.text + (k ? ' – ' + k.name : ''))}`,
+    beschreibung ? `DESCRIPTION:${icsText(beschreibung)}` : '',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT15M', `DESCRIPTION:${icsText(a.text)}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR',
+  ].filter(Boolean);
+
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([zeilen.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));
+  const dateiname = (a.text + (k ? ' ' + k.name : '')).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 50);
+  link.download = `termin-${dateiname || 'crm'}.ics`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+const GRUPPEN = [
+  { id: 'ueberfaellig', name: 'Überfällig' },
+  { id: 'heute',        name: 'Heute' },
+  { id: 'spaeter',      name: 'Demnächst' },
+  { id: 'ohne',         name: 'Ohne Datum' },
+  { id: 'erledigt',     name: 'Erledigt' },
+];
+
+// Eine Zeile in der Liste. "mitKontakt" = Kontaktname anzeigen?
+function aufgabeHtml(a, mitKontakt = true) {
+  const gruppe = gruppeVon(a);
+  const unten = [
+    a.faellig ? datumKurz(a.faellig) : '',
+    mitKontakt ? kontaktName(a.kontaktId) : '',
+  ].filter(Boolean).join(' · ');
+  return `
+    <div class="aufgabe ${gruppe}${a.erledigt ? ' erledigt' : ''}" data-id="${a.id}">
+      <input type="checkbox" ${a.erledigt ? 'checked' : ''} title="Erledigt">
+      <div class="inhalt">
+        <div class="text">${sicher(a.text)}</div>
+        ${unten ? `<div class="klein">${sicher(unten)}</div>` : ''}
+      </div>
+      ${a.faellig && !a.erledigt ? '<button class="kalender" title="In Kalender eintragen (Google, Outlook, iPhone)">📅</button>' : ''}
+      <button class="weg" title="Aufgabe löschen">✕</button>
+    </div>`;
+}
+
+function sortiert(liste) {
+  // Erst nach Datum (ohne Datum ans Ende), dann nach Text
+  return [...liste].sort((a, b) =>
+    (a.faellig || '9999').localeCompare(b.faellig || '9999') || a.text.localeCompare(b.text, 'de'));
+}
+
+// Rote Zahl am Reiter: überfällig + heute
+function zeigeFaelligZahl() {
+  const anzahl = daten.aufgaben.filter(a => ['ueberfaellig', 'heute'].includes(gruppeVon(a))).length;
+  const zahl = document.getElementById('faellig-zahl');
+  zahl.textContent = anzahl;
+  zahl.hidden = anzahl === 0;
+}
+
+// ---------- Reiter "Aufgaben" ----------
+function zeigeAufgaben() {
+  // Kontakt-Auswahl im Formular auffüllen (Auswahl merken)
+  const auswahl = document.querySelector('#aufgabe-form select[name="kontaktId"]');
+  const vorher = auswahl.value;
+  auswahl.innerHTML = '<option value="">– kein Kontakt –</option>' +
+    [...daten.kontakte].sort((a, b) => a.name.localeCompare(b.name, 'de'))
+      .map(k => `<option value="${k.id}">${sicher(kontaktName(k.id))}</option>`).join('');
+  auswahl.value = vorher;
+
+  const liste = document.getElementById('aufgabenliste');
+  if (!daten.aufgaben.length) {
+    liste.innerHTML = '<p class="hinweis">Noch keine Aufgaben.</p>';
+  } else {
+    liste.innerHTML = GRUPPEN.map(g => {
+      const drin = sortiert(daten.aufgaben.filter(a => gruppeVon(a) === g.id));
+      if (!drin.length) return '';
+      return `<h3 class="gruppe ${g.id}">${g.name} (${drin.length})</h3>` + drin.map(a => aufgabeHtml(a)).join('');
+    }).join('');
+  }
+  zeigeFaelligZahl();
+}
+
+document.getElementById('aufgabe-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const text = f.text.value.trim();
+  if (!text) return;
+  daten.aufgaben.push({ id: neueId(), text, faellig: f.faellig.value, kontaktId: f.kontaktId.value, erledigt: false });
+  speichern();
+  f.text.value = '';
+  f.faellig.value = '';
+  zeigeAufgaben();
+  f.text.focus();
+});
+
+// Abhaken und Löschen funktioniert überall gleich (Reiter und Kontakt-Details)
+document.addEventListener('click', e => {
+  const zeile = e.target.closest('.aufgabe');
+  if (!zeile) return;
+  const a = daten.aufgaben.find(x => x.id === zeile.dataset.id);
+  if (!a) return;
+
+  if (e.target.matches('input[type="checkbox"]')) {
+    a.erledigt = e.target.checked;
+  } else if (e.target.matches('.kalender')) {
+    kalenderDatei(a);
+    return;   // ändert nichts an den Daten
+  } else if (e.target.matches('.weg')) {
+    if (!confirm(`Aufgabe "${a.text}" löschen?`)) return;
+    daten.aufgaben = daten.aufgaben.filter(x => x.id !== a.id);
+  } else {
+    return;
+  }
+  speichern();
+  zeigeAufgaben();
+  const k = daten.kontakte.find(x => x.id === aktiveId);
+  if (k) zeigeKontaktAufgaben(k);
+});
+
+// ---------- Wiedervorlagen direkt beim Kontakt ----------
+function zeigeKontaktAufgaben(k) {
+  const bereich = document.getElementById('kontakt-aufgaben');
+  if (!bereich) return;
+  const offen = sortiert(daten.aufgaben.filter(a => a.kontaktId === k.id && !a.erledigt));
+
+  bereich.innerHTML = `
+    <h3>Wiedervorlagen</h3>
+    <form id="wiedervorlage-form" class="wiedervorlage-neu">
+      <input name="text" required placeholder="z. B. Nachfragen wegen Angebot">
+      <input name="faellig" type="date" required value="${tagText(7)}" title="Wann?">
+      <button class="knopf" type="submit">Vormerken</button>
+    </form>
+    ${offen.map(a => aufgabeHtml(a, false)).join('') || '<p class="hinweis">Nichts vorgemerkt.</p>'}`;
+
+  document.getElementById('wiedervorlage-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    daten.aufgaben.push({ id: neueId(), text: f.text.value.trim(), faellig: f.faellig.value, kontaktId: k.id, erledigt: false });
+    speichern();
+    zeigeKontaktAufgaben(k);
+    zeigeFaelligZahl();
+  });
+}
+
+zeigeAufgaben();
+
+</script>
+  <script>
+// ===== js/import.js =====
+/* Kleines CRM – Baustein 4: Import und Export (Excel über CSV-Dateien)
+   - Import: CSV-Datei lesen, Spalten den CRM-Feldern zuordnen, Kontakte anlegen
+   - Export: alle Kontakte als CSV, die Excel direkt richtig öffnet
+   Nutzt "daten", "speichern", "sicher", "neueId" und "allesNeuZeigen" aus crm.js.
+*/
+
+// Felder, in die importiert werden kann. "woerter" = typische Spaltenüberschriften,
+// damit die Zuordnung automatisch vorausgefüllt wird.
+const IMPORT_FELDER = [
+  { id: 'name',     name: 'Name (ganz)', woerter: ['name', 'kontakt', 'ansprechpartner', 'kunde'] },
+  { id: 'vorname',  name: 'Vorname',     woerter: ['vorname', 'first name', 'firstname'] },
+  { id: 'nachname', name: 'Nachname',    woerter: ['nachname', 'familienname', 'last name', 'lastname'] },
+  { id: 'firma',    name: 'Firma',       woerter: ['firma', 'unternehmen', 'betrieb', 'company'] },
+  { id: 'strasse',  name: 'Straße',      woerter: ['straße', 'strasse', 'str.', 'anschrift', 'street'] },
+  { id: 'plz',      name: 'PLZ',         woerter: ['plz', 'postleitzahl', 'zip'] },
+  { id: 'ort',      name: 'Ort',         woerter: ['ort', 'stadt', 'wohnort', 'city'] },
+  { id: 'telefon',  name: 'Telefon',     woerter: ['telefon', 'tel', 'handy', 'mobil', 'phone'] },
+  { id: 'email',    name: 'E-Mail',      woerter: ['e-mail', 'email', 'mail'] },
+  { id: 'kategorie', name: 'Kategorie',  woerter: ['kategorie', 'typ', 'art', 'gruppe'] },
+  { id: 'quelle',   name: 'Quelle (woher)', woerter: ['quelle', 'herkunft', 'woher', 'kanal'] },
+  { id: 'notiz',    name: 'Notiz',       woerter: ['notiz', 'bemerkung', 'kommentar', 'info'] },
+];
+
+let importZeilen = [];   // gelesene Tabelle: erste Zeile = Überschriften
+
+// ---------- CSV lesen ----------
+
+// Excel speichert CSV oft nicht als UTF-8. Erst UTF-8 versuchen, sonst Windows-Zeichensatz.
+async function dateiAlsText(datei) {
+  const bytes = await datei.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^﻿/, '');
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+// Zerlegt CSV-Text in Zeilen und Zellen. Versteht Anführungszeichen ("Müller; Söhne").
+function csvLesen(text) {
+  const ersteZeile = text.split(/\r?\n/)[0];
+  const zaehle = z => ersteZeile.split(z).length;
+  const trenner = [';', ',', '\t'].sort((a, b) => zaehle(b) - zaehle(a))[0];
+
+  const zeilen = [];
+  let zeile = [], zelle = '', inZitat = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inZitat) {
+      if (c === '"' && text[i + 1] === '"') { zelle += '"'; i++; }
+      else if (c === '"') inZitat = false;
+      else zelle += c;
+    } else if (c === '"') inZitat = true;
+    else if (c === trenner) { zeile.push(zelle); zelle = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      zeile.push(zelle); zeilen.push(zeile); zeile = []; zelle = '';
+    } else zelle += c;
+  }
+  if (zelle || zeile.length) { zeile.push(zelle); zeilen.push(zeile); }
+  return zeilen.filter(z => z.some(x => x.trim()));   // leere Zeilen weglassen
+}
+
+function feldErraten(ueberschrift) {
+  const u = ueberschrift.trim().toLowerCase();
+  // erst exakte Treffer, dann "enthält"
+  const genau = IMPORT_FELDER.find(f => f.woerter.includes(u));
+  if (genau) return genau.id;
+  const teil = IMPORT_FELDER.find(f => f.woerter.some(w => u.includes(w)));
+  return teil ? teil.id : '';
+}
+
+// ---------- Vorschau mit Zuordnung ----------
+function meldung(text, fehler = false) {
+  document.getElementById('import-vorschau').innerHTML =
+    `<p class="meldung${fehler ? ' fehler' : ''}">${sicher(text)}</p>`;
+}
+
+function zeigeVorschau() {
+  const [kopf, ...rest] = importZeilen;
+  const optionen = id => '<option value="">– nicht übernehmen –</option>' +
+    IMPORT_FELDER.map(f => `<option value="${f.id}"${f.id === id ? ' selected' : ''}>${f.name}</option>`).join('');
+
+  document.getElementById('import-vorschau').innerHTML = `
+    <p class="meldung">${rest.length} Zeilen gefunden. Bitte prüfen, welche Spalte wohin gehört.
+      (Die ersten 5 Zeilen werden als Vorschau gezeigt.)</p>
+    <div class="tabelle-rahmen">
+      <table class="vorschau">
+        <thead>
+          <tr>${kopf.map(u => `<th>${sicher(u)}</th>`).join('')}</tr>
+          <tr>${kopf.map((u, i) => `<th><select data-spalte="${i}">${optionen(feldErraten(u))}</select></th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          ${rest.slice(0, 5).map(z => `<tr>${kopf.map((_, i) => `<td>${sicher(z[i] ?? '')}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <label class="haekchen"><input type="checkbox" id="doppelte-weg" checked>
+      Kontakte überspringen, die es schon gibt (gleicher Name und gleiche Firma)</label>
+    <div class="zeile">
+      <button class="knopf" id="btn-uebernehmen">${rest.length} Kontakte übernehmen</button>
+      <button class="knopf leise" id="btn-import-abbrechen">Abbrechen</button>
+    </div>`;
+
+  document.getElementById('btn-uebernehmen').addEventListener('click', uebernehmen);
+  document.getElementById('btn-import-abbrechen').addEventListener('click', () => {
+    importZeilen = [];
+    document.getElementById('import-vorschau').innerHTML = '';
+  });
+}
+
+function uebernehmen() {
+  const zuordnung = {};   // Feld-ID -> Spaltennummer
+  document.querySelectorAll('#import-vorschau select').forEach(s => {
+    if (s.value) zuordnung[s.value] = Number(s.dataset.spalte);
+  });
+  const hatName = 'name' in zuordnung || 'vorname' in zuordnung || 'nachname' in zuordnung;
+  if (!hatName) {
+    alert('Bitte mindestens einer Spalte „Name“, „Vorname“ oder „Nachname“ zuordnen.');
+    return;
+  }
+
+  const doppelteWeg = document.getElementById('doppelte-weg').checked;
+  const schluessel = k => `${k.name}|${k.firma}`.toLowerCase();
+  const vorhanden = new Set(daten.kontakte.map(schluessel));
+  const wert = (zeile, feld) => (feld in zuordnung ? (zeile[zuordnung[feld]] ?? '') : '').trim();
+
+  let neu = 0, uebersprungen = 0, ohneName = 0;
+  importZeilen.slice(1).forEach(zeile => {
+    const name = wert(zeile, 'name') || [wert(zeile, 'vorname'), wert(zeile, 'nachname')].filter(Boolean).join(' ');
+    if (!name) { ohneName++; return; }
+    const k = {
+      id: neueId(), name,
+      firma: wert(zeile, 'firma'), strasse: wert(zeile, 'strasse'), plz: wert(zeile, 'plz'), ort: wert(zeile, 'ort'),
+      telefon: wert(zeile, 'telefon'), email: wert(zeile, 'email'),
+      // Kategorie nur übernehmen, wenn sie zur Auswahl passt (z. B. "kunde" → "Kunde")
+      kategorie: KATEGORIEN.find(x => x.toLowerCase() === wert(zeile, 'kategorie').toLowerCase()) || '',
+      quelle: wert(zeile, 'quelle'),
+      notizen: [],
+    };
+    if (doppelteWeg && vorhanden.has(schluessel(k))) { uebersprungen++; return; }
+    const notiz = wert(zeile, 'notiz');
+    if (notiz) k.notizen.push({ datum: new Date().toISOString(), text: notiz });
+    daten.kontakte.push(k);
+    vorhanden.add(schluessel(k));
+    neu++;
+  });
+
+  speichern();
+  importZeilen = [];
+  allesNeuZeigen();
+  meldung(`Fertig: ${neu} Kontakte übernommen` +
+    (uebersprungen ? `, ${uebersprungen} doppelte übersprungen` : '') +
+    (ohneName ? `, ${ohneName} Zeilen ohne Namen ausgelassen` : '') + '.');
+}
+
+document.getElementById('csv-datei').addEventListener('change', async e => {
+  const datei = e.target.files[0];
+  e.target.value = '';
+  if (!datei) return;
+  if (/\.xlsx?$/i.test(datei.name)) {
+    meldung('Das ist eine Excel-Datei. Bitte in Excel zuerst als „CSV (Trennzeichen-getrennt)“ speichern.', true);
+    return;
+  }
+  importZeilen = csvLesen(await dateiAlsText(datei));
+  if (importZeilen.length < 2) {
+    meldung('In dieser Datei wurden keine Kontakte gefunden. Die erste Zeile muss die Überschriften enthalten.', true);
+    return;
+  }
+  zeigeVorschau();
+});
+
+// ---------- Export ----------
+function csvZelle(wert) {
+  const t = String(wert ?? '');
+  return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+}
+
+// Semikolon + unsichtbares Startzeichen (BOM): so öffnet deutsches Excel Umlaute richtig
+function csvHerunterladen(dateiname, zeilen) {
+  const text = '﻿' + zeilen.map(z => z.map(csvZelle).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  a.download = dateiname;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+const EXPORT_KOPF = ['Name', 'Firma', 'Straße', 'PLZ', 'Ort', 'Telefon', 'E-Mail', 'Kategorie', 'Quelle', 'Notiz'];
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  if (!daten.kontakte.length) { alert('Es gibt noch keine Kontakte.'); return; }
+  const zeilen = [...daten.kontakte]
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    .map(k => [k.name, k.firma, k.strasse, k.plz, k.ort, k.telefon, k.email, k.kategorie, k.quelle, (k.notizen || []).at(-1)?.text || '']);
+  csvHerunterladen(`kontakte-${tagText(0)}.csv`, [EXPORT_KOPF, ...zeilen]);
+});
+
+document.getElementById('btn-vorlage').addEventListener('click', () => {
+  csvHerunterladen('kontakte-vorlage.csv', [EXPORT_KOPF, ['Erika Musterfrau', 'Blumen Musterfrau', 'Musterweg 1', '12345', 'Musterstadt', '0123 456780', 'erika@beispiel.de', 'Kunde', 'Empfehlung', 'Beispielzeile, bitte überschreiben']]);
+});
+
+</script>
+  <script>
+// ===== js/dokumente.js =====
+/* Kleines CRM – Dokumente: PDFs (Angebote, Rechnungen …) beim Kontakt ablegen
+   - Die Angaben (Name, Art, Datum) stehen wie alles andere in "daten.dokumente".
+   - Die Dateien selbst sind zu groß für den normalen Speicher. Sie liegen darum
+     im großen Datei-Speicher des Browsers (IndexedDB).
+   - Achtung: Das ist eine Kopie fürs Nachschlagen. Rechnungen weiter ordentlich
+     aufbewahren (Buchhaltung / Finanzamt).
+*/
+
+const DOKUMENT_ARTEN = ['Angebot', 'Rechnung', 'Auftrag', 'Vertrag', 'Sonstiges'];
+const MAX_GROESSE_MB = 20;
+
+// ---------- Datei-Speicher (IndexedDB) ----------
+let dbVersprechen = null;
+
+function dateiDb() {
+  if (!dbVersprechen) {
+    dbVersprechen = new Promise((ok, fehler) => {
+      const anfrage = indexedDB.open(SPEICHER + '-dateien', 1);
+      anfrage.onupgradeneeded = () => anfrage.result.createObjectStore('dateien');
+      anfrage.onsuccess = () => ok(anfrage.result);
+      anfrage.onerror = () => fehler(anfrage.error);
+    });
+  }
+  return dbVersprechen;
+}
+
+// Kleine Hilfe: eine Aktion im Datei-Speicher ausführen und auf das Ergebnis warten
+async function dateiAktion(modus, aktion) {
+  const db = await dateiDb();
+  return new Promise((ok, fehler) => {
+    const tx = db.transaction('dateien', modus);
+    const anfrage = aktion(tx.objectStore('dateien'));
+    tx.oncomplete = () => ok(anfrage?.result);
+    tx.onerror = () => fehler(tx.error);
+  });
+}
+
+const dateiHolen    = id => dateiAktion('readonly',  s => s.get(id));
+const dateiAblegen  = (id, blob) => dateiAktion('readwrite', s => s.put(blob, id));
+const dateiEntfernen = id => dateiAktion('readwrite', s => s.delete(id));
+
+function groesseText(bytes) {
+  return bytes > 1048576 ? (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+// ---------- Dokumente hinzufügen, öffnen, löschen ----------
+async function dokumenteHinzufuegen(k, dateien, art) {
+  let abgelehnt = [];
+  for (const datei of dateien) {
+    if (datei.type !== 'application/pdf' && !/\.pdf$/i.test(datei.name)) { abgelehnt.push(`${datei.name} (kein PDF)`); continue; }
+    if (datei.size > MAX_GROESSE_MB * 1048576) { abgelehnt.push(`${datei.name} (größer als ${MAX_GROESSE_MB} MB)`); continue; }
+    const id = neueId();
+    try {
+      await dateiAblegen(id, datei);
+    } catch {
+      abgelehnt.push(`${datei.name} (Speicher voll?)`);
+      continue;
+    }
+    daten.dokumente.push({ id, kontaktId: k.id, name: datei.name, art, datum: new Date().toISOString(), groesse: datei.size });
+  }
+  speichern();
+  zeigeKontaktDokumente(k);
+  if (abgelehnt.length) alert('Nicht übernommen:\n' + abgelehnt.join('\n'));
+}
+
+async function dokumentOeffnen(id) {
+  const blob = await dateiHolen(id);
+  if (!blob) { alert('Die Datei wurde nicht gefunden. Vielleicht wurde der Browser-Speicher geleert?'); return; }
+  const pdf = new Blob([blob], { type: 'application/pdf' });
+  window.open(URL.createObjectURL(pdf), '_blank');
+}
+
+async function dokumentLoeschen(id) {
+  await dateiEntfernen(id);
+  daten.dokumente = daten.dokumente.filter(d => d.id !== id);
+  speichern();
+}
+
+// Wird aufgerufen, wenn ein ganzer Kontakt gelöscht wird
+async function dokumenteVonKontaktLoeschen(kontaktId) {
+  for (const d of daten.dokumente.filter(x => x.kontaktId === kontaktId)) await dokumentLoeschen(d.id);
+}
+
+// ---------- Bereich "Dokumente" beim Kontakt ----------
+function zeigeKontaktDokumente(k) {
+  const bereich = document.getElementById('kontakt-dokumente');
+  if (!bereich) return;
+  const liste = daten.dokumente.filter(d => d.kontaktId === k.id).sort((a, b) => b.datum.localeCompare(a.datum));
+
+  bereich.innerHTML = `
+    <h3>Dokumente</h3>
+    <div class="ablage" id="ablage">
+      <span>📄 PDF hier hineinziehen oder</span>
+      <label class="knopf leise">Datei auswählen<input type="file" accept="application/pdf,.pdf" multiple hidden id="dok-datei"></label>
+      <span>als</span>
+      <select id="dok-art">${DOKUMENT_ARTEN.map(a => `<option>${a}</option>`).join('')}</select>
+    </div>
+    ${liste.map(d => `
+      <div class="dokument" data-id="${d.id}">
+        <span class="marke ${d.art.toLowerCase()}">${sicher(d.art)}</span>
+        <div class="inhalt">
+          <div class="name">${sicher(d.name)}</div>
+          <div class="klein">${datumText(d.datum)} · ${groesseText(d.groesse)}</div>
+        </div>
+        <button class="knopf leise" data-aktion="oeffnen">Öffnen</button>
+        <button class="weg" data-aktion="loeschen" title="Dokument löschen">✕</button>
+      </div>`).join('') || '<p class="hinweis">Noch keine Dokumente.</p>'}`;
+
+  const ablage = document.getElementById('ablage');
+  const art = () => document.getElementById('dok-art').value;
+
+  document.getElementById('dok-datei').addEventListener('change', e => {
+    dokumenteHinzufuegen(k, [...e.target.files], art());
+  });
+  ablage.addEventListener('dragover', e => { e.preventDefault(); ablage.classList.add('drueber'); });
+  ablage.addEventListener('dragleave', () => ablage.classList.remove('drueber'));
+  ablage.addEventListener('drop', e => {
+    e.preventDefault();
+    ablage.classList.remove('drueber');
+    dokumenteHinzufuegen(k, [...e.dataTransfer.files], art());
+  });
+
+  bereich.querySelectorAll('.dokument').forEach(zeile => {
+    const d = daten.dokumente.find(x => x.id === zeile.dataset.id);
+    zeile.querySelector('[data-aktion="oeffnen"]').addEventListener('click', () => dokumentOeffnen(d.id));
+    zeile.querySelector('[data-aktion="loeschen"]').addEventListener('click', async () => {
+      if (!confirm(`"${d.name}" löschen?`)) return;
+      await dokumentLoeschen(d.id);
+      zeigeKontaktDokumente(k);
+    });
+  });
+}
+
+// Wenn eine Datei versehentlich neben das Ablage-Feld fällt: nicht im Browser öffnen
+window.addEventListener('dragover', e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+
+// ---------- Sicherung: PDFs mit einpacken und wiederherstellen ----------
+function blobAlsText(blob) {
+  return new Promise(ok => {
+    const leser = new FileReader();
+    leser.onload = () => ok(leser.result);   // "data:application/pdf;base64,…"
+    leser.readAsDataURL(blob);
+  });
+}
+
+async function dateienFuerSicherung() {
+  const ergebnis = {};
+  for (const d of daten.dokumente) {
+    const blob = await dateiHolen(d.id);
+    if (blob) ergebnis[d.id] = await blobAlsText(blob);
+  }
+  return ergebnis;
+}
+
+async function dateienAusSicherung(dateien) {
+  await dateiAktion('readwrite', s => s.clear());
+  for (const [id, text] of Object.entries(dateien)) {
+    const blob = await (await fetch(text)).blob();
+    await dateiAblegen(id, blob);
+  }
+}
+
+</script>
+  <script>
+// ===== js/einstellungen.js =====
+/* Kleines CRM – Einstellungen: Name, Logo und Farbe des Betriebs
+   Ablauf beim Kunden: Visitenkarte oder Logo hochladen → das CRM zeigt das Logo
+   oben links und übernimmt automatisch die Farbe daraus. Fertig.
+   Alles wird in "daten.einstellungen" gespeichert (und kommt mit in die Sicherung).
+*/
+
+const STANDARD_FARBE = '#2f6f8f';
+
+// ---------- Farben umrechnen ----------
+const hexZuRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const rgbZuHex = rgb => '#' + rgb.map(x => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+
+// Helligkeit nach WCAG (für "Ist weiße Schrift darauf gut lesbar?")
+function leuchtkraft([r, g, b]) {
+  const k = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * k(r) + 0.7152 * k(g) + 0.0722 * k(b);
+}
+
+// Dunkelt eine Farbe so weit ab, bis weiße Schrift gut lesbar ist (Kontrast mind. 4,5 : 1)
+function lesbarMachen(hex) {
+  let rgb = hexZuRgb(hex);
+  for (let i = 0; i < 30 && 1.05 / (leuchtkraft(rgb) + 0.05) < 4.5; i++) rgb = rgb.map(c => c * 0.92);
+  return rgbZuHex(rgb);
+}
+
+// Sehr helle Variante für Hintergründe (12 % Farbe, 88 % Weiß)
+const hellVariante = hex => rgbZuHex(hexZuRgb(hex).map(c => c * 0.12 + 255 * 0.88));
+
+// ---------- Farben aus einem Bild holen ----------
+// Zählt die Pixel nach Farbgruppen. Weiß, Schwarz und Grau werden übersprungen,
+// weil sie bei Visitenkarten fast immer nur Hintergrund oder Schrift sind.
+function farbenAusBild(bild) {
+  const groesse = 120;
+  const faktor = Math.min(1, groesse / Math.max(bild.width, bild.height));
+  const leinwand = document.createElement('canvas');
+  leinwand.width = Math.max(1, Math.round(bild.width * faktor));
+  leinwand.height = Math.max(1, Math.round(bild.height * faktor));
+  const stift = leinwand.getContext('2d');
+  stift.drawImage(bild, 0, 0, leinwand.width, leinwand.height);
+  const px = stift.getImageData(0, 0, leinwand.width, leinwand.height).data;
+
+  const gruppen = new Map();
+  for (let i = 0; i < px.length; i += 4) {
+    const [r, g, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]];
+    if (a < 128) continue;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const hell = (max + min) / 510;
+    const saettigung = max === min ? 0 : (max - min) / (255 - Math.abs(max + min - 255));
+    if (saettigung < 0.25 || hell > 0.92 || hell < 0.1) continue;
+    const schluessel = `${r >> 5},${g >> 5},${b >> 5}`;
+    const gr = gruppen.get(schluessel) || { n: 0, r: 0, g: 0, b: 0 };
+    gr.n++; gr.r += r; gr.g += g; gr.b += b;
+    gruppen.set(schluessel, gr);
+  }
+
+  const farben = [];
+  [...gruppen.values()].sort((x, y) => y.n - x.n).forEach(gr => {
+    const rgb = [gr.r / gr.n, gr.g / gr.n, gr.b / gr.n];
+    const zuAehnlich = farben.some(f => Math.hypot(...f.map((c, i) => c - rgb[i])) < 70);
+    if (!zuAehnlich && farben.length < 5) farben.push(rgb);
+  });
+  return farben.map(rgbZuHex);
+}
+
+// Bild verkleinern, damit es wenig Speicher braucht (max. 400 Pixel breit)
+function bildVerkleinern(bild, typ) {
+  const faktor = Math.min(1, 400 / bild.width);
+  const leinwand = document.createElement('canvas');
+  leinwand.width = Math.round(bild.width * faktor);
+  leinwand.height = Math.round(bild.height * faktor);
+  leinwand.getContext('2d').drawImage(bild, 0, 0, leinwand.width, leinwand.height);
+  return typ === 'image/png' ? leinwand.toDataURL('image/png') : leinwand.toDataURL('image/jpeg', 0.85);
+}
+
+function bildLaden(datei) {
+  return new Promise((ok, fehler) => {
+    const bild = new Image();
+    bild.onload = () => { URL.revokeObjectURL(bild.src); ok(bild); };
+    bild.onerror = fehler;
+    bild.src = URL.createObjectURL(datei);
+  });
+}
+
+// ---------- Einstellungen auf die Seite anwenden ----------
+function einstellungenAnwenden() {
+  const e = daten.einstellungen || {};
+  const name = e.name || CRM_NAME;
+  document.getElementById('crm-name').textContent = name;
+  document.title = name;
+
+  const logo = document.getElementById('crm-logo');
+  logo.hidden = !e.logo;
+  if (e.logo) logo.src = e.logo;
+
+  const wurzel = document.documentElement.style;
+  if (e.farbe) {
+    wurzel.setProperty('--haupt', e.farbe);
+    wurzel.setProperty('--haupt-hell', hellVariante(e.farbe));
+  } else {
+    wurzel.removeProperty('--haupt');
+    wurzel.removeProperty('--haupt-hell');
+  }
+}
+
+// ---------- Fenster "Einstellungen" ----------
+const eDialog = document.getElementById('einstellungen-dialog');
+const eForm = document.getElementById('einstellungen-form');
+let entwurf = {};   // Änderungen, die erst mit "Übernehmen" gespeichert werden
+
+function vorschauZeigen() {
+  const farbe = eForm.farbe.value;
+  const vorschau = document.getElementById('farb-vorschau');
+  vorschau.style.background = farbe;
+  const ablage = document.getElementById('karten-ablage');
+  const altesBild = ablage.querySelector('img');
+  if (altesBild) altesBild.remove();
+  if (entwurf.logo) {
+    const img = document.createElement('img');
+    img.src = entwurf.logo;
+    img.alt = 'Vorschau';
+    ablage.prepend(img);
+  }
+}
+
+function vorschlaegeZeigen(farben) {
+  const feld = document.getElementById('farb-vorschlaege');
+  feld.innerHTML = farben.length
+    ? 'Farben aus dem Bild: ' + farben.map(f => `<button type="button" style="background:${f}" data-farbe="${f}" title="${f}"></button>`).join('')
+    : (entwurf.logo ? 'Im Bild wurde keine kräftige Farbe gefunden. Bitte oben eine Farbe auswählen.' : '');
+}
+
+async function karteUebernehmen(datei) {
+  if (!datei || !datei.type.startsWith('image/')) {
+    alert('Bitte ein Bild auswählen (z. B. JPG oder PNG). Eine PDF-Visitenkarte vorher als Bild speichern oder fotografieren.');
+    return;
+  }
+  try {
+    const bild = await bildLaden(datei);
+    entwurf.logo = bildVerkleinern(bild, datei.type);
+    const farben = farbenAusBild(bild).map(lesbarMachen);
+    if (farben.length) eForm.farbe.value = farben[0];
+    vorschlaegeZeigen(farben);
+    vorschauZeigen();
+  } catch {
+    alert('Das Bild konnte nicht gelesen werden.');
+  }
+}
+
+document.getElementById('btn-einstellungen').addEventListener('click', () => {
+  entwurf = { ...daten.einstellungen };
+  eForm.name.value = entwurf.name || '';
+  eForm.farbe.value = entwurf.farbe || STANDARD_FARBE;
+  vorschlaegeZeigen([]);
+  vorschauZeigen();
+  eDialog.showModal();
+});
+
+document.getElementById('karten-datei').addEventListener('change', e => {
+  karteUebernehmen(e.target.files[0]);
+  e.target.value = '';
+});
+
+const kartenAblage = document.getElementById('karten-ablage');
+kartenAblage.addEventListener('dragover', e => { e.preventDefault(); kartenAblage.classList.add('drueber'); });
+kartenAblage.addEventListener('dragleave', () => kartenAblage.classList.remove('drueber'));
+kartenAblage.addEventListener('drop', e => {
+  e.preventDefault();
+  kartenAblage.classList.remove('drueber');
+  karteUebernehmen(e.dataTransfer.files[0]);
+});
+
+document.getElementById('farb-vorschlaege').addEventListener('click', e => {
+  if (!e.target.dataset.farbe) return;
+  eForm.farbe.value = e.target.dataset.farbe;
+  vorschauZeigen();
+});
+
+eForm.farbe.addEventListener('input', vorschauZeigen);
+
+eDialog.addEventListener('close', () => {
+  const aktion = eDialog.returnValue;
+  eDialog.returnValue = '';
+
+  if (aktion === 'speichern') {
+    daten.einstellungen = {
+      ...entwurf,
+      name: eForm.name.value.trim(),
+      // Selbst gewählte Farben werden auch lesbar gemacht (weiße Schrift auf Knöpfen)
+      farbe: eForm.farbe.value === STANDARD_FARBE && !entwurf.farbe ? '' : lesbarMachen(eForm.farbe.value),
+    };
+    speichern();
+  }
+  if (aktion === 'zuruecksetzen' && confirm('Name, Logo und Farbe auf den Anfangszustand zurücksetzen?')) {
+    daten.einstellungen = {};
+    speichern();
+  }
+  einstellungenAnwenden();
+});
+
+einstellungenAnwenden();
+
+</script>
+  <script>
+// ===== js/datenschutz.js =====
+/* Kleines CRM – Datenschutz (DSGVO) mit einem Klick
+   Jede Person hat das Recht zu erfahren, welche Daten über sie gespeichert sind
+   (Auskunft, Art. 15 DSGVO), und kann verlangen, dass sie gelöscht werden
+   (Löschung, Art. 17 DSGVO). Beides geht hier mit einem Klick.
+*/
+
+// ---------- Bereich beim Kontakt ----------
+function zeigeKontaktDatenschutz(k) {
+  const bereich = document.getElementById('kontakt-datenschutz');
+  if (!bereich) return;
+  bereich.innerHTML = `
+    <h3>🔒 Datenschutz</h3>
+    <div class="datenschutz-kasten">
+      <p><strong>Auskunft mit einem Klick:</strong> Fragt diese Person, welche Daten über sie gespeichert sind,
+        erstellt der Knopf eine übersichtliche Seite mit <em>allen</em> Angaben: Kontaktdaten, Notizen, Aufgaben,
+        Verkaufschancen und Dokumente. Die Seite kann ausgedruckt oder als PDF gespeichert werden.</p>
+      <p><strong>Löschen mit einem Klick:</strong> Möchte die Person gelöscht werden, entfernt der Knopf den Kontakt
+        mit allen Notizen, Aufgaben und Dokumenten. Bei Verkaufschancen bleibt nur der Betrag für die Statistik,
+        die Verbindung zur Person wird entfernt.</p>
+      <p class="klein-text">Alle Daten liegen nur auf diesem Computer. Es wird nichts ins Internet geschickt.
+        Ausnahme: „Auf Karte zeigen“ öffnet Google Maps mit der Adresse, aber nur, wenn man darauf klickt.</p>
+      <div class="zeile">
+        <button class="knopf" type="button" id="btn-auskunft">📄 Datenauskunft erstellen</button>
+        <button class="knopf gefahr" type="button" id="btn-komplett-loeschen">🗑️ Person komplett löschen</button>
+      </div>
+    </div>`;
+
+  document.getElementById('btn-auskunft').addEventListener('click', () => datenauskunft(k));
+  document.getElementById('btn-komplett-loeschen').addEventListener('click', () => kontaktKomplettLoeschen(k));
+}
+
+// ---------- Auskunft ----------
+function datenauskunftHtml(k) {
+  const betrieb = daten.einstellungen?.name || CRM_NAME;
+  const zeile = (titel, wert) => wert ? `<tr><th>${titel}</th><td>${sicher(wert)}</td></tr>` : '';
+  const abschnitt = (titel, eintraege) => `<h2>${titel}</h2>` +
+    (eintraege.length ? '<ul>' + eintraege.map(e => `<li>${e}</li>`).join('') + '</ul>' : '<p class="leer">Keine Einträge.</p>');
+
+  const notizen = (k.notizen || []).map(n => `${datumText(n.datum)}: ${sicher(n.text)}`);
+  const aufgaben = daten.aufgaben.filter(a => a.kontaktId === k.id)
+    .map(a => `${sicher(a.text)}${a.faellig ? ' (fällig ' + datumKurz(a.faellig) + ')' : ''}${a.erledigt ? ' – erledigt' : ''}`);
+  const chancen = daten.chancen.filter(c => c.kontaktId === k.id)
+    .map(c => `${sicher(c.titel)}: ${euro(c.wert)}, Stufe „${sicher(STUFEN.find(s => s.id === c.stufe)?.name || c.stufe)}“` +
+      (c.gewonnenAm ? `, gewonnen am ${datumKurz(c.gewonnenAm)}` : ''));
+  const dokumente = daten.dokumente.filter(d => d.kontaktId === k.id)
+    .map(d => `${sicher(d.art)}: ${sicher(d.name)} (gespeichert am ${datumText(d.datum)})`);
+
+  return `<!DOCTYPE html>
+<!-- Kleines CRM als Einzeldatei, erstellt am 15.12.2026 11:02 aus index.html, css/ und js/. Nicht direkt bearbeiten: Änderungen in den Einzeldateien machen und einzeldatei-bauen.ps1 erneut ausführen. -->
+<html lang="de"><head><meta charset="UTF-8"><title>Datenauskunft ${sicher(k.name)}</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 20px; color: #222; line-height: 1.5; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; margin-top: 26px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+  table { border-collapse: collapse; } th, td { text-align: left; padding: 4px 16px 4px 0; vertical-align: top; }
+  th { color: #555; font-weight: 600; } .leer { color: #777; } .klein { color: #555; font-size: 0.9rem; }
+  button { font: inherit; padding: 8px 16px; margin-top: 20px; cursor: pointer; }
+  @media print { button { display: none; } }
+</style></head><body>
+  <h1>Auskunft über gespeicherte Daten</h1>
+  <p class="klein">nach Art. 15 DSGVO · erstellt am ${new Date().toLocaleDateString('de-DE')} · von ${sicher(betrieb)}</p>
+  <p>Über <strong>${sicher(k.name)}</strong> sind folgende Daten gespeichert:</p>
+  <h2>Kontaktdaten</h2>
+  <table>
+    ${zeile('Name', k.name)}${zeile('Firma', k.firma)}${zeile('Straße', k.strasse)}
+    ${zeile('PLZ / Ort', [k.plz, k.ort].filter(Boolean).join(' '))}${zeile('Telefon', k.telefon)}
+    ${zeile('E-Mail', k.email)}${zeile('Kategorie', k.kategorie)}${zeile('Herkunft des Kontakts', k.quelle)}
+  </table>
+  ${abschnitt('Notizen', notizen)}
+  ${abschnitt('Aufgaben und Wiedervorlagen', aufgaben)}
+  ${abschnitt('Verkaufschancen und Aufträge', chancen)}
+  ${abschnitt('Gespeicherte Dokumente', dokumente)}
+  <h2>Wo werden die Daten gespeichert?</h2>
+  <p>Die Daten werden ausschließlich lokal auf dem Computer von ${sicher(betrieb)} gespeichert
+     und nicht an Dritte weitergegeben. Sie können jederzeit die Löschung verlangen.</p>
+  <button onclick="window.print()">Drucken / als PDF speichern</button>
+</body></html>`;
+}
+
+function datenauskunft(k) {
+  const blob = new Blob([datenauskunftHtml(k)], { type: 'text/html;charset=utf-8' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+// ---------- Komplett löschen ----------
+async function kontaktKomplettLoeschen(k) {
+  const aufgaben = daten.aufgaben.filter(a => a.kontaktId === k.id).length;
+  const dokumente = daten.dokumente.filter(d => d.kontaktId === k.id).length;
+  const chancen = daten.chancen.filter(c => c.kontaktId === k.id).length;
+  const teile = [
+    'Kontaktdaten und Notizen',
+    aufgaben ? `${aufgaben} Aufgabe(n)` : '',
+    dokumente ? `${dokumente} Dokument(e)` : '',
+  ].filter(Boolean).join(', ');
+  const chancenText = chancen ? `\nBei ${chancen} Verkaufschance(n) wird die Verbindung zur Person entfernt (der Betrag bleibt für die Statistik).` : '';
+
+  if (!confirm(`"${k.name}" komplett löschen?\n\nGelöscht werden: ${teile}.${chancenText}\n\nDas kann nicht rückgängig gemacht werden.`)) return;
+
+  if (typeof dokumenteVonKontaktLoeschen === 'function') await dokumenteVonKontaktLoeschen(k.id);
+  daten.aufgaben = daten.aufgaben.filter(a => a.kontaktId !== k.id);
+  daten.chancen.forEach(c => { if (c.kontaktId === k.id) c.kontaktId = ''; });
+  daten.kontakte = daten.kontakte.filter(x => x.id !== k.id);
+  aktiveId = null;
+  speichern();
+  allesNeuZeigen();
+  alert(`"${k.name}" wurde komplett gelöscht.\n\nTipp: Ältere Sicherungsdateien enthalten die Person noch. Nach dem nächsten „Sicherung speichern“ alte Sicherungen löschen.`);
+}
+
+</script>
+  <script>
+// ===== js/sicherung.js =====
+/* Kleines CRM – Sicherungs-Erinnerung
+   Die Daten liegen nur im Browser. Wird der Browser-Speicher geleert oder geht
+   der Computer kaputt, sind sie weg. Darum erinnert das CRM ans Sichern:
+   Gibt es Änderungen, die seit mehr als ERINNERN_NACH_TAGEN Tagen nicht gesichert
+   wurden, erscheint oben ein gelber Hinweis.
+*/
+
+const ERINNERN_NACH_TAGEN = 7;   // nach wie vielen Tagen erinnern? (hier änderbar)
+
+// Diese drei Zeitpunkte liegen getrennt von den Daten im Browser
+const S_LETZTE = SPEICHER + '-letzte-sicherung';   // wann zuletzt gesichert
+const S_OFFEN  = SPEICHER + '-ungesichert-seit';   // erste Änderung nach der letzten Sicherung
+const S_PAUSE  = SPEICHER + '-erinnerung-pause';   // "Morgen erinnern" gedrückt bis …
+
+const TAG_MS = 86400000;
+
+function zeitpunkt(schluessel) {
+  const wert = Number(localStorage.getItem(schluessel));
+  return wert > 0 ? wert : null;
+}
+
+// Wird bei jedem Speichern aufgerufen (aus crm.js)
+function aenderungMerken() {
+  if (!zeitpunkt(S_OFFEN)) localStorage.setItem(S_OFFEN, Date.now());
+}
+
+// Wird nach "Sicherung speichern" und "Sicherung laden" aufgerufen
+function sicherungErledigt() {
+  localStorage.setItem(S_LETZTE, Date.now());
+  localStorage.removeItem(S_OFFEN);
+  localStorage.removeItem(S_PAUSE);
+  erinnerungPruefen();
+}
+
+function tageText(ms) {
+  const tage = Math.floor((Date.now() - ms) / TAG_MS);
+  return tage === 0 ? 'heute' : tage === 1 ? 'gestern' : `vor ${tage} Tagen`;
+}
+
+function erinnerungPruefen() {
+  const kasten = document.getElementById('sicherungs-erinnerung');
+  const offenSeit = zeitpunkt(S_OFFEN);
+  const letzte = zeitpunkt(S_LETZTE);
+  const pauseBis = zeitpunkt(S_PAUSE);
+  const hatDaten = daten.kontakte.length || daten.chancen.length || daten.aufgaben.length;
+
+  const zuLange = offenSeit && Date.now() - offenSeit > ERINNERN_NACH_TAGEN * TAG_MS;
+  const pausiert = pauseBis && Date.now() < pauseBis;
+
+  if (!hatDaten || !zuLange || pausiert) {
+    kasten.hidden = true;
+    return;
+  }
+
+  document.getElementById('erinnerung-text').innerHTML = letzte
+    ? `⚠️ <strong>Letzte Sicherung ${tageText(letzte)}.</strong> Seitdem gibt es Änderungen. Bitte jetzt sichern, damit nichts verloren geht.`
+    : `⚠️ <strong>Es wurde noch nie gesichert.</strong> Die Daten liegen nur in diesem Browser. Bitte jetzt eine Sicherung speichern.`;
+  kasten.hidden = false;
+}
+
+document.getElementById('btn-jetzt-sichern').addEventListener('click', () => {
+  document.getElementById('btn-sichern').click();   // derselbe Weg wie oben "Sicherung speichern"
+});
+
+document.getElementById('btn-spaeter').addEventListener('click', () => {
+  localStorage.setItem(S_PAUSE, Date.now() + TAG_MS);
+  erinnerungPruefen();
+});
+
+// ---------- Hinweis nach dem Sichern: Backup an einem zweiten Ort ----------
+function backupHinweisZeigen(dateiname) {
+  document.getElementById('hinweis-text').innerHTML =
+    `✅ <strong>Sicherung gespeichert:</strong> „${sicher(dateiname)}“ liegt jetzt im Ordner <em>Downloads</em>.<br>` +
+    `<strong>Tipp für ein echtes Backup:</strong> Kopiere die Datei zusätzlich an einen zweiten Ort, ` +
+    `z. B. auf einen USB-Stick oder in deine Cloud. Dann sind die Daten auch sicher, wenn der Computer kaputtgeht.`;
+  document.getElementById('sicherungs-hinweis').hidden = false;
+}
+
+document.getElementById('btn-hinweis-ok').addEventListener('click', () => {
+  document.getElementById('sicherungs-hinweis').hidden = true;
+});
+
+erinnerungPruefen();
+
+</script>
+  <script>
+// ===== js/assistent.js =====
+/* Kleines CRM – Assistent (ohne KI)
+   Beantwortet feste Fragen direkt aus den eigenen Daten.
+   Er erkennt Schlüsselwörter (z. B. "Verkäufe", "letzte Woche") und rechnet dann nach.
+   Nichts wird ins Internet geschickt, es entstehen keine Kosten.
+   Nutzt Daten und Hilfsfunktionen aus crm.js, pipeline.js und aufgaben.js.
+*/
+
+const VORSCHLAEGE = [
+  'Verkäufe letzte Woche',
+  'Was ist heute fällig?',
+  'Was ist offen?',
+  'Überblick',
+  'Hilfe',
+];
+
+// ---------- Zeitraum aus der Frage lesen ----------
+function zeitraum(frage) {
+  const tag = n => tagText(n);
+  const heute = new Date();
+  const wochentag = (heute.getDay() + 6) % 7;           // Montag = 0 … Sonntag = 6
+  const monatsAnfang = (versatz) => {
+    const d = new Date(heute.getFullYear(), heute.getMonth() + versatz, 1);
+    return Math.round((d - new Date(heute.getFullYear(), heute.getMonth(), heute.getDate())) / 86400000);
+  };
+
+  if (/vorgestern/.test(frage)) return { von: tag(-2), bis: tag(-2), name: 'vorgestern' };
+  if (/gestern/.test(frage))    return { von: tag(-1), bis: tag(-1), name: 'gestern' };
+  if (/heute/.test(frage))      return { von: tag(0),  bis: tag(0),  name: 'heute' };
+  if (/(letzte|letzten|vergangene|vergangenen|vorige|vorigen) woche/.test(frage))
+    return { von: tag(-wochentag - 7), bis: tag(-wochentag - 1), name: 'letzte Woche' };
+  if (/(diese|dieser|diesen) woche/.test(frage))
+    return { von: tag(-wochentag), bis: tag(0), name: 'diese Woche' };
+  if (/(letzte|letzten|vergangene|vergangenen|vorige|vorigen) monat/.test(frage))
+    return { von: tag(monatsAnfang(-1)), bis: tag(monatsAnfang(0) - 1), name: 'letzten Monat' };
+  if (/(diese|dieser|diesen) monat/.test(frage))
+    return { von: tag(monatsAnfang(0)), bis: tag(0), name: 'diesen Monat' };
+  if (/(letzte|letzten|vergangene|vergangenen|vorige|vorigen)s? jahr/.test(frage)) {
+    const j = heute.getFullYear() - 1;
+    return { von: `${j}-01-01`, bis: `${j}-12-31`, name: `im Jahr ${j}` };
+  }
+  if (/(dieses|diesem) jahr/.test(frage))
+    return { von: `${heute.getFullYear()}-01-01`, bis: tag(0), name: 'dieses Jahr' };
+  return null;
+}
+
+function liste(eintraege) {
+  return eintraege.length ? '<ul>' + eintraege.map(e => `<li>${e}</li>`).join('') + '</ul>' : '';
+}
+
+function chanceZeile(c) {
+  const wer = kontaktName(c.kontaktId);
+  return `${sicher(c.titel)}${wer ? ' (' + sicher(wer) + ')' : ''}: ${euro(c.wert)}`;
+}
+
+// ---------- Die einzelnen Antworten ----------
+function antwortVerkaeufe(frage) {
+  const z = zeitraum(frage);
+  const gewonnen = daten.chancen.filter(c => c.stufe === 'gewonnen' &&
+    (!z || (c.gewonnenAm && c.gewonnenAm >= z.von && c.gewonnenAm <= z.bis)));
+  const summe = gewonnen.reduce((s, c) => s + (Number(c.wert) || 0), 0);
+  const wann = z ? z.name : 'insgesamt';
+  if (!gewonnen.length) return `Keine Verkäufe ${wann}.`;
+  const zeitText = z && z.von !== z.bis ? ` (${datumKurz(z.von)} bis ${datumKurz(z.bis)})` : '';
+  return `${wann[0].toUpperCase() + wann.slice(1)}${zeitText}: <strong>${gewonnen.length} ${gewonnen.length === 1 ? 'Verkauf' : 'Verkäufe'}</strong>, zusammen <strong>${euro(summe)}</strong>.` +
+    liste(gewonnen.sort((a, b) => (a.gewonnenAm || '').localeCompare(b.gewonnenAm || '')).map(chanceZeile));
+}
+
+function antwortVerloren(frage) {
+  const verloren = daten.chancen.filter(c => c.stufe === 'verloren');
+  if (!verloren.length) return 'Keine verlorenen Chancen. 👍';
+  return `${verloren.length} verlorene ${verloren.length === 1 ? 'Chance' : 'Chancen'}:` + liste(verloren.map(chanceZeile));
+}
+
+function antwortFaellig() {
+  const faellig = sortiert(daten.aufgaben.filter(a => ['ueberfaellig', 'heute'].includes(gruppeVon(a))));
+  if (!faellig.length) return 'Heute ist nichts fällig. 🙂';
+  return `${faellig.length} ${faellig.length === 1 ? 'Aufgabe ist' : 'Aufgaben sind'} heute fällig oder überfällig:` +
+    liste(faellig.map(a => {
+      const wer = kontaktName(a.kontaktId);
+      const zuSpaet = gruppeVon(a) === 'ueberfaellig' ? ' <strong>(überfällig)</strong>' : '';
+      return `${sicher(a.text)}${wer ? ' – ' + sicher(wer) : ''}${zuSpaet}`;
+    }));
+}
+
+function antwortOffen() {
+  const offen = daten.chancen.filter(c => !['gewonnen', 'verloren'].includes(c.stufe));
+  if (!offen.length) return 'Gerade sind keine Chancen offen.';
+  const summe = offen.reduce((s, c) => s + (Number(c.wert) || 0), 0);
+  const proStufe = STUFEN.filter(s => !['gewonnen', 'verloren'].includes(s.id)).map(s => {
+    const drin = offen.filter(c => c.stufe === s.id);
+    return drin.length ? `${s.name}: ${drin.length} (${euro(drin.reduce((x, c) => x + (Number(c.wert) || 0), 0))})` : '';
+  }).filter(Boolean);
+  return `<strong>${offen.length} offene Chancen</strong> im Wert von <strong>${euro(summe)}</strong>.` + liste(proStufe);
+}
+
+function antwortUeberblick() {
+  return [
+    `👥 ${daten.kontakte.length} Kontakte`,
+    antwortOffen(),
+    antwortVerkaeufe('diesen monat'),
+    antwortFaellig(),
+  ].map(t => `<div style="margin-top:6px">${t}</div>`).join('');
+}
+
+function antwortHilfe() {
+  return 'Ich beantworte Fragen zu deinen eigenen Daten, zum Beispiel:' + liste([
+    'Wie viele Verkäufe hatte ich letzte Woche? <br><small>(auch: heute, gestern, diese Woche, diesen Monat, letzten Monat, dieses Jahr)</small>',
+    'Was ist heute fällig?',
+    'Was ist offen? / Was ist in der Pipeline?',
+    'Was habe ich verloren?',
+    'Wie viele Kontakte habe ich?',
+    'Telefon von Musterfrau <small>(oder einfach einen Namen / eine Firma eintippen)</small>',
+    'Überblick',
+  ]) + '<small>Ich bin keine KI: ich verstehe nur solche Fragen, dafür bleibt alles auf diesem Computer.</small>';
+}
+
+// Kontakt suchen: jedes längere Wort der Frage mit Name und Firma vergleichen
+const FUELLWOERTER = new Set(['telefon', 'nummer', 'telefonnummer', 'mail', 'e-mail', 'email', 'adresse',
+  'zeig', 'zeige', 'mir', 'von', 'wer', 'ist', 'den', 'die', 'das', 'der', 'kontakt', 'kunde', 'kundin',
+  'infos', 'info', 'über', 'ueber', 'bitte', 'was', 'weißt', 'du', 'zu', 'firma', 'wie', 'heißt']);
+
+function kontaktSuchen(frage) {
+  const woerter = frage.split(/[^\p{L}\p{N}-]+/u).filter(w => w.length >= 3 && !FUELLWOERTER.has(w));
+  if (!woerter.length) return [];
+  return daten.kontakte.filter(k => {
+    const text = `${k.name} ${k.firma}`.toLowerCase();
+    return woerter.some(w => text.includes(w));
+  });
+}
+
+function antwortKontakt(k) {
+  const letzteNotiz = (k.notizen || []).at(-1);
+  const offeneAufgaben = sortiert(daten.aufgaben.filter(a => a.kontaktId === k.id && !a.erledigt));
+  const chancen = daten.chancen.filter(c => c.kontaktId === k.id);
+  return `<strong>${sicher(k.name)}</strong>${k.firma ? ', ' + sicher(k.firma) : ''}${k.ort ? ', ' + sicher(k.ort) : ''}` +
+    liste([
+      k.telefon ? `📞 ${sicher(k.telefon)}` : '',
+      k.email ? `✉️ ${sicher(k.email)}` : '',
+      letzteNotiz ? `Letzte Notiz (${datumText(letzteNotiz.datum)}): ${sicher(letzteNotiz.text)}` : '',
+      ...offeneAufgaben.map(a => `Aufgabe: ${sicher(a.text)}${a.faellig ? ' (' + datumKurz(a.faellig) + ')' : ''}`),
+      ...chancen.map(c => `Chance: ${sicher(c.titel)}, ${euro(c.wert)}, ${sicher(STUFEN.find(s => s.id === c.stufe)?.name || '')}`),
+      ...daten.dokumente.filter(d => d.kontaktId === k.id).map(d => `📄 ${sicher(d.art)}: ${sicher(d.name)}`),
+    ].filter(Boolean));
+}
+
+// ---------- Frage verstehen ----------
+function antworte(roheFrage) {
+  const frage = roheFrage.toLowerCase().trim();
+  if (!frage) return antwortHilfe();
+
+  if (/hilfe|was kannst du|wie geht das|fragen/.test(frage)) return antwortHilfe();
+  if (/überblick|ueberblick|zusammenfass|übersicht|stand/.test(frage)) return antwortUeberblick();
+  if (/verkauf|verkäuf|verkauft|umsatz|gewonnen|abschl|eingenommen|verdient/.test(frage)) return antwortVerkaeufe(frage);
+  if (/verloren|abgesagt|absage/.test(frage)) return antwortVerloren(frage);
+  if (/fällig|faellig|aufgabe|zu tun|erledigen|wiedervorlage|anrufen/.test(frage)) return antwortFaellig();
+  if (/offen|pipeline|chance|angebot|im gespräch/.test(frage)) return antwortOffen();
+  if (/wie ?viele (kontakte|kunden|kundinnen)/.test(frage)) return `Du hast <strong>${daten.kontakte.length} Kontakte</strong>.`;
+
+  const treffer = kontaktSuchen(frage);
+  if (treffer.length === 1) return antwortKontakt(treffer[0]);
+  if (treffer.length > 1) {
+    return `Ich habe ${treffer.length} passende Kontakte gefunden:` +
+      liste(treffer.slice(0, 8).map(k => sicher(kontaktName(k.id)))) + 'Schreib den Namen etwas genauer.';
+  }
+
+  return 'Das verstehe ich leider nicht. 🙈 Tippe auf einen Vorschlag unten oder schreib „Hilfe“.';
+}
+
+// ---------- Fenster ----------
+const fenster = document.getElementById('assistent');
+const verlauf = document.getElementById('verlauf');
+
+function blase(html, wer) {
+  const div = document.createElement('div');
+  div.className = `blase ${wer}`;
+  div.innerHTML = html;
+  verlauf.appendChild(div);
+  verlauf.scrollTop = verlauf.scrollHeight;
+}
+
+function fragen(text) {
+  blase(sicher(text), 'ich');
+  blase(antworte(text), 'bot');
+}
+
+document.getElementById('vorschlaege').innerHTML =
+  VORSCHLAEGE.map(v => `<button type="button">${sicher(v)}</button>`).join('');
+document.getElementById('vorschlaege').addEventListener('click', e => {
+  if (e.target.matches('button')) fragen(e.target.textContent);
+});
+
+document.getElementById('frage-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const feld = e.target.frage;
+  if (!feld.value.trim()) return;
+  fragen(feld.value);
+  feld.value = '';
+});
+
+document.getElementById('assistent-auf').addEventListener('click', () => {
+  fenster.hidden = false;
+  document.getElementById('assistent-auf').hidden = true;
+  if (!verlauf.children.length) blase('Hallo! Ich beantworte Fragen zu deinen Kontakten, Verkäufen und Aufgaben. Tippe unten auf einen Vorschlag oder schreib deine Frage.', 'bot');
+  document.querySelector('#frage-form input').focus();
+});
+
+document.getElementById('assistent-zu').addEventListener('click', () => {
+  fenster.hidden = true;
+  document.getElementById('assistent-auf').hidden = false;
+});
+
+</script>
+</body>
+</html>
