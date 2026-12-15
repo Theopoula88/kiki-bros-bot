@@ -134,6 +134,18 @@
         "crm/vorschau-server.ps1"
       ],
       "port": 5193
+    },
+    {
+      "name": "finanzplaner-kiki",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "finanzplaner-kiki/vorschau-server.ps1"
+      ],
+      "port": 5194
     }
   ]
 }
