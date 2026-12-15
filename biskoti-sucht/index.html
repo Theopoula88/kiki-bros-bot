@@ -222,20 +222,26 @@ const BILDTEXTE = {
     { wer: 'Kiki', en: 'Yes, AI can lie, for example to trick or to harm. That is why you should always stay critical! 💙',
                    el: 'Ναι, η τεχνητή νοημοσύνη μπορεί να λέει ψέματα, για παράδειγμα για να εξαπατήσει ή να βλάψει. Γι’ αυτό να είσαι πάντα κριτικός! 💙' },
   ],
+  // Weihnachtsbild: Das Schild ist griechisch, darum Übersetzung auf Deutsch und Englisch
+  weihnachten: [
+    { schild: true, de: 'Frohe Weihnachten! ❤️', en: 'Merry Christmas! ❤️' },
+  ],
   'kiki-biskoti-comic': [
     { wer: 'Biskoti', en: 'Kiki, how do I use AI?', el: 'Kiki, πώς χρησιμοποιώ την τεχνητή νοημοσύνη;' },
     { wer: 'Kiki', en: 'Easy, Biskoti! You ask me a question, say what you need, and I help you with text, pictures or ideas!',
                    el: 'Πολύ απλό, Biskoti! Μου κάνεις μια ερώτηση, λες τι χρειάζεσαι και σε βοηθάω με κείμενο, εικόνες ή ιδέες!' },
   ],
 };
+const SCHILD = { de: 'Auf dem Schild steht:', en: 'The sign says:', el: 'Η πινακίδα γράφει:' };
 const SAGT = { de: (w) => `${w} sagt:`, en: (w) => `${w} says:`, el: (w) => `${w === 'Kiki' ? 'Η' : 'Ο'} ${w} λέει:` };
 
 function bildtextZeigen() {
   const el = $('bildtext');
   const bt = figurId && runde < 6 ? BILDTEXTE[FIGUR().bilder[runde]] : null;
-  if (!bt || !bt[0][sprache]) { el.hidden = true; return; }
+  if (!bt || !bt[0][sprache]) { el.hidden = true; return; }   // gibt es keine Übersetzung in dieser Sprache: nichts zeigen
   const [auf, zu] = sprache === 'el' ? ['«', '»'] : ['“', '”'];   // Anführungszeichen je Sprache
-  el.innerHTML = bt.map((z) => `<b>${SAGT[sprache](z.wer)}</b> ${auf}${z[sprache]}${zu}`).join('<br>');
+  const [auf2, zu2] = sprache === 'de' ? ['„', '“'] : [auf, zu];
+  el.innerHTML = bt.map((z) => `<b>${z.schild ? SCHILD[sprache] : SAGT[sprache](z.wer)}</b> ${auf2}${z[sprache]}${zu2}`).join('<br>');
   el.hidden = false;
 }
 
