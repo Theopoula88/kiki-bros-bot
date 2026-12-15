@@ -1,0 +1,266 @@
+/* Neutrales Design, damit jede Kundin / jeder Kunde es nutzen kann.
+   Die Hauptfarbe lässt sich hier oben an einer Stelle ändern. */
+:root {
+  --haupt: #2f6f8f;
+  --haupt-hell: #e6f0f5;
+  --text: #222;
+  --grau: #6b7280;
+  --linie: #dde2e6;
+  --hinter: #f6f7f9;
+  --rot: #b42318;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-size: 17px;
+  color: var(--text);
+  background: var(--hinter);
+  padding-bottom: 80px;   /* Platz, damit der Assistent-Knopf nichts verdeckt */
+}
+
+.kopf {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: center; justify-content: space-between;
+  padding: 14px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--linie);
+}
+.kopf h1 { margin: 0; font-size: 1.4rem; color: var(--haupt); }
+.untertitel { margin: 2px 0 0; color: var(--grau); font-size: 0.85rem; }
+.kopf-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.knopf {
+  font: inherit; font-size: 0.95rem;
+  padding: 8px 14px;
+  border: 1px solid var(--haupt);
+  border-radius: 8px;
+  background: var(--haupt); color: #fff;
+  cursor: pointer;
+}
+.knopf:hover { filter: brightness(1.1); }
+.knopf.leise { background: #fff; color: var(--haupt); }
+.knopf.gefahr { background: #fff; color: var(--rot); border-color: var(--rot); }
+
+.raster {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) 1fr;
+  gap: 20px;
+  padding: 20px 24px;
+}
+@media (max-width: 760px) { .raster { grid-template-columns: 1fr; } }
+
+.spalte {
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.liste-kopf { display: flex; flex-direction: column; gap: 10px; }
+input, textarea {
+  font: inherit; width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--linie); border-radius: 8px;
+}
+textarea { min-height: 80px; resize: vertical; }
+
+.zaehler { color: var(--grau); font-size: 0.9rem; margin: 12px 0 6px; }
+
+#kontaktliste { list-style: none; margin: 0; padding: 0; }
+#kontaktliste li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#kontaktliste li:hover { background: var(--hinter); }
+#kontaktliste li.aktiv { background: var(--haupt-hell); }
+#kontaktliste .name { font-weight: 600; }
+#kontaktliste .firma { color: var(--grau); font-size: 0.9rem; }
+
+.hinweis { color: var(--grau); }
+
+.formular { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.formular label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--grau); }
+.formular .breit { grid-column: 1 / -1; }
+@media (max-width: 500px) { .formular { grid-template-columns: 1fr; } }
+
+.zeile { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.notizen { margin-top: 24px; border-top: 1px solid var(--linie); padding-top: 16px; }
+.notizen h3 { margin: 0 0 10px; }
+.notiz {
+  background: var(--hinter);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.notiz .datum { color: var(--grau); font-size: 0.85rem; display: block; margin-bottom: 4px; }
+
+/* ---------- Reiter (Kontakte / Pipeline) ---------- */
+.reiter { display: flex; gap: 4px; padding: 12px 24px 0; }
+.reiter-knopf {
+  font: inherit; padding: 8px 18px;
+  border: 1px solid var(--linie); border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: var(--hinter); color: var(--grau); cursor: pointer;
+}
+.reiter-knopf.aktiv { background: #fff; color: var(--haupt); font-weight: 600; }
+
+/* ---------- Pipeline-Board ---------- */
+#ansicht-pipeline { padding: 20px 24px; }
+.pipeline-kopf { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.pipeline-kopf .hinweis { margin: 0; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.stufe {
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 220px;
+}
+.stufe.drueber { background: var(--haupt-hell); border-color: var(--haupt); }
+.stufe h3 { margin: 0; font-size: 1rem; }
+.stufe .summe { color: var(--grau); font-size: 0.85rem; margin: 2px 0 10px; }
+.stufe.gewonnen h3 { color: #1e7a46; }
+.stufe.verloren h3 { color: var(--rot); }
+
+.karte {
+  background: var(--hinter);
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 8px;
+  cursor: grab;
+}
+.karte:hover { border-color: var(--haupt); }
+.karte .titel { font-weight: 600; }
+.karte .klein { color: var(--grau); font-size: 0.85rem; }
+
+select { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--linie); border-radius: 8px; background: #fff; }
+
+dialog { border: none; border-radius: 12px; padding: 20px; width: min(480px, 92vw); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog h3 { margin: 0; }
+
+/* ---------- Aufgaben und Wiedervorlagen ---------- */
+#ansicht-aufgaben { padding: 20px 24px; max-width: 900px; }
+.zahl {
+  display: inline-block; min-width: 1.4em;
+  padding: 0 6px; margin-left: 4px;
+  border-radius: 999px;
+  background: var(--rot); color: #fff;
+  font-size: 0.8rem; text-align: center;
+}
+.aufgabe-neu { display: grid; grid-template-columns: 2fr 1fr 1.4fr auto; gap: 8px; }
+@media (max-width: 760px) { .aufgabe-neu { grid-template-columns: 1fr; } }
+
+.gruppe { margin: 22px 0 6px; font-size: 1rem; }
+.gruppe.ueberfaellig { color: var(--rot); }
+.gruppe.heute { color: var(--haupt); }
+
+.aufgabe {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; margin-top: 6px;
+  background: var(--hinter); border-radius: 8px;
+}
+.aufgabe input[type="checkbox"] { width: 22px; height: 22px; flex: none; cursor: pointer; }
+.aufgabe .inhalt { flex: 1; }
+.aufgabe .klein { color: var(--grau); font-size: 0.85rem; }
+.aufgabe.erledigt .text { text-decoration: line-through; color: var(--grau); }
+.aufgabe.ueberfaellig { border-left: 4px solid var(--rot); }
+.aufgabe .weg {
+  border: none; background: none; cursor: pointer;
+  color: var(--grau); font-size: 1.2rem; padding: 4px 8px;
+}
+.aufgabe .weg:hover { color: var(--rot); }
+
+.wiedervorlage-neu { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; }
+@media (max-width: 500px) { .wiedervorlage-neu { grid-template-columns: 1fr; } }
+
+/* ---------- Import / Export ---------- */
+#ansicht-import { padding: 20px 24px; max-width: 1000px; display: grid; gap: 20px; }
+#ansicht-import h3 { margin-top: 0; }
+.schritte { margin: 0 0 14px; padding-left: 1.3em; line-height: 1.7; }
+.tabelle-rahmen { overflow-x: auto; margin-top: 16px; }
+.vorschau { border-collapse: collapse; font-size: 0.9rem; min-width: 100%; }
+.vorschau th, .vorschau td { border: 1px solid var(--linie); padding: 6px 8px; text-align: left; white-space: nowrap; }
+.vorschau thead th { background: var(--hinter); }
+.vorschau select { min-width: 130px; font-size: 0.85rem; padding: 4px 6px; }
+.meldung { margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: var(--haupt-hell); }
+.meldung.fehler { background: #fde8e6; color: var(--rot); }
+.haekchen { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.haekchen input { width: auto; }
+
+/* ---------- Assistent ---------- */
+.assistent-knopf {
+  position: fixed; right: 20px; bottom: 20px;
+  font: inherit; padding: 12px 18px;
+  border: none; border-radius: 999px;
+  background: var(--haupt); color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+.assistent {
+  position: fixed; right: 20px; bottom: 20px;
+  width: min(400px, calc(100vw - 40px));
+  height: min(560px, calc(100vh - 40px));
+  display: flex; flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--linie); border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+.assistent-kopf {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: var(--haupt); color: #fff;
+}
+.assistent-kopf .weg { border: none; background: none; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.verlauf { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.blase { max-width: 88%; padding: 8px 12px; border-radius: 12px; line-height: 1.45; }
+.blase.ich { align-self: flex-end; background: var(--haupt); color: #fff; }
+.blase.bot { align-self: flex-start; background: var(--hinter); }
+.blase ul { margin: 6px 0 0; padding-left: 1.2em; }
+.vorschlaege { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+.vorschlaege button {
+  font: inherit; font-size: 0.8rem;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--haupt); background: #fff; color: var(--haupt);
+  cursor: pointer;
+}
+.frage-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--linie); }
+
+/* ---------- Dokumente (PDFs beim Kontakt) ---------- */
+.ablage {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 14px; margin-bottom: 8px;
+  border: 2px dashed var(--linie); border-radius: 10px;
+  color: var(--grau);
+}
+.ablage.drueber { border-color: var(--haupt); background: var(--haupt-hell); }
+.ablage select { width: auto; }
+.dokument {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; margin-top: 6px;
+  background: var(--hinter); border-radius: 8px;
+}
+.dokument .inhalt { flex: 1; min-width: 0; }
+.dokument .name { font-weight: 600; overflow-wrap: anywhere; }
+.dokument .klein { color: var(--grau); font-size: 0.85rem; }
+.marke {
+  font-size: 0.75rem; padding: 2px 8px; border-radius: 999px;
+  background: var(--haupt-hell); color: var(--haupt); white-space: nowrap;
+}
+.marke.rechnung { background: #e7f5ec; color: #1e7a46; }
+.dokument .knopf { padding: 4px 10px; font-size: 0.85rem; }

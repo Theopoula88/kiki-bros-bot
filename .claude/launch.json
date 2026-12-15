@@ -122,6 +122,18 @@
         "shop/vorschau-server.ps1"
       ],
       "port": 5192
+    },
+    {
+      "name": "kleines-crm",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "crm/vorschau-server.ps1"
+      ],
+      "port": 5193
     }
   ]
 }
