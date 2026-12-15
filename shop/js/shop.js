@@ -287,7 +287,11 @@ function kategorieZeichnen() {
       // „Ansehen“ auf die Seite dieses Motivs umstellen (falls es eine eigene gibt)
       const p = PRODUKTE.find((x) => x.id === karte.dataset.produkt);
       const link = karte.querySelector('[data-vorschau]');
-      if (p && p.vorschauJeMotiv && p.vorschauJeMotiv[m.id] && link) link.href = p.vorschauJeMotiv[m.id];
+      if (p && p.vorschauJeMotiv && p.vorschauJeMotiv[m.id]) {
+        if (link) link.href = p.vorschauJeMotiv[m.id];
+        // Finanzplaner: Kopf antippen öffnet gleich die passende Seite (neuer Tab)
+        window.open(p.vorschauJeMotiv[m.id], '_blank', 'noopener');
+      }
       return;
     }
     const b = e.target.closest('[data-kaufen]');
