@@ -197,6 +197,7 @@ const DATEN = {
     produkt: {
       'avatar-solitaer': ['Avatar Solitaire', 'The classic card game with Kiki, Joti, Mick and Biskoti, with music!'],
       'tic-tac-toe': ['Tic Tac Toe with figures', 'The classic, but with the sweetest game pieces in the world.'],
+      'wo-ist-biskoti': ['Where is Biskoti?', 'Biskoti hides in 6 pictures and gets smaller and smaller. Can you find him?'],
       'mensch-aergere-dich-nicht': ['Ludo', 'Roll the dice, knock others out, laugh, with the whole family as game pieces.'],
       '3-gewinnt': ['Match 3', 'Three of a kind in a row, and everything sparkles and shines.'],
       'wochenplaner-digital': ['Digital Weekly Planner', 'Plan on your phone, tablet or computer: colourful, easy, motivating.'],
@@ -246,6 +247,7 @@ const DATEN = {
     produkt: {
       'avatar-solitaer': ['Πασιέντζα με άβαταρ', 'Το κλασικό παιχνίδι με τράπουλα με την Kiki, τον Joti, τον Mick και τον Biskoti, με μουσική!'],
       'tic-tac-toe': ['Τρίλιζα με φιγούρες', 'Το κλασικό παιχνίδι, αλλά με τις πιο γλυκές φιγούρες του κόσμου.'],
+      'wo-ist-biskoti': ['Πού είναι ο Biskoti;', 'Ο Biskoti κρύβεται σε 6 εικόνες και γίνεται όλο και πιο μικρός. Μπορείς να τον βρεις;'],
       'mensch-aergere-dich-nicht': ['Γκρινιάρης', 'Ρίξε το ζάρι, βγάλε τους άλλους εκτός, γέλασε, με όλη την οικογένεια για πιόνια.'],
       '3-gewinnt': ['Τρία στη σειρά', 'Τρία ίδια στη σειρά, και όλα λάμπουν και αστράφτουν.'],
       'wochenplaner-digital': ['Ψηφιακό εβδομαδιαίο πλάνο', 'Οργάνωσε την εβδομάδα σου σε κινητό, tablet ή υπολογιστή, πολύχρωμα, εύκολα, με κέφι.'],

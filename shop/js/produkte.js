@@ -58,6 +58,13 @@ const PRODUKTE = [
     vorschau: '../tic-tac-toe/',
   },
   {
+    id: 'wo-ist-biskoti', kat: 'spiele', icon: '🔍', kopf: 'biskoti',
+    name: 'Wo ist Biskoti?',
+    preis: 0,                       // erstmal gratis
+    text: 'Biskoti versteckt sich in 6 Bildern und wird immer kleiner. Findest du ihn?',
+    vorschau: '../biskoti-sucht/',
+  },
+  {
     // Sobald das Spiel online ist: bald entfernen, vorschau: '../ordnername/' ergänzen, Preis prüfen
     id: 'mensch-aergere-dich-nicht', kat: 'spiele', icon: '🎲', kopf: 'joti',
     name: 'Würfel Ärger',
