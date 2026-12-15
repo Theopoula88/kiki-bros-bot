@@ -27,8 +27,9 @@ const KATEGORIEN = [
   { id: 'spiele',       titel: 'Digitale Spiele',     icon: '🎮', bild: 'bilder/koepfe/mick.webp', farbe: 'tuerkis',    text: 'Spielspaß für Groß & Klein' },
   { id: 'wochenplaner', titel: 'Planer & Kalender',   icon: '📅', bild: 'bilder/koepfe/kiki.webp', farbe: 'flieder',    text: 'Deine Woche, zuckersüß sortiert' },
   { id: 'finanzplaner', titel: 'Finanzplaner',        icon: '💰', bild: 'bilder/koepfe/joti.webp', farbe: 'minze',   text: 'Den Überblick behalten' },
-  { id: 'genaehtes',    titel: 'Genähte Beutel',      icon: '👜', bild: 'bilder/koepfe/kiki-zwei-dutts.webp', farbe: 'aqua',     text: 'Handgenäht von unserer Familie' },
-  { id: 'printables',   titel: 'Printables',          icon: '🖨️', bild: 'bilder/koepfe/kiki-flieder.webp', farbe: 'lavendel',    text: 'Schnittmuster für unsere Beutel' },
+  // Ersetzt die Kachel „Genähte Beutel“ (Dezember 2026). Die Beutel kommen zurück, sobald es schöne Fotos gibt.
+  { id: 'basteln',      titel: 'Basteln & Malen',     icon: '✂️', bild: 'bilder/koepfe/kiki-zwei-dutts.webp', farbe: 'aqua',     text: 'Basteln, suchen, malen und rätseln' },
+  { id: 'printables',   titel: 'Printables',          icon: '🖨️', bild: 'bilder/koepfe/kiki-flieder.webp', farbe: 'lavendel',    text: 'Schönes zum Ausdrucken für jeden Tag' },
   { id: 'werkstatt',    titel: 'Kikis Spaßwerkstatt', icon: '🎲', bild: 'bilder/koepfe/kiki-mint.webp', farbe: 'flieder', text: 'Witz des Tages & Ausredengenerator', extra: 2 },
   { id: 'helfer',       titel: 'Kleine Helfer-Apps',  icon: '🤖', bild: 'bilder/koepfe/biskoti.webp', farbe: 'flieder',    text: 'Von Biskoti persönlich gebaut' },
   { id: 'geschenke',    titel: 'Gutscheine',          icon: '🎁', bild: 'bilder/koepfe/percy.webp', farbe: 'minze',   text: 'Freude verschenken' },
@@ -109,14 +110,14 @@ const PRODUKTE = [
     vorschau: '../wochenplaner/',
   },
   {
-    id: 'bastelbogen', kat: 'printables', icon: '✂️', kopf: 'kiki-dutt',
+    id: 'bastelbogen', kat: 'basteln', icon: '✂️', kopf: 'kiki-dutt',
     name: 'Bastelbogen',
     preis: 6.90,
     text: 'Zwei Hampelmänner zum Basteln, ein kleiner Roboter und eine Prinzessin, dazu Biskotis goldene Lorbeerkrone. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-bastelbogen.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat)
   },
   {
-    id: 'biskoti-sucht', kat: 'printables', icon: '🔍', kopf: 'biskoti',
+    id: 'biskoti-sucht', kat: 'basteln', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,
     text: 'Wo hat sich Biskoti versteckt? 6 Suchbilder für die ganze Familie, in jedem verstecken sich 5 Biskotis. Mit Lösungen, auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
@@ -149,13 +150,6 @@ const PRODUKTE = [
     preis: 7.90,
     text: "60 kleine Mutmacher von kiki.bros.bot zum Ausschneiden, für jeden Tag. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.",
     vorschau: 'bilder/muster-merksatzkarten.webp', // nur ein Muster, das echte PDF liegt privat (druckvorlagen-privat)
-  },
-  {
-    id: 'schnittmuster', kat: 'printables', icon: '🧵', kopf: 'joanna-zopf',
-    name: 'Schnittmuster für Beutel',
-    preis: 5.90,
-    text: "Näh dir deinen eigenen Beutel, genau wie unsere. Mit Anleitung, als PDF zum Ausdrucken.",
-    bald: true,
   },
   {
     id: 'geschenkanhaenger', kat: 'printables', icon: '🏷️', kopf: 'kiki-zopf',
@@ -224,14 +218,14 @@ const PRODUKTE = [
   },
   {
     // Zwei Rätselbögen (Teas Wunsch: zwei Altersstufen, je 2,50 €). Die echten PDFs liegen privat (druckvorlagen-privat)
-    id: 'raetselbogen-klein', kat: 'werkstatt', icon: '🧩', kopf: 'kiki-schmetterling',
+    id: 'raetselbogen-klein', kat: 'basteln', icon: '🧩', kopf: 'kiki-schmetterling',
     name: 'Rätselbogen 4 bis 8 Jahre',
     preis: 2.50,
     text: 'Labyrinth, Fehlersuchbild, Punkt zu Punkt und Malen nach Zahlen mit unseren Figuren, mit Lösungen. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-raetselbogen-klein.webp',
   },
   {
-    id: 'raetselbogen-gross', kat: 'werkstatt', icon: '🧠', kopf: 'biskoti-kopfhoerer',
+    id: 'raetselbogen-gross', kat: 'basteln', icon: '🧠', kopf: 'biskoti-kopfhoerer',
     name: 'Rätselbogen 6 bis 10 Jahre',
     preis: 2.50,
     text: 'Die kniffligere Ausgabe: großes Labyrinth, 5 kleine Unterschiede, Schmetterling zum Verbinden und ein Roboter zum Ausmalen. Mit Lösungen, auf Deutsch, Englisch und Griechisch.',
@@ -290,7 +284,8 @@ const PRODUKTE = [
     motive: ['alfi', 'biskoti', 'kiki', 'percy'],
   },
   {
-    // GENÄHTE BEUTEL, Name, Preis, Maße und Stoff bitte anpassen.
+    // GENÄHTE BEUTEL: gerade unsichtbar, weil es die Kachel „genaehtes“ nicht mehr gibt.
+    // Zum Zurückholen: Kachel { id: 'genaehtes', ... } in KATEGORIEN wieder eintragen und Fotos ergänzen.
     // Später kann hier statt icon ein Foto stehen: bild: 'bilder/beutel-1.webp'
     id: 'beutel-1', kat: 'genaehtes', icon: '👜', kopf: 'joanna-zopf',
     name: 'Genähter Beutel',
