@@ -231,6 +231,13 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-raetselbogen-gross.webp',
   },
   {
+    id: 'malen-nach-zahlen', kat: 'basteln', icon: '🎨', kopf: 'kiki-schmetterling',
+    name: 'Malen nach Zahlen',
+    preis: 2.90,
+    text: '6 Malbilder mit Zahlen: Biskoti, Percy, Alfi, Kikis Lolli, ein Haus in Griechenland und ein Bougainvillea-Herz. Mit Farbtabelle und Lösungsseite. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-malen-nach-zahlen.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/malen-nach-zahlen)
+  },
+  {
     id: 'wochenplaner-druck', kat: 'wochenplaner', icon: '📄', kopf: 'joanna',
     name: 'Wochenplaner zum Ausdrucken',
     preis: 2.90,
