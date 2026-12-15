@@ -266,8 +266,13 @@ dialog h3 { margin: 0; }
 .dokument .knopf { padding: 4px 10px; font-size: 0.85rem; }
 
 /* ---------- Einstellungen / eigenes Logo ---------- */
-.kopf-titel { display: flex; align-items: center; gap: 14px; }
-#crm-logo { max-height: 56px; max-width: 160px; object-fit: contain; border-radius: 6px; }
+/* Visitenkarte steht über dem Namen, damit sie groß genug und lesbar ist */
+.kopf-titel { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+#crm-logo {
+  height: 120px; max-width: 100%;
+  object-fit: contain; border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
 .klein-text { font-size: 0.85rem; margin: 0; }
 input[type="color"] { height: 42px; padding: 2px; cursor: pointer; }
 .farb-vorschau {
