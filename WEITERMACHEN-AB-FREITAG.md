@@ -20,9 +20,11 @@ Am Freitag, 18.12.2026, endet der Claude-Zugang über die Schule (DSP Academy).
 | `kraeuter-einladung`, `dunkle-einladung`, `lolli-video` | Einladungen und Video |
 
 **Auf GitHub:** https://github.com/Theopoula88/kiki-bros-bot
-- Zweig **`develop`** = der **neueste Stand** (mit CRM). Hier liegt alles.
-- Zweig **`main`** = älterer Stand (Stand 15.12.: 17 Sicherungen dahinter). Auf GitHub sieht man zuerst `main`,
-  darum oben links auf „main“ klicken und **„develop“** auswählen.
+- Zweig **`develop`** = hier arbeite ich weiter. Neue Sicherungen landen hier.
+- Zweig **`main`** = der Stand, den man auf GitHub zuerst sieht. Am 15.12.2026 wurde `develop` nach `main`
+  übernommen, beide waren danach gleich (mit CRM).
+- Später wieder übernehmen (wenn etwas fertig ist), in PowerShell nacheinander:
+  `git checkout main`, `git merge develop`, `git push`, `git checkout develop`.
 
 ---
 
@@ -84,7 +86,6 @@ hochladen und sagen, was geändert werden soll. Für einen kompletten Neubau `cr
 
 ## 6. Noch offen (wenn ich Lust habe)
 
-- `develop` nach `main` übernehmen, damit GitHub gleich den neuesten Stand zeigt.
 - Shop online stellen (z. B. GitHub Pages).
 - Vor dem echten Verkauf: die Familienplan-PDFs aus `shop/druckvorlagen/` aus dem öffentlichen Shop-Ordner nehmen.
 - Den lokalen Zweig `senioren-hilfe-export` hochladen oder löschen.
