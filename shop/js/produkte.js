@@ -59,9 +59,9 @@ const PRODUKTE = [
   },
   {
     id: 'wo-ist-biskoti', kat: 'spiele', icon: '🔍', kopf: 'biskoti',
-    name: 'Wo ist Biskoti?',
+    name: 'Wer versteckt sich?',
     preis: 0,                       // erstmal gratis
-    text: 'Biskoti versteckt sich in 6 Bildern und wird immer kleiner. Findest du ihn?',
+    text: 'Biskoti, Alfi und Percy verstecken sich. Such sie in drei Stufen: leicht, mittel und schwer!',
     vorschau: '../biskoti-sucht/',
   },
   {
