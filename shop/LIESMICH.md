@@ -4,7 +4,7 @@
 ```powershell
 powershell -ExecutionPolicy Bypass -File shop/vorschau-server.ps1
 ```
-Dann im Browser: http://localhost:5192
+Dann im Browser: http://localhost:5192 (springt von selbst zu /shop/; so gehen auch Finanzplaner und Spiele in der Vorschau)
 
 ## Was liegt wo?
 | Datei | Wofür |
