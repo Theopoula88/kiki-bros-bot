@@ -8,6 +8,8 @@
 <!--
   „Wo ist Biskoti?“ – Such-Spiel von kiki.bros.bot
   Biskoti, der kleine Roboter, versteckt sich in 6 Bildern.
+  Dieselbe Datei spielt auch „Wo ist Alfi?“ (index.html?wer=alfi)
+  und „Wo ist Percy?“ (index.html?wer=percy), jeweils mit eigenen Bildern.
   Die Kinder tippen ihn an. Jede Runde wird er etwas kleiner.
   Alles steckt in dieser Datei: oben Aussehen (CSS), dann Gerüst (HTML), unten Logik (JavaScript).
 -->
@@ -73,7 +75,7 @@
 <body>
 <div class="seite">
   <header>
-    <img src="bilder/biskoti.webp" alt="Biskoti">
+    <img id="kopfBild" src="bilder/biskoti.webp" alt="">
     <div>
       <h1 data-t="titel"></h1>
       <p data-t="untertitel"></p>
@@ -97,7 +99,7 @@
   </div>
 
   <div class="ende" id="ende" hidden>
-    <img src="bilder/biskoti.webp" alt="">
+    <img id="endeBild" src="bilder/biskoti.webp" alt="">
     <h2 data-t="endeTitel"></h2>
     <p data-t="endeText"></p>
     <button class="knopf" id="nochmalKnopf" data-t="nochmal"></button>
@@ -107,38 +109,45 @@
 <script>
 /* ---------- 1. Texte in drei Sprachen ---------- */
 const TEXTE = {
-  de: { titel: 'Wo ist Biskoti?', untertitel: 'Biskoti hat sich versteckt. Findest du ihn? Tippe ihn an!',
+  de: { titel: (n) => `Wo ist ${n}?`, untertitel: (n) => `${n} hat sich versteckt. Findest du ihn? Tippe ihn an!`,
         runde: (n) => `Bild ${n} von 6`, tipp: '💡 Tipp', weiter: 'Nächstes Bild ➜',
-        gefunden: ['Juhu, gefunden! 🎉', 'Super, da ist er! ⭐', 'Klasse gemacht! 💜', 'Du hast ihn! 🤖', 'Toll gesucht! 🌸', 'Gefunden! 🍭'],
+        gefunden: ['Juhu, gefunden! 🎉', 'Super, da ist er! ⭐', 'Klasse gemacht! 💜', 'Du hast ihn! 🐾', 'Toll gesucht! 🌸', 'Gefunden! 🍭'],
         daneben: 'Hier ist er nicht. Such weiter! 🔍', tippText: 'Schau mal, wo es leuchtet! ✨',
-        endeTitel: 'Alle 6 gefunden! 🎉', endeText: 'Biskoti freut sich riesig. Du bist ein echter Such-Profi!',
+        endeTitel: 'Alle 6 gefunden! 🎉', endeText: (n) => `${n} freut sich riesig. Du bist ein echter Such-Profi!`,
         nochmal: 'Nochmal spielen' },
-  en: { titel: 'Where is Biskoti?', untertitel: 'Biskoti is hiding. Can you find him? Tap him!',
+  en: { titel: (n) => `Where is ${n}?`, untertitel: (n) => `${n} is hiding. Can you find him? Tap him!`,
         runde: (n) => `Picture ${n} of 6`, tipp: '💡 Hint', weiter: 'Next picture ➜',
-        gefunden: ['Yay, found him! 🎉', 'Great, there he is! ⭐', 'Well done! 💜', 'You got him! 🤖', 'Great searching! 🌸', 'Found! 🍭'],
+        gefunden: ['Yay, found him! 🎉', 'Great, there he is! ⭐', 'Well done! 💜', 'You got him! 🐾', 'Great searching! 🌸', 'Found! 🍭'],
         daneben: 'He is not here. Keep looking! 🔍', tippText: 'Look where it glows! ✨',
-        endeTitel: 'All 6 found! 🎉', endeText: 'Biskoti is so happy. You are a real search pro!',
+        endeTitel: 'All 6 found! 🎉', endeText: (n) => `${n} is so happy. You are a real search pro!`,
         nochmal: 'Play again' },
-  el: { titel: 'Πού είναι ο Biskoti;', untertitel: 'Ο Biskoti κρύφτηκε. Μπορείς να τον βρεις; Πάτησέ τον!',
+  el: { titel: (n) => `Πού είναι ο ${n};`, untertitel: (n) => `Ο ${n} κρύφτηκε. Μπορείς να τον βρεις; Πάτησέ τον!`,
         runde: (n) => `Εικόνα ${n} από 6`, tipp: '💡 Βοήθεια', weiter: 'Επόμενη εικόνα ➜',
-        gefunden: ['Ναι, τον βρήκες! 🎉', 'Τέλεια, εκεί είναι! ⭐', 'Μπράβο! 💜', 'Τον έπιασες! 🤖', 'Ωραίο ψάξιμο! 🌸', 'Βρέθηκε! 🍭'],
+        gefunden: ['Ναι, τον βρήκες! 🎉', 'Τέλεια, εκεί είναι! ⭐', 'Μπράβο! 💜', 'Τον έπιασες! 🐾', 'Ωραίο ψάξιμο! 🌸', 'Βρέθηκε! 🍭'],
         daneben: 'Δεν είναι εδώ. Συνέχισε να ψάχνεις! 🔍', tippText: 'Κοίτα εκεί που λάμπει! ✨',
-        endeTitel: 'Βρήκες και τα 6! 🎉', endeText: 'Ο Biskoti χαίρεται πολύ. Είσαι πραγματικός ήρωας του ψαξίματος!',
+        endeTitel: 'Βρήκες και τα 6! 🎉', endeText: (n) => `Ο ${n} χαίρεται πολύ. Είσαι πραγματικός ήρωας του ψαξίματος!`,
         nochmal: 'Παίξε ξανά' },
 };
 let sprache = localStorage.getItem('biskoti-sucht-sprache') || 'de';
-const t = (k, ...a) => { const v = TEXTE[sprache][k]; return typeof v === 'function' ? v(...a) : v; };
 
-/* ---------- 2. Die 6 Bilder ---------- */
-// groesse = wie groß Biskoti ist (Anteil der Bildbreite). Jede Runde ein bisschen kleiner.
-const RUNDEN = [
-  { bild: 'schaukel.webp',     groesse: 0.09 },
-  { bild: 'kiki-bros.webp',    groesse: 0.08 },
-  { bild: 'kiki-mint.webp',    groesse: 0.07 },
-  { bild: 'joanna-alfi.webp',  groesse: 0.06 },
-  { bild: 'kiki-flieder.webp', groesse: 0.055 },
-  { bild: 'kiki.webp',         groesse: 0.05 },
-];
+const t = (k, ...a) => { const v = TEXTE[sprache][k]; return typeof v === 'function' ? v(...(a.length ? a : [FIGUR.name])) : v; };
+
+/* ---------- 2. Die Figuren und ihre 6 Bilder ---------- */
+// groesse = wie groß die Figur ist (Anteil der Bildbreite). Jede Runde ein bisschen kleiner.
+const GROESSEN = [0.09, 0.08, 0.07, 0.06, 0.055, 0.05];
+const FIGUREN = {
+  biskoti: { name: 'Biskoti', kopf: 'biskoti.webp',
+             bilder: ['schaukel', 'kiki-bros', 'kiki-mint', 'joanna-alfi', 'kiki-flieder', 'kiki'] },
+  // Bei Alfi keine Bilder, auf denen Alfi schon zu sehen ist
+  alfi:    { name: 'Alfi', kopf: 'alfi.webp',
+             bilder: ['abendessen', 'kiki-lolli', 'wertvoll', 'maedchen-blond', 'ki-frage', 'kiki-biskoti-comic'] },
+  percy:   { name: 'Percy', kopf: 'percy.webp',
+             bilder: ['tennis', 'skaten', 'familie', 'weihnachten', 'schaukel', 'joanna-alfi'] },
+};
+const FIGUR = FIGUREN[new URLSearchParams(location.search).get('wer')] || FIGUREN.biskoti;
+const RUNDEN = FIGUR.bilder.map((b, i) => ({ bild: b + '.webp', groesse: GROESSEN[i] }));
+document.getElementById('kopfBild').src = 'bilder/' + FIGUR.kopf;
+document.getElementById('endeBild').src = 'bilder/' + FIGUR.kopf;
 
 /* ---------- 3. Spiel-Ablauf ---------- */
 const bildEl = document.getElementById('bild');
@@ -168,9 +177,9 @@ function rundeStarten() {
   const drehung = Math.round(Math.random() * 60 - 30);
   biskoti = document.createElement('button');
   biskoti.className = 'biskoti';
-  biskoti.setAttribute('aria-label', 'Biskoti');
+  biskoti.setAttribute('aria-label', FIGUR.name);
   biskoti.style.cssText = `left:${x}%;top:${y}%;width:${g}%;height:${g}%;transform:rotate(${drehung}deg)`;
-  biskoti.innerHTML = '<img src="bilder/biskoti.webp" alt="">';
+  biskoti.innerHTML = `<img src="bilder/${FIGUR.kopf}" alt="">`;
   bildEl.appendChild(biskoti);
   hakenZeichnen();
 }
@@ -223,6 +232,7 @@ document.getElementById('nochmalKnopf').addEventListener('click', () => {
 function texteSetzen() {
   document.documentElement.lang = sprache;
   document.title = t('titel') + ' kiki.bros.bot';
+  document.getElementById('kopfBild').alt = FIGUR.name;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
   hakenZeichnen();
