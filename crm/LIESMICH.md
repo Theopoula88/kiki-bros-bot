@@ -124,6 +124,12 @@ Es ist **nicht** an den eigenen Shop kiki.bros.bot gebunden, sondern ein eigenst
   Darum: Datei an einem festen Ort ablegen (z. B. Dokumente) und eine Verknüpfung auf den Desktop legen.
 - Die Daten aus der Vorschau (http://localhost:5193) und aus der Einzeldatei sind getrennt. Übertragen geht mit „Sicherung speichern“ / „Sicherung laden“.
 
+## Kurzanleitung für Kunden: `kunden-anleitung.pdf`
+
+Eine DIN-A4-Seite zum Ausdrucken bei der Übergabe (Starten, Kunden eintragen, Wiedervorlagen, Pipeline,
+Assistent, Sichern, Datenschutz). Unten zwei Linien für Ansprechpartner und Telefon zum Ausfüllen von Hand.
+Ändern: `kunden-anleitung.html` bearbeiten, im Browser öffnen, Strg+P → „Als PDF speichern“.
+
 ## Bauanleitung für eine andere KI: `BAUANLEITUNG-FUER-KI.md`
 
 Beschreibt jeden Baustein so genau, dass eine andere KI das CRM neu bauen kann. Einfach komplett hineinkopieren.
