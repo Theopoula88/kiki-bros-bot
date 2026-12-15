@@ -15,6 +15,54 @@ function gruppeVon(a) {
   return 'spaeter';
 }
 
+// ---------- Kalender-Knopf ----------
+// Erzeugt eine kleine Termindatei (.ics). Die öffnet Google Kalender, Outlook
+// oder das iPhone und trägt den Termin ein. Keine Verbindung zu Google nötig.
+const KALENDER_UHRZEIT = '09:00';   // Uhrzeit des Termins (hier änderbar)
+const KALENDER_DAUER_MIN = 30;      // Dauer in Minuten
+
+function icsText(text) {
+  // Sonderzeichen so schreiben, wie es das Kalender-Format verlangt
+  return String(text ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+
+function kalenderDatei(a) {
+  const k = daten.kontakte.find(x => x.id === a.kontaktId);
+  const [std, min] = KALENDER_UHRZEIT.split(':').map(Number);
+  const [j, m, t] = a.faellig.split('-').map(Number);
+  const start = new Date(j, m - 1, t, std, min);
+  const ende = new Date(start.getTime() + KALENDER_DAUER_MIN * 60000);
+  const zwei = n => String(n).padStart(2, '0');
+  const ortszeit = d => `${d.getFullYear()}${zwei(d.getMonth() + 1)}${zwei(d.getDate())}T${zwei(d.getHours())}${zwei(d.getMinutes())}00`;
+  const jetztUtc = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+
+  const beschreibung = k ? [
+    k.name + (k.firma ? ' · ' + k.firma : ''),
+    k.telefon ? 'Telefon: ' + k.telefon : '',
+    k.email ? 'E-Mail: ' + k.email : '',
+  ].filter(Boolean).join('\n') : '';
+
+  const zeilen = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kleines CRM//DE', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${a.id}@kleines-crm`,
+    `DTSTAMP:${jetztUtc}`,
+    `DTSTART:${ortszeit(start)}`,
+    `DTEND:${ortszeit(ende)}`,
+    `SUMMARY:${icsText(a.text + (k ? ' – ' + k.name : ''))}`,
+    beschreibung ? `DESCRIPTION:${icsText(beschreibung)}` : '',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT15M', `DESCRIPTION:${icsText(a.text)}`, 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR',
+  ].filter(Boolean);
+
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([zeilen.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));
+  const dateiname = (a.text + (k ? ' ' + k.name : '')).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 50);
+  link.download = `termin-${dateiname || 'crm'}.ics`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 const GRUPPEN = [
   { id: 'ueberfaellig', name: 'Überfällig' },
   { id: 'heute',        name: 'Heute' },
@@ -37,6 +85,7 @@ function aufgabeHtml(a, mitKontakt = true) {
         <div class="text">${sicher(a.text)}</div>
         ${unten ? `<div class="klein">${sicher(unten)}</div>` : ''}
       </div>
+      ${a.faellig && !a.erledigt ? '<button class="kalender" title="In Kalender eintragen (Google, Outlook, iPhone)">📅</button>' : ''}
       <button class="weg" title="Aufgabe löschen">✕</button>
     </div>`;
 }
@@ -100,6 +149,9 @@ document.addEventListener('click', e => {
 
   if (e.target.matches('input[type="checkbox"]')) {
     a.erledigt = e.target.checked;
+  } else if (e.target.matches('.kalender')) {
+    kalenderDatei(a);
+    return;   // ändert nichts an den Daten
   } else if (e.target.matches('.weg')) {
     if (!confirm(`Aufgabe "${a.text}" löschen?`)) return;
     daten.aufgaben = daten.aufgaben.filter(x => x.id !== a.id);

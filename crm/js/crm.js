@@ -8,6 +8,13 @@
 const CRM_NAME = 'Kleines CRM';          // Überschrift oben links
 const SPEICHER = 'kleines-crm-daten';    // Name des Speicherplatzes im Browser
 
+// Auswahl für "Kategorie" und Vorschläge für "Quelle" (alles freiwillig)
+const KATEGORIEN = ['Kunde', 'Interessent', 'Lieferant', 'Partner', 'Sonstiges'];
+const QUELLEN = ['Empfehlung', 'Website', 'Messe', 'Social Media', 'Telefon', 'Laufkundschaft', 'Visitenkarte'];
+
+// Alle Textfelder eines Kontakts (Reihenfolge = Reihenfolge im Formular)
+const KONTAKT_FELDER = ['name', 'firma', 'strasse', 'plz', 'ort', 'telefon', 'email', 'kategorie', 'quelle'];
+
 // ---------- Daten laden und speichern ----------
 let daten = laden();
 let aktiveId = null;
@@ -39,6 +46,8 @@ function allesNeuZeigen() {
 
 function speichern() {
   localStorage.setItem(SPEICHER, JSON.stringify(daten));
+  // Für die Sicherungs-Erinnerung merken, dass es etwas Neues gibt (sicherung.js)
+  if (typeof aenderungMerken === 'function') aenderungMerken();
 }
 
 function neueId() {
@@ -70,24 +79,39 @@ function datumKurz(text) {
   return new Date(j, m - 1, t).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+// ---------- Anklickbare Links: Anrufen, E-Mail, Karte ----------
+// Das sind nur Links. Es gibt keine Verbindung zu Google oder einem Mail-Dienst:
+// "Anrufen" öffnet die Telefon-App, "E-Mail" das eigene Mailprogramm,
+// "Karte" öffnet Google Maps erst, wenn man darauf klickt.
+function kontaktLinksHtml(k) {
+  const links = [];
+  if (k.telefon) links.push(`<a class="knopf leise" href="tel:${encodeURIComponent(k.telefon.replace(/[^\d+]/g, ''))}">📞 Anrufen</a>`);
+  if (k.email) links.push(`<a class="knopf leise" href="mailto:${encodeURI(k.email.trim())}">✉️ E-Mail schreiben</a>`);
+  const adresse = [k.strasse, [k.plz, k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  if (adresse) links.push(`<a class="knopf leise" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}">🗺️ Auf Karte zeigen</a>`);
+  return links.length ? `<div class="zeile breit links">${links.join('')}</div>` : '';
+}
+
 // ---------- Liste links ----------
 function zeigeListe() {
   const suche = document.getElementById('suche').value.trim().toLowerCase();
+  const filter = document.getElementById('kategorie-filter').value;
   const liste = document.getElementById('kontaktliste');
 
   const treffer = daten.kontakte
-    .filter(k => [k.name, k.firma, k.ort].join(' ').toLowerCase().includes(suche))
+    .filter(k => !filter || k.kategorie === filter)
+    .filter(k => [k.name, k.firma, k.strasse, k.plz, k.ort, k.quelle].join(' ').toLowerCase().includes(suche))
     .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 
   liste.innerHTML = treffer.map(k => `
     <li data-id="${k.id}" class="${k.id === aktiveId ? 'aktiv' : ''}">
-      <div class="name">${sicher(k.name) || '(ohne Namen)'}</div>
+      <div class="name">${sicher(k.name) || '(ohne Namen)'}${k.kategorie ? ` <span class="marke">${sicher(k.kategorie)}</span>` : ''}</div>
       <div class="firma">${sicher([k.firma, k.ort].filter(Boolean).join(' · '))}</div>
     </li>`).join('');
 
   const gesamt = daten.kontakte.length;
   document.getElementById('zaehler').textContent =
-    suche ? `${treffer.length} von ${gesamt} Kontakten` : `${gesamt} Kontakte`;
+    suche || filter ? `${treffer.length} von ${gesamt} Kontakten` : `${gesamt} Kontakte`;
 }
 
 // ---------- Details rechts ----------
@@ -107,13 +131,22 @@ function zeigeDetails() {
   bereich.innerHTML = `
     <form id="kontakt-form" class="formular">
       <label class="breit">Name *<input name="name" required value="${sicher(k.name)}"></label>
-      <label>Firma<input name="firma" value="${sicher(k.firma)}"></label>
+      <label class="breit">Firma<input name="firma" value="${sicher(k.firma)}"></label>
+      <label class="breit">Straße und Hausnummer<input name="strasse" value="${sicher(k.strasse)}"></label>
+      <label>PLZ<input name="plz" inputmode="numeric" value="${sicher(k.plz)}"></label>
       <label>Ort<input name="ort" value="${sicher(k.ort)}"></label>
       <label>Telefon<input name="telefon" type="tel" value="${sicher(k.telefon)}"></label>
-      <label>E-Mail<input name="email" type="email" value="${sicher(k.email)}"></label>
+      <label>E-Mail<input name="email" value="${sicher(k.email)}"></label>
+      <label>Kategorie<select name="kategorie">
+        <option value="">– keine –</option>
+        ${KATEGORIEN.map(x => `<option${x === k.kategorie ? ' selected' : ''}>${x}</option>`).join('')}
+      </select></label>
+      <label>Woher kommt der Kontakt?<input name="quelle" list="quellen-liste" value="${sicher(k.quelle)}" placeholder="z. B. Empfehlung"></label>
+      <datalist id="quellen-liste">${QUELLEN.map(q => `<option value="${q}">`).join('')}</datalist>
+      <p class="hinweis breit klein-text">Nur der Name ist Pflicht. Alles andere kann leer bleiben.</p>
+      ${kontaktLinksHtml(k)}
       <div class="zeile breit">
         <button class="knopf" type="submit">Speichern</button>
-        <button class="knopf gefahr" type="button" id="btn-loeschen">Kontakt löschen</button>
       </div>
     </form>
 
@@ -128,31 +161,24 @@ function zeigeDetails() {
 
     <div class="notizen" id="kontakt-aufgaben"></div>
 
-    <div class="notizen" id="kontakt-dokumente"></div>`;
+    <div class="notizen" id="kontakt-dokumente"></div>
+
+    <div class="notizen" id="kontakt-datenschutz"></div>`;
 
   // Wiedervorlagen dieses Kontakts (kommt aus aufgaben.js)
   if (typeof zeigeKontaktAufgaben === 'function') zeigeKontaktAufgaben(k);
   // PDFs dieses Kontakts (kommt aus dokumente.js)
   if (typeof zeigeKontaktDokumente === 'function') zeigeKontaktDokumente(k);
+  // Datenschutz: Auskunft und Löschen (kommt aus datenschutz.js)
+  if (typeof zeigeKontaktDatenschutz === 'function') zeigeKontaktDatenschutz(k);
 
   document.getElementById('kontakt-form').addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    ['name', 'firma', 'ort', 'telefon', 'email'].forEach(feld => k[feld] = f.get(feld).trim());
+    KONTAKT_FELDER.forEach(feld => k[feld] = (f.get(feld) || '').trim());
     speichern();
     zeigeListe();
-  });
-
-  document.getElementById('btn-loeschen').addEventListener('click', async () => {
-    const anzahlDok = daten.dokumente.filter(d => d.kontaktId === k.id).length;
-    const zusatz = anzahlDok ? ` Auch die ${anzahlDok} gespeicherten Dokumente werden gelöscht.` : '';
-    if (!confirm(`"${k.name}" wirklich löschen?${zusatz} Das kann nicht rückgängig gemacht werden.`)) return;
-    if (typeof dokumenteVonKontaktLoeschen === 'function') await dokumenteVonKontaktLoeschen(k.id);
-    daten.kontakte = daten.kontakte.filter(x => x.id !== k.id);
-    aktiveId = null;
-    speichern();
-    zeigeListe();
-    zeigeDetails();
+    zeigeDetails();   // damit die Links (Anrufen, E-Mail, Karte) zu den neuen Angaben passen
   });
 
   document.getElementById('notiz-form').addEventListener('submit', e => {
@@ -171,6 +197,9 @@ document.getElementById('crm-name').textContent = CRM_NAME;
 document.title = CRM_NAME;
 
 document.getElementById('suche').addEventListener('input', zeigeListe);
+document.getElementById('kategorie-filter').innerHTML =
+  '<option value="">Alle Kategorien</option>' + KATEGORIEN.map(x => `<option>${x}</option>`).join('');
+document.getElementById('kategorie-filter').addEventListener('change', zeigeListe);
 
 document.getElementById('kontaktliste').addEventListener('click', e => {
   const li = e.target.closest('li');
@@ -181,7 +210,8 @@ document.getElementById('kontaktliste').addEventListener('click', e => {
 });
 
 document.getElementById('btn-neu').addEventListener('click', () => {
-  const k = { id: neueId(), name: 'Neuer Kontakt', firma: '', ort: '', telefon: '', email: '', notizen: [] };
+  const k = { id: neueId(), name: 'Neuer Kontakt', notizen: [] };
+  KONTAKT_FELDER.forEach(feld => { if (feld !== 'name') k[feld] = ''; });
   daten.kontakte.push(k);
   aktiveId = k.id;
   speichern();
@@ -197,7 +227,9 @@ document.getElementById('btn-sichern').addEventListener('click', async () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `crm-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
+  if (typeof sicherungErledigt === 'function') sicherungErledigt();
   a.click();
+  if (typeof backupHinweisZeigen === 'function') backupHinweisZeigen(a.download);
   URL.revokeObjectURL(a.href);
 });
 
@@ -213,6 +245,8 @@ document.getElementById('datei-laden').addEventListener('change', async e => {
     daten = vervollstaendigen(neu);
     aktiveId = null;
     speichern();
+    // Die Daten entsprechen jetzt genau einer Sicherung
+    if (typeof sicherungErledigt === 'function') sicherungErledigt();
     allesNeuZeigen();
   } catch {
     alert('Diese Datei ist keine gültige CRM-Sicherung.');
@@ -238,8 +272,13 @@ document.getElementById('btn-beispiel').addEventListener('click', () => {
   ];
   beispiele.forEach(([name, firma, ort, telefon, email, notiz], i) => {
     const kontaktId = neueId();
+    const [strasse, plz, kategorie, quelle] = [
+      ['Musterweg 1', '12345', 'Kunde', 'Empfehlung'],
+      ['Beispielstraße 7', '23456', 'Interessent', 'Messe'],
+      ['', '', 'Interessent', 'Website'],
+    ][i];
     daten.kontakte.push({
-      id: kontaktId, name, firma, ort, telefon, email,
+      id: kontaktId, name, firma, strasse, plz, ort, telefon, email, kategorie, quelle,
       notizen: [{ datum: new Date(jetzt - (i + 1) * tag).toISOString(), text: notiz }],
     });
     const [titel, wert, stufe] = chancen[i];

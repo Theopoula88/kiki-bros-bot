@@ -84,6 +84,35 @@ Es ist **nicht** an den eigenen Shop kiki.bros.bot gebunden, sondern ein eigenst
 - So geht die Vorführung beim Kunden: Einstellungen → Visitenkarte rein → Name → Übernehmen
 - Eine PDF-Visitenkarte vorher als Bild speichern (z. B. Screenshot)
 
+**Zusatz fertig: Sicherungs-Erinnerung**
+- Gibt es Änderungen, die seit mehr als 7 Tagen nicht gesichert wurden, erscheint oben ein gelber Hinweis
+- Er sagt, wann zuletzt gesichert wurde (oder dass noch nie gesichert wurde)
+- „Jetzt sichern“ speichert die Sicherung sofort, „Morgen erinnern“ blendet den Hinweis für einen Tag aus
+- Nach „Sicherung speichern“ oder „Sicherung laden“ verschwindet der Hinweis
+- Die 7 Tage lassen sich oben in `js/sicherung.js` bei `ERINNERN_NACH_TAGEN` ändern
+- Nach jedem Sichern erscheint ein grüner Hinweis: Datei zusätzlich auf USB-Stick oder in die Cloud kopieren (echtes Backup)
+
+**Zusatz fertig: Mehr Kontaktfelder** (alle freiwillig, nur der Name ist Pflicht)
+- Straße, PLZ, Kategorie (Kunde, Interessent, Lieferant, Partner, Sonstiges), Quelle („Woher kommt der Kontakt?“)
+- Über der Liste: nach Kategorie filtern; die Kategorie steht als Schildchen neben dem Namen
+- Import und Export kennen die neuen Felder; Auswahl ändern: oben in `js/crm.js` bei `KATEGORIEN` und `QUELLEN`
+
+**Zusatz fertig: Anklickbare Links beim Kontakt**
+- 📞 Anrufen (öffnet die Telefon-App), ✉️ E-Mail schreiben (öffnet das eigene Mailprogramm), 🗺️ Auf Karte zeigen (Google Maps)
+- Das sind nur Links, keine Verbindung zu Google. Erst beim Klick auf „Karte“ geht die Adresse an Google Maps
+
+**Zusatz fertig: Datenschutz (DSGVO) mit einem Klick** (unten beim Kontakt, Datei `js/datenschutz.js`)
+- Erklärung direkt im CRM, was die Knöpfe tun
+- „📄 Datenauskunft erstellen“ (Art. 15): übersichtliche Seite mit allen Daten der Person, zum Drucken oder als PDF
+- „🗑️ Person komplett löschen“ (Art. 17): Kontakt, Notizen, Aufgaben und Dokumente; bei Verkaufschancen bleibt nur der Betrag
+- Hinweis nach dem Löschen: ältere Sicherungsdateien enthalten die Person noch
+
+**Zusatz fertig: Kalender-Knopf 📅** (an jeder offenen Aufgabe mit Datum, auch bei den Wiedervorlagen)
+- Erzeugt eine Termindatei (.ics), die Google Kalender, Outlook und das iPhone öffnen können
+- Termin um 9:00 Uhr, 30 Minuten, Erinnerung 15 Minuten vorher; Telefon und E-Mail des Kontakts stehen in der Beschreibung
+- Keine Verbindung zu Google nötig. Uhrzeit und Dauer: oben in `js/aufgaben.js` bei `KALENDER_UHRZEIT` und `KALENDER_DAUER_MIN`
+- Google Kalender am Computer: Datei über „Einstellungen → Importieren“ hochladen. Outlook und iPhone: Datei einfach öffnen
+
 Die Daten liegen nur im Browser auf diesem Computer. **Darum regelmäßig „Sicherung speichern“ klicken!**
 
 Starten: `vorschau-server.ps1` mit Rechtsklick → „Mit PowerShell ausführen“, dann http://localhost:5193 öffnen.

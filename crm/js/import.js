@@ -11,9 +11,13 @@ const IMPORT_FELDER = [
   { id: 'vorname',  name: 'Vorname',     woerter: ['vorname', 'first name', 'firstname'] },
   { id: 'nachname', name: 'Nachname',    woerter: ['nachname', 'familienname', 'last name', 'lastname'] },
   { id: 'firma',    name: 'Firma',       woerter: ['firma', 'unternehmen', 'betrieb', 'company'] },
+  { id: 'strasse',  name: 'Straße',      woerter: ['straße', 'strasse', 'str.', 'anschrift', 'street'] },
+  { id: 'plz',      name: 'PLZ',         woerter: ['plz', 'postleitzahl', 'zip'] },
   { id: 'ort',      name: 'Ort',         woerter: ['ort', 'stadt', 'wohnort', 'city'] },
   { id: 'telefon',  name: 'Telefon',     woerter: ['telefon', 'tel', 'handy', 'mobil', 'phone'] },
   { id: 'email',    name: 'E-Mail',      woerter: ['e-mail', 'email', 'mail'] },
+  { id: 'kategorie', name: 'Kategorie',  woerter: ['kategorie', 'typ', 'art', 'gruppe'] },
+  { id: 'quelle',   name: 'Quelle (woher)', woerter: ['quelle', 'herkunft', 'woher', 'kanal'] },
   { id: 'notiz',    name: 'Notiz',       woerter: ['notiz', 'bemerkung', 'kommentar', 'info'] },
 ];
 
@@ -126,8 +130,11 @@ function uebernehmen() {
     if (!name) { ohneName++; return; }
     const k = {
       id: neueId(), name,
-      firma: wert(zeile, 'firma'), ort: wert(zeile, 'ort'),
+      firma: wert(zeile, 'firma'), strasse: wert(zeile, 'strasse'), plz: wert(zeile, 'plz'), ort: wert(zeile, 'ort'),
       telefon: wert(zeile, 'telefon'), email: wert(zeile, 'email'),
+      // Kategorie nur übernehmen, wenn sie zur Auswahl passt (z. B. "kunde" → "Kunde")
+      kategorie: KATEGORIEN.find(x => x.toLowerCase() === wert(zeile, 'kategorie').toLowerCase()) || '',
+      quelle: wert(zeile, 'quelle'),
       notizen: [],
     };
     if (doppelteWeg && vorhanden.has(schluessel(k))) { uebersprungen++; return; }
@@ -178,16 +185,16 @@ function csvHerunterladen(dateiname, zeilen) {
   URL.revokeObjectURL(a.href);
 }
 
-const EXPORT_KOPF = ['Name', 'Firma', 'Ort', 'Telefon', 'E-Mail', 'Notiz'];
+const EXPORT_KOPF = ['Name', 'Firma', 'Straße', 'PLZ', 'Ort', 'Telefon', 'E-Mail', 'Kategorie', 'Quelle', 'Notiz'];
 
 document.getElementById('btn-export').addEventListener('click', () => {
   if (!daten.kontakte.length) { alert('Es gibt noch keine Kontakte.'); return; }
   const zeilen = [...daten.kontakte]
     .sort((a, b) => a.name.localeCompare(b.name, 'de'))
-    .map(k => [k.name, k.firma, k.ort, k.telefon, k.email, (k.notizen || []).at(-1)?.text || '']);
+    .map(k => [k.name, k.firma, k.strasse, k.plz, k.ort, k.telefon, k.email, k.kategorie, k.quelle, (k.notizen || []).at(-1)?.text || '']);
   csvHerunterladen(`kontakte-${tagText(0)}.csv`, [EXPORT_KOPF, ...zeilen]);
 });
 
 document.getElementById('btn-vorlage').addEventListener('click', () => {
-  csvHerunterladen('kontakte-vorlage.csv', [EXPORT_KOPF, ['Erika Musterfrau', 'Blumen Musterfrau', 'Musterstadt', '0123 456780', 'erika@beispiel.de', 'Beispielzeile, bitte überschreiben']]);
+  csvHerunterladen('kontakte-vorlage.csv', [EXPORT_KOPF, ['Erika Musterfrau', 'Blumen Musterfrau', 'Musterweg 1', '12345', 'Musterstadt', '0123 456780', 'erika@beispiel.de', 'Kunde', 'Empfehlung', 'Beispielzeile, bitte überschreiben']]);
 });

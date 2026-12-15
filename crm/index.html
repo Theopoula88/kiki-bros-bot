@@ -26,6 +26,19 @@
     </nav>
   </header>
 
+  <!-- Erinnerung: lange nicht gesichert (sicherung.js) -->
+  <div class="erinnerung" id="sicherungs-erinnerung" hidden>
+    <span id="erinnerung-text"></span>
+    <button class="knopf" id="btn-jetzt-sichern">Jetzt sichern</button>
+    <button class="knopf leise" id="btn-spaeter">Morgen erinnern</button>
+  </div>
+
+  <!-- Hinweis direkt nach dem Sichern: Datei zusätzlich woanders ablegen (Backup) -->
+  <div class="erinnerung gut" id="sicherungs-hinweis" hidden>
+    <span id="hinweis-text"></span>
+    <button class="knopf" id="btn-hinweis-ok">Verstanden</button>
+  </div>
+
   <nav class="reiter">
     <button class="reiter-knopf aktiv" data-ansicht="kontakte">Kontakte</button>
     <button class="reiter-knopf" data-ansicht="pipeline">Pipeline</button>
@@ -39,6 +52,7 @@
     <section class="spalte liste">
       <div class="liste-kopf">
         <input type="search" id="suche" placeholder="Suchen (Name, Firma, Ort) …">
+        <select id="kategorie-filter" title="Nach Kategorie filtern"></select>
         <button class="knopf" id="btn-neu">+ Neuer Kontakt</button>
       </div>
       <p class="zaehler" id="zaehler"></p>
@@ -161,6 +175,8 @@
   <script src="js/import.js"></script>
   <script src="js/dokumente.js"></script>
   <script src="js/einstellungen.js"></script>
+  <script src="js/datenschutz.js"></script>
+  <script src="js/sicherung.js"></script>
   <script src="js/assistent.js"></script>
 </body>
 </html>
