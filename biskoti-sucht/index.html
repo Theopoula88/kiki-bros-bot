@@ -133,6 +133,10 @@
       <button class="knopf hell" id="tippKnopf" data-t="tipp"></button>
       <button class="knopf" id="weiterKnopf" data-t="weiter" hidden></button>
     </div>
+    <div class="knoepfe">
+      <button class="zurueck" data-zu="stufe" data-t="stufeAendern"></button>
+      <button class="zurueck" data-zu="figur" data-t="andereFigur"></button>
+    </div>
   </div>
 
   <!-- 4. Geschafft -->
@@ -154,7 +158,7 @@ const TEXTE = {
   de: { startTitel: 'Wer versteckt sich?', startText: 'Such-Spiel mit Biskoti, Alfi und Percy',
         werFrage: 'Wen möchtest du suchen?', stufeFrage: 'Wie schwer soll es sein?',
         leicht: '🟢 Leicht', leichtText: 'Groß und mit buntem Rand', mittel: '🟡 Mittel', mittelText: 'Klein und gut versteckt',
-        schwer: '🔴 Schwer', schwerText: 'Winzig, schräg und etwas durchsichtig', andereFigur: '↩ Andere Figur',
+        schwer: '🔴 Schwer', schwerText: 'Winzig, schräg und etwas durchsichtig', andereFigur: '↩ Andere Figur', stufeAendern: '🎚️ Stufe ändern',
         titel: (n) => `Wo ist ${n}?`, untertitel: (n) => `${n} hat sich versteckt. Findest du ihn? Tippe ihn an!`,
         runde: (n) => `Bild ${n} von 6`, tipp: '💡 Tipp', weiter: 'Nächstes Bild ➜',
         gefunden: ['Juhu, gefunden! 🎉', 'Super, da ist er! ⭐', 'Klasse gemacht! 💜', 'Du hast ihn! 🐾', 'Toll gesucht! 🌸', 'Gefunden! 🍭'],
@@ -164,7 +168,7 @@ const TEXTE = {
   en: { startTitel: 'Who is hiding?', startText: 'Search game with Biskoti, Alfi and Percy',
         werFrage: 'Who do you want to find?', stufeFrage: 'How hard should it be?',
         leicht: '🟢 Easy', leichtText: 'Big with a colourful ring', mittel: '🟡 Medium', mittelText: 'Small and well hidden',
-        schwer: '🔴 Hard', schwerText: 'Tiny, tilted and a little see-through', andereFigur: '↩ Other character',
+        schwer: '🔴 Hard', schwerText: 'Tiny, tilted and a little see-through', andereFigur: '↩ Other character', stufeAendern: '🎚️ Change level',
         titel: (n) => `Where is ${n}?`, untertitel: (n) => `${n} is hiding. Can you find him? Tap him!`,
         runde: (n) => `Picture ${n} of 6`, tipp: '💡 Hint', weiter: 'Next picture ➜',
         gefunden: ['Yay, found him! 🎉', 'Great, there he is! ⭐', 'Well done! 💜', 'You got him! 🐾', 'Great searching! 🌸', 'Found! 🍭'],
@@ -174,7 +178,7 @@ const TEXTE = {
   el: { startTitel: 'Ποιος κρύβεται;', startText: 'Παιχνίδι αναζήτησης με τον Biskoti, τον Alfi και τον Percy',
         werFrage: 'Ποιον θέλεις να βρεις;', stufeFrage: 'Πόσο δύσκολο να είναι;',
         leicht: '🟢 Εύκολο', leichtText: 'Μεγάλος, με χρωματιστό πλαίσιο', mittel: '🟡 Μεσαίο', mittelText: 'Μικρός και καλά κρυμμένος',
-        schwer: '🔴 Δύσκολο', schwerText: 'Μικροσκοπικός, γερτός και λίγο διάφανος', andereFigur: '↩ Άλλος ήρωας',
+        schwer: '🔴 Δύσκολο', schwerText: 'Μικροσκοπικός, γερτός και λίγο διάφανος', andereFigur: '↩ Άλλος ήρωας', stufeAendern: '🎚️ Αλλαγή επιπέδου',
         titel: (n) => `Πού είναι ο ${n};`, untertitel: (n) => `Ο ${n} κρύφτηκε. Μπορείς να τον βρεις; Πάτησέ τον!`,
         runde: (n) => `Εικόνα ${n} από 6`, tipp: '💡 Βοήθεια', weiter: 'Επόμενη εικόνα ➜',
         gefunden: ['Ναι, τον βρήκες! 🎉', 'Τέλεια, εκεί είναι! ⭐', 'Μπράβο! 💜', 'Τον έπιασες! 🐾', 'Ωραίο ψάξιμο! 🌸', 'Βρέθηκε! 🍭'],
@@ -319,6 +323,7 @@ document.addEventListener('click', (e) => {
   if (f) { figurId = f.dataset.figur; zeige('wahlStufe'); return; }
   const st = e.target.closest('[data-stufe]');
   if (st) { spielStarten(st.dataset.stufe); return; }
+  if (e.target.closest('[data-zu="stufe"]')) { zeige('wahlStufe'); return; }
   if (e.target.closest('[data-zu="figur"]')) {
     figurId = null; stufeId = null;
     history.replaceState(null, '', location.pathname);
