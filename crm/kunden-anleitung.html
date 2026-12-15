@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Ihr kleines CRM – Kurzanleitung</title>
+  <style>
+    /* Eine DIN-A4-Seite zum Ausdrucken (oder als PDF speichern) */
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9ecef; font-family: "Segoe UI", Arial, sans-serif; color: #222; }
+    .seite {
+      width: 210mm; height: 297mm; margin: 10mm auto; padding: 14mm 15mm 12mm;
+      background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media print { body { background: #fff; } .seite { margin: 0; box-shadow: none; } }
+
+    h1 { margin: 0; font-size: 22pt; color: #2f6f8f; }
+    .unter { margin: 2mm 0 6mm; font-size: 10.5pt; color: #555; }
+    .raster { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 7mm; }
+    .kasten { border: 1px solid #d5dde2; border-radius: 3mm; padding: 3.5mm 4.5mm; font-size: 10.5pt; line-height: 1.45; }
+    .kasten h2 { margin: 0 0 1.5mm; font-size: 12.5pt; color: #2f6f8f; }
+    .kasten p { margin: 0; }
+    .kasten ul { margin: 0; padding-left: 4.5mm; }
+    .kasten li { margin: 0.6mm 0; }
+    .breit { grid-column: 1 / -1; }
+    .wichtig { background: #fff4d6; border-color: #f0c55a; }
+    .wichtig h2 { color: #8a6400; }
+    .gut { background: #e7f5ec; border-color: #8fd0a8; }
+    .gut h2 { color: #1e7a46; }
+    .knopf { display: inline-block; padding: 0 1.6mm; border: 1px solid #2f6f8f; border-radius: 1.2mm; color: #2f6f8f; font-size: 9.5pt; white-space: nowrap; }
+    .fuss { margin-top: auto; padding-top: 4mm; border-top: 1px solid #d5dde2; font-size: 10.5pt; display: flex; gap: 8mm; }
+    .linie { flex: 1; border-bottom: 1px solid #999; height: 6mm; }
+  </style>
+</head>
+<body>
+<div class="seite">
+
+  <h1>Ihr kleines CRM – so einfach geht's</h1>
+  <p class="unter">CRM = Customer Relationship Management: Ihre Kunden, Aufträge und Aufgaben an einem Ort.
+    Alles bleibt auf Ihrem Computer. Nichts wird ins Internet geschickt.</p>
+
+  <div class="raster">
+
+    <div class="kasten">
+      <h2>1. Starten</h2>
+      <ul>
+        <li>Doppelklick auf das CRM-Symbol auf dem Desktop.</li>
+        <li>Die CRM-Datei <strong>nicht verschieben oder umbenennen</strong>.</li>
+        <li>Immer denselben Browser benutzen (z. B. Edge).</li>
+      </ul>
+    </div>
+
+    <div class="kasten">
+      <h2>2. Kunden eintragen</h2>
+      <ul>
+        <li><span class="knopf">+ Neuer Kontakt</span> klicken, Name eintragen, <span class="knopf">Speichern</span>.</li>
+        <li>Nur der Name ist Pflicht, alles andere ist freiwillig.</li>
+        <li>Unter <strong>Notizen</strong> festhalten, was besprochen wurde.</li>
+      </ul>
+    </div>
+
+    <div class="kasten">
+      <h2>3. Nichts vergessen</h2>
+      <ul>
+        <li>Beim Kunden unter <strong>Wiedervorlagen</strong> eine Erinnerung vormerken.</li>
+        <li>Die <strong>rote Zahl</strong> am Reiter „Aufgaben“ zeigt, was heute fällig ist.</li>
+        <li><strong>📅</strong> trägt den Termin in Ihren Kalender ein.</li>
+      </ul>
+    </div>
+
+    <div class="kasten">
+      <h2>4. Aufträge im Blick</h2>
+      <ul>
+        <li>Reiter <strong>Pipeline</strong>: jede Karte ist ein möglicher Auftrag.</li>
+        <li>Karten mit der Maus nach rechts ziehen, bis <strong>Gewonnen</strong>.</li>
+        <li>Über jeder Spalte steht die Summe in Euro.</li>
+      </ul>
+    </div>
+
+    <div class="kasten">
+      <h2>5. Einfach fragen</h2>
+      <ul>
+        <li>Unten rechts auf <span class="knopf">💬 Assistent</span> klicken.</li>
+        <li>Zum Beispiel: „Verkäufe letzte Woche“, „Was ist heute fällig?“ oder einfach einen Namen.</li>
+      </ul>
+    </div>
+
+    <div class="kasten">
+      <h2>6. Anrufen und Dokumente</h2>
+      <ul>
+        <li>Beim Kunden: <strong>📞 Anrufen</strong>, <strong>✉️ E-Mail</strong>, <strong>🗺️ Karte</strong> mit einem Klick.</li>
+        <li>Angebote und Rechnungen als PDF hineinziehen.</li>
+      </ul>
+    </div>
+
+    <div class="kasten wichtig breit">
+      <h2>⚠️ Ganz wichtig: Sichern!</h2>
+      <p>Ihre Daten liegen nur auf diesem Computer. Klicken Sie <strong>einmal pro Woche</strong> auf
+        <span class="knopf">Sicherung speichern</span>. Die Datei landet im Ordner <em>Downloads</em>.
+        Kopieren Sie sie zusätzlich auf einen <strong>USB-Stick oder in Ihre Cloud</strong>. Das CRM erinnert Sie automatisch.
+        Verlauf und Websitedaten im Browser <strong>nicht löschen</strong>, sonst sind die Daten weg.
+        Zurückholen: <span class="knopf">Sicherung laden</span>.</p>
+    </div>
+
+    <div class="kasten gut breit">
+      <h2>🔒 Datenschutz mit einem Klick</h2>
+      <p>Fragt ein Kunde, welche Daten Sie über ihn haben: beim Kunden ganz unten
+        <span class="knopf">📄 Datenauskunft erstellen</span>, drucken oder als PDF schicken.
+        Möchte er gelöscht werden: <span class="knopf">🗑️ Person komplett löschen</span>.
+        Danach alte Sicherungsdateien löschen.</p>
+    </div>
+
+  </div>
+
+  <div class="fuss">
+    <span>Ihre Ansprechpartnerin / Ihr Ansprechpartner:</span><span class="linie"></span>
+    <span>Telefon:</span><span class="linie"></span>
+  </div>
+
+</div>
+</body>
+</html>

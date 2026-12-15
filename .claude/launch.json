@@ -76,6 +76,30 @@
       "port": 5187
     },
     {
+      "name": "finanzplaner",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "finanzplaner/vorschau-server.ps1"
+      ],
+      "port": 5188
+    },
+    {
+      "name": "sen-ki-solution",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "sen-ki-solution/vorschau-server.ps1"
+      ],
+      "port": 5189
+    },
+    {
       "name": "senioren-hilfe",
       "runtimeExecutable": "powershell",
       "runtimeArgs": [
@@ -86,6 +110,30 @@
         "senioren-hilfe/vorschau-server.ps1"
       ],
       "port": 5191
+    },
+    {
+      "name": "kiki-shop",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "shop/vorschau-server.ps1"
+      ],
+      "port": 5192
+    },
+    {
+      "name": "kleines-crm",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "crm/vorschau-server.ps1"
+      ],
+      "port": 5193
     }
   ]
 }

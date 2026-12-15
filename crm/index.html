@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kleines CRM</title>
+  <link rel="stylesheet" href="css/crm.css">
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-titel">
+      <img id="crm-logo" alt="Logo" hidden>
+      <div>
+      <h1 id="crm-name">Kleines CRM</h1>
+      <p class="untertitel">CRM = Customer Relationship Management · Kundenbeziehungen pflegen: Kontakte, Verkäufe und Aufgaben an einem Ort</p>
+      </div>
+    </div>
+    <nav class="kopf-knoepfe">
+      <button class="knopf leise" id="btn-einstellungen">⚙ Einstellungen</button>
+      <button class="knopf leise" id="btn-beispiel">Beispieldaten laden</button>
+      <button class="knopf leise" id="btn-sichern">Sicherung speichern</button>
+      <label class="knopf leise">
+        Sicherung laden
+        <input type="file" id="datei-laden" accept=".json" hidden>
+      </label>
+    </nav>
+  </header>
+
+  <!-- Erinnerung: lange nicht gesichert (sicherung.js) -->
+  <div class="erinnerung" id="sicherungs-erinnerung" hidden>
+    <span id="erinnerung-text"></span>
+    <button class="knopf" id="btn-jetzt-sichern">Jetzt sichern</button>
+    <button class="knopf leise" id="btn-spaeter">Morgen erinnern</button>
+  </div>
+
+  <!-- Hinweis direkt nach dem Sichern: Datei zusätzlich woanders ablegen (Backup) -->
+  <div class="erinnerung gut" id="sicherungs-hinweis" hidden>
+    <span id="hinweis-text"></span>
+    <button class="knopf" id="btn-hinweis-ok">Verstanden</button>
+  </div>
+
+  <nav class="reiter">
+    <button class="reiter-knopf aktiv" data-ansicht="kontakte">Kontakte</button>
+    <button class="reiter-knopf" data-ansicht="pipeline">Pipeline</button>
+    <button class="reiter-knopf" data-ansicht="aufgaben">Aufgaben <span class="zahl" id="faellig-zahl" hidden></span></button>
+    <button class="reiter-knopf" data-ansicht="import">Import / Export</button>
+  </nav>
+
+  <!-- Ansicht 1: Kontakte -->
+  <main class="raster ansicht" id="ansicht-kontakte">
+    <!-- Linke Spalte: Liste aller Kontakte -->
+    <section class="spalte liste">
+      <div class="liste-kopf">
+        <input type="search" id="suche" placeholder="Suchen (Name, Firma, Ort) …">
+        <select id="kategorie-filter" title="Nach Kategorie filtern"></select>
+        <button class="knopf" id="btn-neu">+ Neuer Kontakt</button>
+      </div>
+      <p class="zaehler" id="zaehler"></p>
+      <ul id="kontaktliste"></ul>
+    </section>
+
+    <!-- Rechte Spalte: Details des gewählten Kontakts -->
+    <section class="spalte details" id="details">
+      <p class="hinweis">Wähle links einen Kontakt aus oder lege einen neuen an.</p>
+    </section>
+  </main>
+
+  <!-- Ansicht 2: Pipeline-Board -->
+  <main class="ansicht" id="ansicht-pipeline" hidden>
+    <div class="pipeline-kopf">
+      <p class="hinweis">Karten mit der Maus in eine andere Spalte ziehen oder anklicken zum Bearbeiten.</p>
+      <button class="knopf" id="btn-neuer-auftrag">+ Neue Chance</button>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+
+  <!-- Ansicht 3: Aufgaben und Wiedervorlagen -->
+  <main class="ansicht" id="ansicht-aufgaben" hidden>
+    <section class="spalte">
+      <form id="aufgabe-form" class="aufgabe-neu">
+        <input name="text" required placeholder="Neue Aufgabe, z. B. Angebot nachfassen">
+        <input name="faellig" type="date" title="Fällig am">
+        <select name="kontaktId" title="Zu welchem Kontakt?"></select>
+        <button class="knopf" type="submit">Hinzufügen</button>
+      </form>
+      <div id="aufgabenliste"></div>
+    </section>
+  </main>
+
+  <!-- Ansicht 4: Import und Export -->
+  <main class="ansicht" id="ansicht-import" hidden>
+    <section class="spalte">
+      <h3>Kontakte aus Excel übernehmen</h3>
+      <ol class="schritte">
+        <li>In Excel: <em>Datei → Speichern unter → CSV (Trennzeichen-getrennt)</em></li>
+        <li>Diese CSV-Datei hier auswählen</li>
+        <li>Prüfen, welche Spalte wohin gehört, dann „Übernehmen“</li>
+      </ol>
+      <div class="zeile">
+        <label class="knopf">
+          CSV-Datei auswählen
+          <input type="file" id="csv-datei" accept=".csv,.txt" hidden>
+        </label>
+        <button class="knopf leise" id="btn-vorlage">Leere Vorlage herunterladen</button>
+      </div>
+      <div id="import-vorschau"></div>
+    </section>
+
+    <section class="spalte">
+      <h3>Kontakte nach Excel ausgeben</h3>
+      <p class="hinweis">Speichert alle Kontakte als CSV-Datei, die sich direkt in Excel öffnen lässt.</p>
+      <button class="knopf" id="btn-export">Kontakte als Excel-Liste speichern</button>
+    </section>
+  </main>
+
+  <!-- Fenster: Einstellungen (Name, Logo, Farben des Betriebs) -->
+  <dialog id="einstellungen-dialog">
+    <form id="einstellungen-form" method="dialog" class="formular">
+      <h3 class="breit">Einstellungen</h3>
+
+      <div class="breit ablage" id="karten-ablage">
+        <span>🪪 Visitenkarte oder Logo hier hineinziehen oder</span>
+        <label class="knopf leise">Bild auswählen<input type="file" accept="image/*" hidden id="karten-datei"></label>
+      </div>
+      <p class="hinweis breit klein-text">Das Bild wird oben links als Logo gezeigt. Die Farben werden automatisch daraus übernommen und können unten noch geändert werden.</p>
+
+      <label class="breit">Name des Betriebs<input name="name" placeholder="z. B. Blumen Musterfrau"></label>
+      <label>Hauptfarbe<input name="farbe" type="color"></label>
+      <label>Vorschau<span class="farb-vorschau" id="farb-vorschau">Knopf</span></label>
+      <div class="breit" id="farb-vorschlaege"></div>
+
+      <div class="zeile breit">
+        <button class="knopf" value="speichern">Übernehmen</button>
+        <button class="knopf leise" value="abbrechen" formnovalidate>Abbrechen</button>
+        <button class="knopf gefahr" value="zuruecksetzen" formnovalidate>Zurücksetzen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Fenster zum Bearbeiten einer Karte -->
+  <dialog id="auftrag-dialog">
+    <form id="auftrag-form" method="dialog" class="formular">
+      <h3 class="breit">Verkaufschance</h3>
+      <label class="breit">Titel *<input name="titel" required placeholder="z. B. Neue Website"></label>
+      <label>Kontakt<select name="kontaktId"></select></label>
+      <label>Wert in €<input name="wert" type="number" min="0" step="1"></label>
+      <label>Stufe<select name="stufe"></select></label>
+      <label>Gewonnen am<input name="gewonnenAm" type="date" title="Wird automatisch gesetzt, wenn die Karte auf „Gewonnen“ kommt"></label>
+      <div class="zeile breit">
+        <button class="knopf" value="speichern">Speichern</button>
+        <button class="knopf leise" value="abbrechen" formnovalidate>Abbrechen</button>
+        <button class="knopf gefahr" value="loeschen" formnovalidate id="btn-auftrag-loeschen">Löschen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Assistent: beantwortet Fragen zu den eigenen Daten (ohne KI, nichts verlässt den Computer) -->
+  <button class="assistent-knopf" id="assistent-auf" title="Assistent öffnen">💬 Assistent</button>
+  <aside class="assistent" id="assistent" hidden>
+    <div class="assistent-kopf">
+      <strong>Assistent</strong>
+      <button class="weg" id="assistent-zu" title="Schließen">✕</button>
+    </div>
+    <div class="verlauf" id="verlauf"></div>
+    <div class="vorschlaege" id="vorschlaege"></div>
+    <form id="frage-form" class="frage-form">
+      <input name="frage" autocomplete="off" placeholder="Frag mich etwas …">
+      <button class="knopf" type="submit">Fragen</button>
+    </form>
+  </aside>
+
+  <script src="js/crm.js"></script>
+  <script src="js/pipeline.js"></script>
+  <script src="js/aufgaben.js"></script>
+  <script src="js/import.js"></script>
+  <script src="js/dokumente.js"></script>
+  <script src="js/einstellungen.js"></script>
+  <script src="js/datenschutz.js"></script>
+  <script src="js/sicherung.js"></script>
+  <script src="js/assistent.js"></script>
+</body>
+</html>
