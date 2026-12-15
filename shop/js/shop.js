@@ -163,7 +163,7 @@ function rahmenEinbauen() {
 
 /* ---------- Vorlesen ----------
    Nutzt die eingebaute Vorlesestimme des Browsers (kostenlos, kein Zugangsschlüssel).
-   Liest die ganze Seite oder, falls Text markiert ist, nur die Markierung. */
+   Liest den Abschnitt, der gerade zu sehen ist (mit Bildbeschreibungen), oder, falls Text markiert ist, nur die Markierung. */
 const STIMM_SPRACHE = { de: 'de-DE', en: 'en-GB', el: 'el-GR' };
 function vorleseStimme() {
   const stimmen = speechSynthesis.getVoices();
@@ -175,6 +175,29 @@ function vorleseKnopfZeigen(knopf, aktiv) {
   knopf.setAttribute('aria-label', t(aktiv ? 'vorlesenStopp' : 'vorlesen'));
   knopf.querySelector('span').textContent = aktiv ? '⏹️' : '🔊';
 }
+// Ohne Markierung wird nur der Abschnitt gelesen, der gerade am meisten auf dem Bildschirm zu sehen ist
+function sichtbarerAbschnitt() {
+  const teile = [...document.querySelector('main').children].filter((el) => el.innerText.trim());
+  const oben = document.querySelector('header')?.getBoundingClientRect().bottom || 0;
+  let bester = teile[0], besterAnteil = -1;
+  for (const el of teile) {
+    const r = el.getBoundingClientRect();
+    const sichtbar = Math.min(r.bottom, innerHeight) - Math.max(r.top, oben);
+    if (sichtbar > besterAnteil) { bester = el; besterAnteil = sichtbar; }
+  }
+  return bester;
+}
+// Text des Abschnitts, dazu die Bildbeschreibungen (alt-Text), damit auch die Bilder „vorgelesen“ werden
+function abschnittText(el) {
+  let text = el.innerText;
+  el.querySelectorAll('img[alt]').forEach((img) => {
+    const alt = img.alt.trim();
+    if (!alt || img.closest('[aria-hidden="true"]')) return;
+    const titel = img.closest('figure')?.querySelector('figcaption')?.innerText.trim();
+    text = titel && text.includes(titel) ? text.replace(titel, `${titel}\n${alt}.`) : `${text}\n${alt}.`;
+  });
+  return text;
+}
 function vorlesenUmschalten(knopf) {
   if (speechSynthesis.speaking || speechSynthesis.pending) {
     speechSynthesis.cancel();
@@ -184,7 +207,7 @@ function vorlesenUmschalten(knopf) {
   const stimme = vorleseStimme();
   if (!stimme && speechSynthesis.getVoices().length) { toast(t('keineStimme')); return; }
   const markiert = String(getSelection()).trim();
-  const text = markiert || document.querySelector('main').innerText;
+  const text = markiert || abschnittText(sichtbarerAbschnitt());
   // Emojis weglassen und in kurze Stücke teilen (lange Texte bricht manche Stimme sonst ab)
   const stuecke = text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '')
     .split(/\n+|(?<=[.!?;])\s+/).map((x) => x.trim()).filter((x) => x.length > 1);
