@@ -7,3 +7,6 @@
 
 # Persönliche Claude-Freigaben (nur für diesen Computer, nicht auf GitHub)
 .claude/settings.local.json
+
+# Verkaufs-Druckvorlagen (PDFs nur nach dem Bezahlen, darum NICHT auf GitHub / nicht öffentlich)
+druckvorlagen-privat/

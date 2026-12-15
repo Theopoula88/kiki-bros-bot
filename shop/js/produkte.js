@@ -148,7 +148,7 @@ const PRODUKTE = [
     name: 'Merksatzkarten',
     preis: 7.90,
     text: "60 kleine Mutmacher von kiki.bros.bot zum Ausschneiden, für jeden Tag. Als PDF zum Ausdrucken.",
-    bald: true,
+    vorschau: 'bilder/muster-merksatzkarten.webp', // nur ein Muster, das echte PDF liegt privat (druckvorlagen-privat)
   },
   {
     id: 'schnittmuster', kat: 'printables', icon: '🧵', kopf: 'joanna-zopf',
