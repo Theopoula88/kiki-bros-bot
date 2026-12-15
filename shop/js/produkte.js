@@ -238,6 +238,13 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-malen-nach-zahlen.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/malen-nach-zahlen)
   },
   {
+    id: 'ausmalbilder', kat: 'basteln', icon: '🖍️', kopf: 'kiki-zwinkern',
+    name: 'Ausmalbilder',
+    preis: 2.90,
+    text: '5 große Ausmalbilder mit Kiki, Mick, Joti und Biskoti: an den Meteora-Felsen, beim Drachenfest vor der Akropolis, auf Fahrradtour, auf der Poolparty und dreimal Kiki. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-ausmalbilder.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/ausmalbilder)
+  },
+  {
     id: 'wochenplaner-druck', kat: 'wochenplaner', icon: '📄', kopf: 'joanna',
     name: 'Wochenplaner zum Ausdrucken',
     preis: 2.90,
