@@ -6,10 +6,9 @@
 <title>Wo ist Biskoti? kiki.bros.bot</title>
 <meta name="theme-color" content="#7b4fa6">
 <!--
-  „Wo ist Biskoti?“ – Such-Spiel von kiki.bros.bot
-  Biskoti, der kleine Roboter, versteckt sich in 6 Bildern.
-  Dieselbe Datei spielt auch „Wo ist Alfi?“ (index.html?wer=alfi)
-  und „Wo ist Percy?“ (index.html?wer=percy), jeweils mit eigenen Bildern.
+  „Wer versteckt sich?“ – Such-Spiel von kiki.bros.bot
+  Startseite: Figur wählen (Biskoti, Alfi, Percy), dann Stufe (Leicht, Mittel, Schwer).
+  Jede Figur hat 6 eigene Bilder. Direkt-Link möglich: index.html?wer=alfi&stufe=schwer
   Die Kinder tippen ihn an. Jede Runde wird er etwas kleiner.
   Alles steckt in dieser Datei: oben Aussehen (CSS), dann Gerüst (HTML), unten Logik (JavaScript).
 -->
@@ -70,6 +69,27 @@
   .ende img { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--mint); }
   .ende h2 { color: var(--flieder); margin: 12px 0 6px; }
   [hidden] { display: none !important; }
+
+  /* ---------- Startseite: Figur und Stufe wählen ---------- */
+  .auswahl { background: #fff; border-radius: 18px; padding: 18px 14px 22px; margin-top: 14px;
+    box-shadow: 0 10px 26px rgba(123,79,166,.15); text-align: center; }
+  .auswahl h2 { margin: 0 0 14px; color: var(--flieder); }
+  .figuren { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .figuren button { border: 0; background: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 1.05rem; color: var(--text); }
+  .figuren img { display: block; width: 104px; height: 104px; border-radius: 50%; border: 5px solid var(--ring, var(--mint));
+    box-shadow: 0 6px 16px rgba(0,0,0,.18); margin: 0 auto 6px; transition: transform .15s; }
+  .figuren button:hover img, .figuren button:focus-visible img { transform: scale(1.07); }
+  .stufen { display: grid; gap: 10px; max-width: 360px; margin: 0 auto; }
+  .stufen button { border: 0; border-radius: 16px; padding: 14px 16px; font: inherit; font-size: 1.1rem; font-weight: 700;
+    cursor: pointer; text-align: left; color: var(--text); }
+  .stufen button small { display: block; font-weight: 400; font-size: .85rem; margin-top: 2px; }
+  .stufen .leicht { background: #dff6ea; } .stufen .mittel { background: #fff3cf; } .stufen .schwer { background: #fde1e1; }
+  .stufe-schild { font-size: .85rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--flieder-hell); color: var(--flieder); }
+  .zurueck { border: 0; background: none; color: var(--flieder); font: inherit; font-weight: 700; cursor: pointer; margin-top: 14px; }
+  /* Leicht: farbiger Rand, damit die Figur auffällt */
+  .biskoti.rand img { box-shadow: 0 0 0 3px #ff5fa2, 0 0 10px 3px rgba(255,95,162,.6); }
+  /* Größere Tippfläche als das Bild, damit auch winzige Figuren gut zu treffen sind */
+  .biskoti .treffer { position: absolute; inset: -12px; border-radius: 50%; }
 </style>
 </head>
 <body>
@@ -77,17 +97,34 @@
   <header>
     <img id="kopfBild" src="bilder/biskoti.webp" alt="">
     <div>
-      <h1 data-t="titel"></h1>
-      <p data-t="untertitel"></p>
+      <h1 id="titel"></h1>
+      <p id="untertitel"></p>
     </div>
     <div class="sprache" role="group" aria-label="Sprache">
       <button data-sprache="de">DE</button><button data-sprache="en">EN</button><button data-sprache="el">ΕΛ</button>
     </div>
   </header>
 
-  <div class="haken" id="haken" aria-live="polite"></div>
+  <!-- 1. Figur wählen -->
+  <section class="auswahl" id="wahlFigur" hidden>
+    <h2 data-t="werFrage"></h2>
+    <div class="figuren" id="figurenListe"></div>
+  </section>
 
-  <div id="spiel">
+  <!-- 2. Stufe wählen -->
+  <section class="auswahl" id="wahlStufe" hidden>
+    <h2 data-t="stufeFrage"></h2>
+    <div class="stufen">
+      <button class="leicht" data-stufe="leicht"><span data-t="leicht"></span><small data-t="leichtText"></small></button>
+      <button class="mittel" data-stufe="mittel"><span data-t="mittel"></span><small data-t="mittelText"></small></button>
+      <button class="schwer" data-stufe="schwer"><span data-t="schwer"></span><small data-t="schwerText"></small></button>
+    </div>
+    <button class="zurueck" data-zu="figur" data-t="andereFigur"></button>
+  </section>
+
+  <!-- 3. Spielen -->
+  <div id="spiel" hidden>
+    <div class="haken" id="haken" aria-live="polite"></div>
     <div class="bild" id="bild">
       <img class="szene" id="szene" alt="">
     </div>
@@ -98,89 +135,135 @@
     </div>
   </div>
 
+  <!-- 4. Geschafft -->
   <div class="ende" id="ende" hidden>
     <img id="endeBild" src="bilder/biskoti.webp" alt="">
-    <h2 data-t="endeTitel"></h2>
-    <p data-t="endeText"></p>
-    <button class="knopf" id="nochmalKnopf" data-t="nochmal"></button>
+    <h2 id="endeTitel"></h2>
+    <p id="endeText"></p>
+    <div class="knoepfe">
+      <button class="knopf" id="naechsteStufeKnopf"></button>
+      <button class="knopf hell" id="nochmalKnopf" data-t="nochmal"></button>
+      <button class="knopf hell" data-zu="figur" data-t="andereFigur"></button>
+    </div>
   </div>
 </div>
 
 <script>
 /* ---------- 1. Texte in drei Sprachen ---------- */
 const TEXTE = {
-  de: { titel: (n) => `Wo ist ${n}?`, untertitel: (n) => `${n} hat sich versteckt. Findest du ihn? Tippe ihn an!`,
+  de: { startTitel: 'Wer versteckt sich?', startText: 'Such-Spiel mit Biskoti, Alfi und Percy',
+        werFrage: 'Wen möchtest du suchen?', stufeFrage: 'Wie schwer soll es sein?',
+        leicht: '🟢 Leicht', leichtText: 'Groß und mit buntem Rand', mittel: '🟡 Mittel', mittelText: 'Klein und gut versteckt',
+        schwer: '🔴 Schwer', schwerText: 'Winzig, schräg und etwas durchsichtig', andereFigur: '↩ Andere Figur',
+        titel: (n) => `Wo ist ${n}?`, untertitel: (n) => `${n} hat sich versteckt. Findest du ihn? Tippe ihn an!`,
         runde: (n) => `Bild ${n} von 6`, tipp: '💡 Tipp', weiter: 'Nächstes Bild ➜',
         gefunden: ['Juhu, gefunden! 🎉', 'Super, da ist er! ⭐', 'Klasse gemacht! 💜', 'Du hast ihn! 🐾', 'Toll gesucht! 🌸', 'Gefunden! 🍭'],
         daneben: 'Hier ist er nicht. Such weiter! 🔍', tippText: 'Schau mal, wo es leuchtet! ✨',
         endeTitel: 'Alle 6 gefunden! 🎉', endeText: (n) => `${n} freut sich riesig. Du bist ein echter Such-Profi!`,
-        nochmal: 'Nochmal spielen' },
-  en: { titel: (n) => `Where is ${n}?`, untertitel: (n) => `${n} is hiding. Can you find him? Tap him!`,
+        nochmal: 'Nochmal spielen', naechsteStufe: (s) => `Weiter zu ${s} ➜` },
+  en: { startTitel: 'Who is hiding?', startText: 'Search game with Biskoti, Alfi and Percy',
+        werFrage: 'Who do you want to find?', stufeFrage: 'How hard should it be?',
+        leicht: '🟢 Easy', leichtText: 'Big with a colourful ring', mittel: '🟡 Medium', mittelText: 'Small and well hidden',
+        schwer: '🔴 Hard', schwerText: 'Tiny, tilted and a little see-through', andereFigur: '↩ Other character',
+        titel: (n) => `Where is ${n}?`, untertitel: (n) => `${n} is hiding. Can you find him? Tap him!`,
         runde: (n) => `Picture ${n} of 6`, tipp: '💡 Hint', weiter: 'Next picture ➜',
         gefunden: ['Yay, found him! 🎉', 'Great, there he is! ⭐', 'Well done! 💜', 'You got him! 🐾', 'Great searching! 🌸', 'Found! 🍭'],
         daneben: 'He is not here. Keep looking! 🔍', tippText: 'Look where it glows! ✨',
         endeTitel: 'All 6 found! 🎉', endeText: (n) => `${n} is so happy. You are a real search pro!`,
-        nochmal: 'Play again' },
-  el: { titel: (n) => `Πού είναι ο ${n};`, untertitel: (n) => `Ο ${n} κρύφτηκε. Μπορείς να τον βρεις; Πάτησέ τον!`,
+        nochmal: 'Play again', naechsteStufe: (s) => `On to ${s} ➜` },
+  el: { startTitel: 'Ποιος κρύβεται;', startText: 'Παιχνίδι αναζήτησης με τον Biskoti, τον Alfi και τον Percy',
+        werFrage: 'Ποιον θέλεις να βρεις;', stufeFrage: 'Πόσο δύσκολο να είναι;',
+        leicht: '🟢 Εύκολο', leichtText: 'Μεγάλος, με χρωματιστό πλαίσιο', mittel: '🟡 Μεσαίο', mittelText: 'Μικρός και καλά κρυμμένος',
+        schwer: '🔴 Δύσκολο', schwerText: 'Μικροσκοπικός, γερτός και λίγο διάφανος', andereFigur: '↩ Άλλος ήρωας',
+        titel: (n) => `Πού είναι ο ${n};`, untertitel: (n) => `Ο ${n} κρύφτηκε. Μπορείς να τον βρεις; Πάτησέ τον!`,
         runde: (n) => `Εικόνα ${n} από 6`, tipp: '💡 Βοήθεια', weiter: 'Επόμενη εικόνα ➜',
         gefunden: ['Ναι, τον βρήκες! 🎉', 'Τέλεια, εκεί είναι! ⭐', 'Μπράβο! 💜', 'Τον έπιασες! 🐾', 'Ωραίο ψάξιμο! 🌸', 'Βρέθηκε! 🍭'],
         daneben: 'Δεν είναι εδώ. Συνέχισε να ψάχνεις! 🔍', tippText: 'Κοίτα εκεί που λάμπει! ✨',
         endeTitel: 'Βρήκες και τα 6! 🎉', endeText: (n) => `Ο ${n} χαίρεται πολύ. Είσαι πραγματικός ήρωας του ψαξίματος!`,
-        nochmal: 'Παίξε ξανά' },
+        nochmal: 'Παίξε ξανά', naechsteStufe: (s) => `Συνέχεια: ${s} ➜` },
 };
 let sprache = localStorage.getItem('biskoti-sucht-sprache') || 'de';
+const t = (k, ...a) => { const v = TEXTE[sprache][k]; return typeof v === 'function' ? v(...a) : v; };
 
-const t = (k, ...a) => { const v = TEXTE[sprache][k]; return typeof v === 'function' ? v(...(a.length ? a : [FIGUR.name])) : v; };
-
-/* ---------- 2. Die Figuren und ihre 6 Bilder ---------- */
-// groesse = wie groß die Figur ist (Anteil der Bildbreite). Jede Runde ein bisschen kleiner.
-const GROESSEN = [0.09, 0.08, 0.07, 0.06, 0.055, 0.05];
+/* ---------- 2. Die Figuren, ihre 6 Bilder und die 3 Stufen ---------- */
 const FIGUREN = {
-  biskoti: { name: 'Biskoti', kopf: 'biskoti.webp',
+  biskoti: { name: 'Biskoti', kopf: 'biskoti.webp', ring: '#3fbf9f',
              bilder: ['schaukel', 'kiki-bros', 'kiki-mint', 'joanna-alfi', 'kiki-flieder', 'kiki'] },
   // Bei Alfi keine Bilder, auf denen Alfi schon zu sehen ist
-  alfi:    { name: 'Alfi', kopf: 'alfi.webp',
+  alfi:    { name: 'Alfi', kopf: 'alfi.webp', ring: '#ff8fc0',
              bilder: ['abendessen', 'kiki-lolli', 'wertvoll', 'maedchen-blond', 'ki-frage', 'kiki-biskoti-comic'] },
-  percy:   { name: 'Percy', kopf: 'percy.webp',
+  percy:   { name: 'Percy', kopf: 'percy.webp', ring: '#e0a526',
              bilder: ['tennis', 'skaten', 'familie', 'weihnachten', 'schaukel', 'joanna-alfi'] },
 };
-const FIGUR = FIGUREN[new URLSearchParams(location.search).get('wer')] || FIGUREN.biskoti;
-const RUNDEN = FIGUR.bilder.map((b, i) => ({ bild: b + '.webp', groesse: GROESSEN[i] }));
-document.getElementById('kopfBild').src = 'bilder/' + FIGUR.kopf;
-document.getElementById('endeBild').src = 'bilder/' + FIGUR.kopf;
+// groesse = Anteil der Bildbreite in Runde 1 bis 6. drehung = wie schräg (Grad). sicht = Deckkraft. rand = bunter Ring
+const STUFEN = {
+  leicht: { groesse: [0.16, 0.15, 0.14, 0.13, 0.12, 0.11], drehung: 10, sicht: 1,   rand: true },
+  mittel: { groesse: [0.09, 0.08, 0.07, 0.06, 0.055, 0.05], drehung: 30, sicht: 1,   rand: false },
+  schwer: { groesse: [0.055, 0.05, 0.045, 0.042, 0.04, 0.038], drehung: 60, sicht: .75, rand: false },
+};
+const REIHENFOLGE = ['leicht', 'mittel', 'schwer'];
 
-/* ---------- 3. Spiel-Ablauf ---------- */
-const bildEl = document.getElementById('bild');
-const szene = document.getElementById('szene');
-const meldung = document.getElementById('meldung');
-const tippKnopf = document.getElementById('tippKnopf');
-const weiterKnopf = document.getElementById('weiterKnopf');
-let runde = 0, gefunden = false, biskoti = null;
+let figurId = null, stufeId = null, runde = 0, gefunden = false, figurEl = null;
+const FIGUR = () => FIGUREN[figurId];
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 3. Bildschirme wechseln ---------- */
+function zeige(welcher) {
+  ['wahlFigur', 'wahlStufe', 'spiel', 'ende'].forEach((id) => { $(id).hidden = id !== welcher; });
+  kopfAktualisieren();
+  window.scrollTo(0, 0);
+}
+function kopfAktualisieren() {
+  const imSpiel = figurId && (!$('spiel').hidden || !$('ende').hidden || !$('wahlStufe').hidden);
+  $('kopfBild').src = 'bilder/' + (imSpiel ? FIGUR().kopf : 'biskoti.webp');
+  $('kopfBild').alt = imSpiel ? FIGUR().name : '';
+  $('titel').textContent = imSpiel ? t('titel', FIGUR().name) : t('startTitel');
+  $('untertitel').innerHTML = imSpiel
+    ? `${t('untertitel', FIGUR().name)}${stufeId && !$('spiel').hidden ? ` <span class="stufe-schild">${t(stufeId)}</span>` : ''}`
+    : t('startText');
+  document.title = $('titel').textContent + ' kiki.bros.bot';
+}
+
+function figurenZeichnen() {
+  $('figurenListe').innerHTML = Object.entries(FIGUREN).map(([id, f]) =>
+    `<button data-figur="${id}" style="--ring:${f.ring}"><img src="bilder/${f.kopf}" alt="">${f.name}</button>`).join('');
+}
+
+function spielStarten(stufe) {
+  stufeId = stufe; runde = 0;
+  history.replaceState(null, '', `?wer=${figurId}&stufe=${stufeId}`);
+  zeige('spiel');
+  rundeStarten();
+}
+
+/* ---------- 4. Spiel-Ablauf ---------- */
+const bildEl = $('bild'), szene = $('szene'), meldung = $('meldung'), tippKnopf = $('tippKnopf'), weiterKnopf = $('weiterKnopf');
 
 function hakenZeichnen() {
-  document.getElementById('haken').innerHTML =
-    RUNDEN.map((_, i) => `<span class="${i < runde || (i === runde && gefunden) ? 'gefunden' : i === runde ? 'jetzt' : ''}">${i < runde || (i === runde && gefunden) ? '✔' : ''}</span>`).join('') +
-    `<b>${runde < RUNDEN.length ? t('runde', runde + 1) : ''}</b>`;
+  $('haken').innerHTML =
+    FIGUR().bilder.map((_, i) => { const ok = i < runde || (i === runde && gefunden);
+      return `<span class="${ok ? 'gefunden' : i === runde ? 'jetzt' : ''}">${ok ? '✔' : ''}</span>`; }).join('') +
+    `<b>${runde < 6 ? t('runde', runde + 1) : ''}</b>`;
 }
 
 function rundeStarten() {
   gefunden = false;
   meldung.textContent = '';
   weiterKnopf.hidden = true; tippKnopf.hidden = false;
-  const r = RUNDEN[runde];
-  szene.src = 'bilder/' + r.bild;
-  if (biskoti) biskoti.remove();
-  // Biskoti an einen Zufallsplatz setzen, nicht ganz am Rand, leicht schräg
-  const g = r.groesse * 100;
+  const s = STUFEN[stufeId];
+  szene.src = 'bilder/' + FIGUR().bilder[runde] + '.webp';
+  if (figurEl) figurEl.remove();
+  // Figur an einen Zufallsplatz setzen, nicht ganz am Rand, leicht schräg
+  const g = s.groesse[runde] * 100;
   const x = 4 + Math.random() * (92 - g);
   const y = 4 + Math.random() * (92 - g);
-  const drehung = Math.round(Math.random() * 60 - 30);
-  biskoti = document.createElement('button');
-  biskoti.className = 'biskoti';
-  biskoti.setAttribute('aria-label', FIGUR.name);
-  biskoti.style.cssText = `left:${x}%;top:${y}%;width:${g}%;height:${g}%;transform:rotate(${drehung}deg)`;
-  biskoti.innerHTML = `<img src="bilder/${FIGUR.kopf}" alt="">`;
-  bildEl.appendChild(biskoti);
+  const drehung = Math.round(Math.random() * 2 * s.drehung - s.drehung);
+  figurEl = document.createElement('button');
+  figurEl.className = 'biskoti' + (s.rand ? ' rand' : '');
+  figurEl.setAttribute('aria-label', FIGUR().name);
+  figurEl.style.cssText = `left:${x}%;top:${y}%;width:${g}%;height:${g}%;transform:rotate(${drehung}deg);opacity:${s.sicht}`;
+  figurEl.innerHTML = `<img src="bilder/${FIGUR().kopf}" alt=""><span class="treffer"></span>`;
+  bildEl.appendChild(figurEl);
   hakenZeichnen();
 }
 
@@ -188,8 +271,9 @@ bildEl.addEventListener('click', (e) => {
   if (gefunden) return;
   if (e.target.closest('.biskoti')) {
     gefunden = true;
-    biskoti.classList.remove('tipp');
-    biskoti.classList.add('gefunden');
+    figurEl.classList.remove('tipp');
+    figurEl.classList.add('gefunden');
+    figurEl.style.opacity = 1;
     meldung.textContent = t('gefunden')[runde];
     tippKnopf.hidden = true; weiterKnopf.hidden = false;
     hakenZeichnen();
@@ -208,35 +292,53 @@ bildEl.addEventListener('click', (e) => {
 });
 
 tippKnopf.addEventListener('click', () => {
-  if (gefunden || !biskoti) return;
-  biskoti.classList.add('tipp');
+  if (gefunden || !figurEl) return;
+  figurEl.classList.add('tipp');
   meldung.textContent = t('tippText');
 });
 
 weiterKnopf.addEventListener('click', () => {
   runde++;
-  if (runde < RUNDEN.length) { rundeStarten(); return; }
-  document.getElementById('spiel').hidden = true;
-  document.getElementById('ende').hidden = false;
-  hakenZeichnen();
+  if (runde < 6) { rundeStarten(); return; }
+  endeZeigen();
 });
 
-document.getElementById('nochmalKnopf').addEventListener('click', () => {
-  runde = 0;
-  document.getElementById('ende').hidden = true;
-  document.getElementById('spiel').hidden = false;
-  rundeStarten();
-});
+function endeZeigen() {
+  zeige('ende');
+  $('endeBild').src = 'bilder/' + FIGUR().kopf;
+  $('endeTitel').textContent = t('endeTitel');
+  $('endeText').textContent = t('endeText', FIGUR().name);
+  const naechste = REIHENFOLGE[REIHENFOLGE.indexOf(stufeId) + 1];
+  $('naechsteStufeKnopf').hidden = !naechste;
+  if (naechste) $('naechsteStufeKnopf').textContent = t('naechsteStufe', t(naechste));
+}
 
-/* ---------- 4. Sprache umschalten ---------- */
+/* ---------- 5. Knöpfe ---------- */
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-figur]');
+  if (f) { figurId = f.dataset.figur; zeige('wahlStufe'); return; }
+  const st = e.target.closest('[data-stufe]');
+  if (st) { spielStarten(st.dataset.stufe); return; }
+  if (e.target.closest('[data-zu="figur"]')) {
+    figurId = null; stufeId = null;
+    history.replaceState(null, '', location.pathname);
+    zeige('wahlFigur');
+  }
+});
+$('nochmalKnopf').addEventListener('click', () => spielStarten(stufeId));
+$('naechsteStufeKnopf').addEventListener('click', () => spielStarten(REIHENFOLGE[REIHENFOLGE.indexOf(stufeId) + 1]));
+
+/* ---------- 6. Sprache umschalten ---------- */
 function texteSetzen() {
   document.documentElement.lang = sprache;
-  document.title = t('titel') + ' kiki.bros.bot';
-  document.getElementById('kopfBild').alt = FIGUR.name;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
-  hakenZeichnen();
-  if (gefunden && runde < RUNDEN.length) meldung.textContent = t('gefunden')[runde];
+  kopfAktualisieren();
+  if (figurId && !$('spiel').hidden) {
+    hakenZeichnen();
+    if (gefunden) meldung.textContent = t('gefunden')[runde];
+  }
+  if (figurId && !$('ende').hidden) endeZeigen();
 }
 document.querySelector('.sprache').addEventListener('click', (e) => {
   const b = e.target.closest('[data-sprache]');
@@ -246,8 +348,16 @@ document.querySelector('.sprache').addEventListener('click', (e) => {
   texteSetzen();
 });
 
+/* ---------- 7. Start: Direkt-Link (?wer=alfi&stufe=leicht) oder Startseite ---------- */
+figurenZeichnen();
 texteSetzen();
-rundeStarten();
+const q = new URLSearchParams(location.search);
+if (FIGUREN[q.get('wer')]) {
+  figurId = q.get('wer');
+  if (STUFEN[q.get('stufe')]) spielStarten(q.get('stufe')); else zeige('wahlStufe');
+} else {
+  zeige('wahlFigur');
+}
 </script>
 </body>
 </html>
