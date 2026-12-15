@@ -87,19 +87,19 @@ const PRODUKTE = [
     vorschau: '../figuren-quiz/',
   },
   {
-    // Sobald das Spiel online ist: bald entfernen, vorschau: '../ordnername/' ergänzen, Preis prüfen
+    // Das Spiel liegt in Teas eigenem GitHub-Projekt „kiki-bros-wuerfel-aerger“
     id: 'mensch-aergere-dich-nicht', kat: 'spiele', icon: '🎲', kopf: 'joti',
     name: 'Würfel Ärger',
     preis: 2.90,
     text: 'Würfeln, rausschmeißen, lachen, mit der ganzen Familie als Spielfiguren.',
-    bald: true,
+    vorschau: 'https://theopoula88.github.io/kiki-bros-wuerfel-aerger/',
   },
   {
     id: '3-gewinnt', kat: 'spiele', icon: '💎', kopf: 'kiki-schmetterling',
     name: '3 gewinnt',
     preis: 2.90,
     text: 'Drei gleiche in eine Reihe, und es glitzert und funkelt.',
-    bald: true,
+    vorschau: 'https://theopoula88.github.io/dreigewinnt-biskoti/', // Teas GitHub-Projekt „dreigewinnt-biskoti“
   },
   {
     id: 'wochenplaner-digital', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-zwinkern',
@@ -112,14 +112,14 @@ const PRODUKTE = [
     id: 'bastelbogen', kat: 'printables', icon: '✂️', kopf: 'kiki-dutt',
     name: 'Bastelbogen',
     preis: 6.90,
-    text: 'Zwei Hampelmänner zum Basteln, ein kleiner Roboter und eine Prinzessin, dazu Biskotis goldene Lorbeerkrone. Als PDF zum Ausdrucken.',
+    text: 'Zwei Hampelmänner zum Basteln, ein kleiner Roboter und eine Prinzessin, dazu Biskotis goldene Lorbeerkrone. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-bastelbogen.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat)
   },
   {
     id: 'biskoti-sucht', kat: 'printables', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,
-    text: 'Wo hat sich Biskoti versteckt? 6 Suchbilder für die ganze Familie, in jedem verstecken sich 5 Biskotis. Mit Lösungen, als PDF zum Ausdrucken.',
+    text: 'Wo hat sich Biskoti versteckt? 6 Suchbilder für die ganze Familie, in jedem verstecken sich 5 Biskotis. Mit Lösungen, auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-suchbilder.webp', // nur ein Muster, das echte PDF liegt privat (druckvorlagen-privat)
   },
   {
