@@ -155,8 +155,8 @@ const PRODUKTE = [
     id: 'geschenkanhaenger', kat: 'printables', icon: '🏷️', kopf: 'kiki-zopf',
     name: 'Geschenkanhänger & Etiketten',
     preis: 2.90,
-    text: "Süße Anhänger und Etiketten mit unseren Figuren, zum Beispiel „Handgemacht mit Liebe“. Als PDF zum Ausdrucken.",
-    bald: true,
+    text: "16 Geschenkanhänger für Weihnachten, Geburtstag und Danke, dazu 12 runde Etiketten, zum Beispiel „Handgemacht mit Liebe“. Mit unserer ganzen Familie, von Kiki bis Percy. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.",
+    vorschau: 'bilder/muster-geschenkanhaenger.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/geschenkanhaenger)
   },
   {
     id: 'glasetiketten', kat: 'printables', icon: '🍬', kopf: 'mick-2',
