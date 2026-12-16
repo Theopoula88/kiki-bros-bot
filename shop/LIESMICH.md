@@ -22,7 +22,7 @@ In `js/produkte.js` einen Block in `PRODUKTE` kopieren, `id` ändern, `kat` auf 
 `bald: true` = sichtbar, aber noch nicht kaufbar.
 
 ## Nach Änderungen: Handys zeigen sonst die alte Version
-Handys und Browser merken sich `js/…` und `css/stil.css`. Darum steht in allen `*.html` hinter diesen Dateien `?v=20261216a`.
+Handys und Browser merken sich `js/…` und `css/stil.css`. Darum steht in allen `*.html` hinter diesen Dateien `?v=20261216b`.
 Nach einer Änderung diese Zahl überall erhöhen (z. B. auf das heutige Datum), dann laden alle Besucher die neue Version.
 
 ## Vor dem echten Verkauf (Checkliste)
