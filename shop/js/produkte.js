@@ -127,8 +127,8 @@ const PRODUKTE = [
     id: 'briefpapier', kat: 'printables', icon: '✉️', kopf: 'joanna',
     name: 'Briefpapier',
     preis: 3.90,
-    text: 'Mit zarten Blüten und unseren Figuren in den Ecken, für liebe Grüße. Als PDF zum Ausdrucken.',
-    bald: true,
+    text: '8 Motive mit unserer ganzen Familie, jedes einmal mit Linien und einmal ohne, zum Beispiel „Liebe Grüße“ oder „Post für dich“. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-briefpapier.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/briefpapier)
   },
   {
     id: 'spielbretter', kat: 'printables', icon: '🎲', kopf: 'joti',
@@ -158,6 +158,7 @@ const PRODUKTE = [
     text: "16 Geschenkanhänger für Weihnachten, Geburtstag und Danke, dazu 12 runde Etiketten, zum Beispiel „Handgemacht mit Liebe“. Mit unserer ganzen Familie, von Kiki bis Percy. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.",
     vorschau: 'bilder/muster-geschenkanhaenger.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/geschenkanhaenger)
   },
+  /* Vorerst ausgeblendet (16.12.2026, Wunsch von Tea). Zum Zurückholen diese Zeile und die Zeile mit dem Ende-Zeichen löschen.
   {
     id: 'glasetiketten', kat: 'printables', icon: '🍬', kopf: 'mick-2',
     name: 'Etiketten für Gläser',
@@ -165,12 +166,13 @@ const PRODUKTE = [
     text: "Hübsche Etiketten für eure Gläser, zum Beispiel für Micks Candy Mix, Kekse oder Tee. Als PDF zum Ausdrucken.",
     bald: true,
   },
+  */
   {
     id: 'tuerschilder', kat: 'printables', icon: '🚪', kopf: 'percy',
     name: 'Türschilder',
     preis: 2.90,
-    text: "Türschilder fürs Kinderzimmer mit Kiki, Mick oder Percy. Als PDF zum Ausdrucken.",
-    bald: true,
+    text: '8 Türschilder mit Platz für den Namen, zum Beispiel „Bitte erst anklopfen!“ mit Percy, dazu ein Anhänger für die Türklinke. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-tuerschilder.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/tuerschilder)
   },
   {
     // gratis, liegt in der Überraschungs-Kachel
@@ -184,9 +186,10 @@ const PRODUKTE = [
     id: 'belohnungstafel', kat: 'printables', icon: '✅', kopf: 'joti',
     name: 'Belohnungstafel',
     preis: 2.90,
-    text: "Für jede erledigte Aufgabe gibt es einen Sticker oder ein Häkchen. Als PDF zum Ausdrucken.",
-    bald: true,
+    text: '8 Wochentafeln, jede mit einem anderen aus unserer Familie, und 160 Sticker zum Ausschneiden. Für jede erledigte Aufgabe gibt es einen Sticker oder ein Häkchen. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-belohnungstafel.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/belohnungstafel)
   },
+  /* Vorerst ausgeblendet (16.12.2026, Wunsch von Tea). Zum Zurückholen diese Zeile und die Zeile mit dem Ende-Zeichen löschen.
   {
     id: 'einkaufszettel', kat: 'printables', icon: '🛒', kopf: 'biskoti-kopfhoerer',
     name: 'Einkaufszettel',
@@ -194,6 +197,7 @@ const PRODUKTE = [
     text: "Einkaufszettel mit Biskoti oder einem unserer Avatare in der Ecke. Als PDF zum Ausdrucken.",
     bald: true,
   },
+  */
   {
     id: 'jahreskalender', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-dutt',
     name: 'Jahreskalender 2027',
