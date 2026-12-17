@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stempelkarte zum Ausdrucken, kiki.bros.bot</title>
+<meta name="theme-color" content="#7049b8">
+<!--
+  Gratis Stempelkarte von kiki.bros.bot (Überraschungs-Kachel im Shop)
+  10 Karten, 2 pro A4-Seite (halbe Seite je Karte). Links ein Bild (immer ganz, nie abgeschnitten),
+  rechts 10 viereckige Stempelfelder mit Nummern. Bewusst ruhig gestaltet: weiße Felder, klare Ränder.
+  Bilder tauschen: bilder/1.jpg bis bilder/10.jpg ersetzen.
+  Neues PDF: diese Seite in Edge öffnen → Strg+P → Als PDF speichern (Ränder „Keine“, Hintergrundgrafiken an)
+  und als stempelkarte-de.pdf / -en.pdf / -el.pdf in diesen Ordner legen.
+-->
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #3a2f5c;
+    background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%), radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb; }
+
+  /* Bildschirm-Kopf */
+  .kopfzeile { max-width: 900px; margin: 0 auto; padding: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .kopfzeile .symbol { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 2rem; border: 3px solid #0a6f6f; }
+  .kopfzeile h1 { font-size: 1.5rem; color: #7049b8; }
+  .kopfzeile p { margin-top: 2px; }
+  .sprache { margin-left: auto; display: flex; gap: 4px; }
+  .sprache button { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 6px 11px; font-weight: 700; cursor: pointer; }
+  .sprache button[aria-pressed="true"] { background: #7049b8; color: #fff; border-color: #7049b8; }
+  .knoepfe { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .knoepfe a, .knoepfe button { font: inherit; font-weight: 700; font-size: .95rem; text-decoration: none; border: 0; border-radius: 999px;
+    padding: 9px 16px; cursor: pointer; background: #7049b8; color: #fff; }
+  .knoepfe .mint { background: #0a6f6f; }
+  :focus-visible { outline: 3px solid #0a6f6f; outline-offset: 2px; }
+  .tipp { max-width: 900px; margin: 0 auto 12px; padding: 0 14px; line-height: 1.5; }
+  main { overflow-x: auto; padding-bottom: 10mm; }
+
+  /* Druckblätter: je Blatt zwei Karten */
+  .blatt { width: 210mm; height: 297mm; margin: 0 auto 10mm; background: #fff; box-shadow: 0 4px 18px rgba(112,73,184,.18); overflow: hidden; }
+  .karte { height: 148.5mm; padding: 9mm 7mm; display: flex; gap: 6mm; align-items: center; }
+  .karte + .karte { border-top: .4mm dashed #b9aed6; }
+  .bild { width: 62mm; height: 62mm; flex: none; border: 1mm solid #7049b8; border-radius: 4mm; background: #f4f0fb;
+    display: flex; align-items: center; justify-content: center; padding: 1.5mm; }
+  .bild img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2mm; display: block; }
+  .rechts { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; }
+  .kopf { display: flex; justify-content: space-between; align-items: baseline; }
+  .kopf h2 { font-size: 19pt; color: #7049b8; }
+  .marke { font-size: 9pt; color: #665a8a; }
+  .name { font-size: 12pt; border-bottom: .5mm solid #3a2f5c; padding-bottom: 1mm; }
+  .felder { display: grid; grid-template-columns: repeat(5, 23.5mm); grid-template-rows: repeat(2, 23.5mm); gap: 3mm; justify-content: center; }
+  .feld { border: 1mm solid #7049b8; border-radius: 1.5mm; background: #fff; position: relative; }
+  .feld span { position: absolute; top: .8mm; left: 1.4mm; font-size: 8pt; font-weight: 700; color: #7049b8; }
+  .fuss { text-align: center; font-size: 12pt; font-weight: 600; color: #0a6f6f; }
+
+  @media print {
+    body { background: #fff; }
+    .kopfzeile, .tipp { display: none; }
+    main { overflow: visible; padding: 0; }
+    .blatt { margin: 0; box-shadow: none; break-after: page; }
+  }
+</style>
+</head>
+<body>
+<header class="kopfzeile">
+  <div class="symbol" aria-hidden="true">⭐</div>
+  <div><h1 data-t="titel"></h1><p data-t="untertitel"></p></div>
+  <div class="sprache" role="group" aria-label="Sprache">
+    <button data-sprache="de" lang="de">DE</button><button data-sprache="en" lang="en">EN</button><button data-sprache="el" lang="el">ΕΛ</button>
+  </div>
+  <div class="knoepfe">
+    <button id="drucken" data-t="drucken"></button>
+    <a id="pdf" href="stempelkarte-de.pdf" download data-t="pdf"></a>
+    <a class="mint" href="../shop/" data-t="zumShop"></a>
+  </div>
+</header>
+<p class="tipp" data-t="tipp"></p>
+<main id="blaetter"></main>
+
+<script>
+const ANZAHL_KARTEN = 10;   // bilder/1.jpg bis bilder/10.jpg
+const ANZAHL_FELDER = 10;
+
+const TEXTE = {
+  de: { titel: 'Stempelkarte zum Ausdrucken', untertitel: 'Ein Geschenk von uns, ganz gratis 🎀', drucken: '🖨️ Drucken',
+        pdf: '⬇️ PDF herunterladen', zumShop: '🛍️ Zum Shop', karte: 'Meine Stempelkarte', name: 'Name:',
+        fuss: 'Karte voll? Hurra, geschafft! 🎉',
+        tipp: '<strong>So geht’s:</strong> Ausdrucken, an der gestrichelten Linie in der Mitte durchschneiden und für jede geschaffte Sache einen Stempel in das nächste Feld drücken. Die Felder sind viereckig und groß, damit euer Stempel gut hineinpasst. 💜' },
+  en: { titel: 'Stamp card to print', untertitel: 'A gift from us, completely free 🎀', drucken: '🖨️ Print',
+        pdf: '⬇️ Download PDF', zumShop: '🛍️ To the shop', karte: 'My Stamp Card', name: 'Name:',
+        fuss: 'Card full? Hooray, you did it! 🎉',
+        tipp: '<strong>How it works:</strong> Print it, cut along the dashed line in the middle, and press a stamp into the next box for every little thing you manage. The boxes are square and big, so your stamp fits in nicely. 💜' },
+  el: { titel: 'Κάρτα με σφραγίδες για εκτύπωση', untertitel: 'Ένα δώρο από εμάς, εντελώς δωρεάν 🎀', drucken: '🖨️ Εκτύπωση',
+        pdf: '⬇️ Λήψη PDF', zumShop: '🛍️ Στο κατάστημα', karte: 'Η κάρτα μου με σφραγίδες', name: 'Όνομα:',
+        fuss: 'Γέμισε η κάρτα; Ζήτω, τα κατάφερες! 🎉',
+        tipp: '<strong>Πώς γίνεται:</strong> Τύπωσέ την, κόψε στη διακεκομμένη γραμμή στη μέση και βάλε μια σφραγίδα στο επόμενο κουτάκι για κάθε μικρό σου κατόρθωμα. Τα κουτάκια είναι τετράγωνα και μεγάλα, για να χωράει άνετα η σφραγίδα σας. 💜' },
+};
+
+let sprache = localStorage.getItem('kikiSprache');
+if (!TEXTE[sprache]) sprache = 'de';
+
+function karteHtml(nr, T) {
+  const felder = Array.from({ length: ANZAHL_FELDER }, (_, i) => `<div class="feld"><span>${i + 1}</span></div>`).join('');
+  return `<section class="karte">
+    <div class="bild"><img src="bilder/${nr}.jpg" alt=""></div>
+    <div class="rechts">
+      <div class="kopf"><h2>${T.karte}</h2><span class="marke">kiki.bros.bot</span></div>
+      <div class="name">${T.name}</div>
+      <div class="felder">${felder}</div>
+      <div class="fuss">${T.fuss}</div>
+    </div></section>`;
+}
+
+function zeichnen() {
+  const T = TEXTE[sprache];
+  document.documentElement.lang = sprache;
+  document.title = `${T.titel}, kiki.bros.bot`;
+  document.querySelectorAll('[data-t]').forEach((e) => { e.innerHTML = T[e.dataset.t]; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  const pdf = document.getElementById('pdf');
+  pdf.href = `stempelkarte-${sprache}.pdf`;
+  pdf.setAttribute('download', `kiki-bros-bot-stempelkarte-${sprache}.pdf`);
+  let html = '';
+  for (let nr = 1; nr <= ANZAHL_KARTEN; nr += 2) {
+    html += `<div class="blatt">${karteHtml(nr, T)}${nr + 1 <= ANZAHL_KARTEN ? karteHtml(nr + 1, T) : ''}</div>`;
+  }
+  document.getElementById('blaetter').innerHTML = html;
+}
+
+document.querySelectorAll('[data-sprache]').forEach((b) => b.addEventListener('click', () => {
+  sprache = b.dataset.sprache;
+  localStorage.setItem('kikiSprache', sprache);
+  zeichnen();
+}));
+document.getElementById('drucken').addEventListener('click', () => print());
+zeichnen();
+</script>
+</body>
+</html>

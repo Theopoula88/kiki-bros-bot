@@ -183,6 +183,14 @@ const PRODUKTE = [
     vorschau: '../lesezeichen/',
   },
   {
+    // gratis, liegt in der Überraschungs-Kachel
+    id: 'stempelkarte', kat: 'ueberraschung', icon: '⭐', kopf: 'kiki-zopf',
+    name: 'Stempelkarte',
+    preis: 0,
+    text: "10 Mitmachkarten mit großen, viereckigen Stempelfeldern. Für jede geschaffte Sache gibt es einen Stempel. Gratis zum Ausdrucken!",
+    vorschau: '../stempelkarte/',
+  },
+  {
     id: 'belohnungstafel', kat: 'printables', icon: '✅', kopf: 'joti',
     name: 'Belohnungstafel',
     preis: 2.90,
