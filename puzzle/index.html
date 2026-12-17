@@ -87,6 +87,12 @@
     touch-action: none; box-shadow: 0 1px 4px rgba(0,0,0,.25); position: relative; }
   .zelle .stueck { box-shadow: none; }
   .stueck.gewaehlt { outline: 4px solid #f5c842; outline-offset: -4px; z-index: 2; }
+  /* Richtig gelegt: Teil rastet ein, kann nicht mehr bewegt werden */
+  .stueck.fest { cursor: default; touch-action: auto; }
+  .stueck.eingerastet::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: calc(var(--sh) * .55); font-weight: 900; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.5);
+    background: rgba(47,191,113,.45); box-shadow: inset 0 0 0 4px #2fbf71; animation: einrasten 1.6s ease forwards; }
+  @keyframes einrasten { 0% { opacity: 0; transform: scale(1.25); } 20% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
   .stueck.fliegt { position: fixed; z-index: 50; pointer-events: none; box-shadow: 0 8px 22px rgba(0,0,0,.35); transform: scale(1.06); }
 
   /* Hilfe-Anzeigen (für beide Spielarten) */
@@ -205,7 +211,7 @@ const TEXTE = {
     beispiel: 'So soll es aussehen', beispielKlein: 'Antippen = groß ansehen',
     zuege: 'Züge', zeit: 'Zeit', richtigZahl: 'Richtig', hilfen: 'Hilfen', vorlageSchild: 'So sieht es fertig aus',
     anleitungTauschen: 'Tippe zwei Teile an, dann tauschen sie die Plätze. Lege alle Teile richtig hin.',
-    anleitungZiehen: 'Zieh die Teile von außen in das Feld. Oder: erst ein Teil antippen, dann den Platz im Feld.',
+    anleitungZiehen: 'Zieh die Teile von außen in das Feld. Oder: erst ein Teil antippen, dann den Platz im Feld. Liegt ein Teil richtig, rastet es mit einem grünen Häkchen ein.',
     geschafft: 'Geschafft! 🎉', naechstes: 'Nächstes Bild', nochmal: 'Nochmal',
     fertigText: (z, t, h) => `Du hast ${z} ${z === 1 ? 'Zug' : 'Züge'} gebraucht, in ${t}${h ? `, mit ${h} Hilfe${h === 1 ? '' : 'n'}` : ', ganz ohne Hilfe'}.`,
     teil: (nr, liegt) => `Teil ${nr}${liegt ? ', liegt richtig' : ''}`, platz: (nr) => `Platz ${nr}, leer`,
@@ -217,7 +223,7 @@ const TEXTE = {
     beispiel: 'This is how it should look', beispielKlein: 'Tap to see it big',
     zuege: 'Moves', zeit: 'Time', richtigZahl: 'Correct', hilfen: 'Help used', vorlageSchild: 'This is how it looks when finished',
     anleitungTauschen: 'Tap two pieces and they swap places. Put every piece in the right spot.',
-    anleitungZiehen: 'Drag the pieces from the outside into the frame. Or tap a piece first, then its place in the frame.',
+    anleitungZiehen: 'Drag the pieces from the outside into the frame. Or tap a piece first, then its place in the frame. When a piece is in the right spot, it locks in with a green tick.',
     geschafft: 'You did it! 🎉', naechstes: 'Next picture', nochmal: 'Play again',
     fertigText: (z, t, h) => `You needed ${z} move${z === 1 ? '' : 's'} in ${t}${h ? `, with ${h} help${h === 1 ? '' : 's'}` : ', without any help'}.`,
     teil: (nr, liegt) => `Piece ${nr}${liegt ? ', in the right place' : ''}`, platz: (nr) => `Place ${nr}, empty`,
@@ -229,7 +235,7 @@ const TEXTE = {
     beispiel: 'Έτσι πρέπει να είναι', beispielKlein: 'Πάτησε για μεγάλη εικόνα',
     zuege: 'Κινήσεις', zeit: 'Χρόνος', richtigZahl: 'Σωστά', hilfen: 'Βοήθειες', vorlageSchild: 'Έτσι είναι όταν τελειώσει',
     anleitungTauschen: 'Πάτησε δύο κομμάτια και αλλάζουν θέση. Βάλε όλα τα κομμάτια στη σωστή θέση.',
-    anleitungZiehen: 'Σύρε τα κομμάτια από έξω μέσα στο πλαίσιο. Ή πάτησε πρώτα ένα κομμάτι και μετά τη θέση του.',
+    anleitungZiehen: 'Σύρε τα κομμάτια από έξω μέσα στο πλαίσιο. Ή πάτησε πρώτα ένα κομμάτι και μετά τη θέση του. Όταν ένα κομμάτι μπει σωστά, κουμπώνει με ένα πράσινο τικ.',
     geschafft: 'Τα κατάφερες! 🎉', naechstes: 'Επόμενη εικόνα', nochmal: 'Ξανά',
     fertigText: (z, t, h) => `Χρειάστηκες ${z} ${z === 1 ? 'κίνηση' : 'κινήσεις'} σε ${t}${h ? `, με ${h} ${h === 1 ? 'βοήθεια' : 'βοήθειες'}` : ', χωρίς καμία βοήθεια'}.`,
     teil: (nr, liegt) => `Κομμάτι ${nr}${liegt ? ', στη σωστή θέση' : ''}`, platz: (nr) => `Θέση ${nr}, άδεια`,
@@ -250,6 +256,7 @@ const $ = (id) => document.getElementById(id);
 let bildNr = 0, stufe = 1;
 let lage = [], ablage = [], gewaehlt = null;   // gewaehlt: {wo:'platz'|'ablage', nr}
 let zuege = 0, hilfen = 0, start = 0, uhr = null, fertig = false, ar = 1;
+let eingerastet = -1;   // Platz, auf dem gerade ein Teil richtig eingerastet ist (für das grüne Häkchen)
 const modus = () => BILDER[bildNr].modus;
 const n = () => STUFEN[stufe].n;
 const bildUrl = () => `bilder/${bildNr + 1}.jpg`;
@@ -336,8 +343,11 @@ function teilGroesse() {
 function zeichnenZiehen() {
   const { sw, sh } = teilGroesse();
   const seiteZahl = innerWidth > 640 && $('spiel').clientWidth > 640 ? n() * 2 : 0;
-  const stueck = (teil, wo, nr) => `<button type="button" class="stueck${istGewaehlt(wo, nr) ? ' gewaehlt' : ''}" data-teil="${teil}" data-wo="${wo}" data-nr="${nr}"
-    aria-label="${T().teil(teil + 1, wo === 'platz' && teil === nr)}" aria-pressed="${istGewaehlt(wo, nr)}" style="${hintergrund(teil)}"></button>`;
+  const stueck = (teil, wo, nr) => {
+    const fest = wo === 'platz' && teil === nr;
+    return `<button type="button" class="stueck${fest ? ' fest' : ''}${fest && nr === eingerastet ? ' eingerastet' : ''}${istGewaehlt(wo, nr) ? ' gewaehlt' : ''}" data-teil="${teil}" data-wo="${wo}" data-nr="${nr}"
+    aria-label="${T().teil(teil + 1, fest)}" ${fest ? 'aria-disabled="true" tabindex="-1"' : `aria-pressed="${istGewaehlt(wo, nr)}"`} style="${hintergrund(teil)}"></button>`;
+  };
   const ablageStuecke = ablage.map((teil, i) => stueck(teil, 'ablage', i));
   const links = ablageStuecke.slice(0, seiteZahl).join('');
   const rechts = ablageStuecke.slice(seiteZahl, seiteZahl * 2).join('');
@@ -372,12 +382,15 @@ function teilVon(ort) { return ort.wo === 'platz' ? lage[ort.nr] : ablage[ort.nr
 
 function bewegen(von, nach, zaehlen = true) {
   const teil = teilVon(von);
-  if (teil === undefined || teil < 0) return;
+  gewaehlt = null;
+  // Nichts zu tun (z. B. Teil außen wieder abgelegt): nur neu zeichnen, damit kein Teil in der Luft hängen bleibt
+  if (teil === undefined || teil < 0) { zeichnen(); return; }
   if (nach.wo === 'ablage') {                 // zurück nach außen
-    if (von.wo === 'ablage') return;
+    if (von.wo === 'ablage') { zeichnen(); return; }
     lage[von.nr] = -1; ablage.push(teil);
   } else {
-    if (von.wo === 'platz' && von.nr === nach.nr) return;
+    if (von.wo === 'platz' && von.nr === nach.nr) { zeichnen(); return; }
+    if (modus() === 'ziehen' && lage[nach.nr] === nach.nr) { zeichnen(); return; } // dort liegt schon das richtige Teil
     const dort = lage[nach.nr];
     if (von.wo === 'platz') { lage[von.nr] = dort; }              // tauschen (oder leer lassen)
     else { ablage.splice(von.nr, 1); if (dort >= 0) ablage.push(dort); } // verdrängtes Teil geht nach außen
@@ -385,7 +398,9 @@ function bewegen(von, nach, zaehlen = true) {
   }
   if (zaehlen) zuege++;
   gewaehlt = null;
+  eingerastet = modus() === 'ziehen' && nach.wo === 'platz' && teil === nach.nr ? nach.nr : -1;
   zeichnen();
+  eingerastet = -1;
   pruefen();
 }
 
@@ -422,6 +437,7 @@ $('spielfeld').addEventListener('click', (e) => {
   const st = e.target.closest('.stueck');
   const zelle = e.target.closest('.zelle');
   const abl = e.target.closest('[data-ablage]');
+  if (st && st.classList.contains('fest')) return;   // richtig liegende Teile bleiben liegen
   if (st) {
     const ort = { wo: st.dataset.wo, nr: +st.dataset.nr };
     if (gewaehlt && ort.wo === 'platz' && !(gewaehlt.wo === 'platz' && gewaehlt.nr === ort.nr)) { bewegen(gewaehlt, ort); fokus(`[data-zelle="${ort.nr}"] .stueck`); return; }
@@ -445,8 +461,9 @@ $('spielfeld').addEventListener('keydown', (e) => {
 /* Ziehen mit Finger oder Maus (nur beim Hineinziehen) */
 let zug = null;
 $('spielfeld').addEventListener('pointerdown', (e) => {
+  if (document.querySelector('.stueck.fliegt')) { zug = null; zeichnen(); return; }   // falls noch ein Teil von vorher in der Luft hängt
   const st = e.target.closest('.stueck');
-  if (!st || fertig || e.button > 0) return;
+  if (!st || st.classList.contains('fest') || fertig || e.button > 0) return;
   zug = { st, x: e.clientX, y: e.clientY, von: { wo: st.dataset.wo, nr: +st.dataset.nr }, aktiv: false, id: e.pointerId };
 });
 addEventListener('pointermove', (e) => {
@@ -481,6 +498,8 @@ addEventListener('pointerup', (e) => {
   else zeichnen();                           // daneben: Teil springt zurück
 });
 addEventListener('pointercancel', () => { if (zug) { zug = null; zeichnen(); } });
+addEventListener('blur', () => { if (zug) { zug = null; zeichnen(); } });   // z. B. Maus außerhalb des Fensters losgelassen
+document.addEventListener('mouseleave', () => { if (zug && zug.aktiv) { zug = null; zeichnen(); } });
 
 /* Pfeiltasten beim Tauschen */
 $('spielfeld').addEventListener('keydown', (e) => {
