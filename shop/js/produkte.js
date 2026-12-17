@@ -117,6 +117,13 @@ const PRODUKTE = [
     vorschau: '../huehner/',
   },
   {
+    id: 'blitzblank', kat: 'spiele', icon: '🪥', kopf: 'biskoti-kopfhoerer',
+    name: 'Blitzblank mit Kiki & Biskoti',
+    preis: 3.90,
+    text: 'Zähneputzen mit Spaß: 2-Minuten-Putz-Timer, bei dem der beschlagene Spiegel immer klarer wird, und die Zuckermonster-Jagd zum Wegwischen. Mit Vorlesen, Musik und Hilfe-Knopf.',
+    vorschau: '../blitzblank/',
+  },
+  {
     id: 'wochenplaner-digital', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-zwinkern',
     name: 'Wochenplaner digital',
     preis: 4.90,

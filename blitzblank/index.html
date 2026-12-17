@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blitzblank mit Kiki & Biskoti, kiki.bros.bot</title>
+<meta name="theme-color" content="#7049b8">
+<!--
+  Blitzblank mit Kiki & Biskoti von kiki.bros.bot, Zahnputz-App mit zwei Teilen in einer Datei:
+  • PUTZ-TIMER (Bild: Kiki und Biskoti): 2 Minuten putzen. Der beschlagene Spiegel wird immer klarer,
+    Biskoti sagt alle 30 Sekunden die nächste Ecke an (oben links, oben rechts, unten links, unten rechts).
+  • ZUCKERMONSTER-JAGD (Bild: Mick, Kiki und Biskoti): Zuckermonster schnell antippen, den Lolli nicht!
+    Die goldene Zahnbürste putzt alle Monster auf einmal weg. 3 Tempo-Stufen, 45 Sekunden pro Runde.
+  Vorlesen mit der Computerstimme (DE/EN/EL), Ton an/aus, großer Hilfe-Knopf, „Beenden“ jederzeit.
+  Sprache: oben DE / EN / ΕΛ, oder per Link ?sprache=en bzw. ?sprache=el
+  Alle Texte stehen unten bei TEXTE, die Zahlen fürs Tempo bei STUFEN.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --lila: #7049b8; --lila-hell: #f1eafb; --tuerkis: #0a6f6f; --mint: #b8ecd9; --text: #3a2f5c; --leise: #665a8a; --gelb: #ffe9a8; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #e6dcfa 0, transparent 45%), radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  :focus-visible { outline: 3px solid var(--tuerkis); outline-offset: 2px; }
+  .nur-vorlesen { position: absolute; left: -9999px; }
+
+  header { max-width: 1100px; margin: 0 auto; padding: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .symbol { width: 56px; height: 56px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.9rem; border: 3px solid #7ad3c4; flex: none; }
+  h1 { font-size: 1.5rem; color: var(--lila); }
+  header p { color: var(--leise); }
+  .oben-rechts { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sprache { display: flex; gap: 4px; }
+  .sprache button, .pille { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 7px 13px; font-weight: 700; }
+  .sprache button[aria-pressed="true"], .pille[aria-pressed="true"] { background: var(--lila); color: #fff; border-color: var(--lila); }
+  .vorleseknopf { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 800; font-size: 1.05rem; background: var(--mint); color: var(--tuerkis); box-shadow: 0 3px 0 #7cc7ad; }
+  .vorleseknopf[aria-pressed="false"] { background: #eee; color: #777; box-shadow: 0 3px 0 #ccc; }
+  .stimmhinweis { background: #fff6d6; border: 2px solid #f5c842; border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; font-weight: 600; line-height: 1.4; }
+  .hilfeknopf { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 800; background: var(--gelb); color: #5a4300; font-size: 1.05rem; box-shadow: 0 3px 0 #e0c264; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 0 14px 120px; }
+
+  /* Startseite */
+  .einstellungen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; justify-content: center; }
+  .einstellungen b { color: var(--lila); }
+  .hinweis { text-align: center; font-weight: 700; color: var(--lila); margin-bottom: 12px; font-size: 1.1rem; }
+  .karten { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .karte { background: #fff; border: 3px solid transparent; border-radius: 22px; padding: 16px; text-align: left; box-shadow: 0 4px 18px rgba(112,73,184,.12); display: flex; flex-direction: column; gap: 10px; }
+  .karte:hover { border-color: #7ad3c4; }
+  .karte img { width: 100%; aspect-ratio: 1402 / 1122; object-fit: cover; border-radius: 14px; display: block; }
+  .karte strong { display: block; font-size: 1.35rem; color: var(--lila); margin-bottom: 4px; }
+  .karte span { color: var(--leise); line-height: 1.4; font-size: 1.05rem; }
+  .karte .los { display: block; width: fit-content; margin-top: 12px; background: var(--lila); color: #fff; font-style: normal; font-weight: 800; font-size: 1.3rem;
+    border-radius: 999px; padding: 12px 28px; box-shadow: 0 4px 0 #4e2f8a; }
+  .karte:hover .los { background: #5d3aa0; }
+  .sternzahl { text-align: center; margin-top: 16px; font-weight: 700; color: var(--tuerkis); font-size: 1.1rem; }
+
+  /* Leiste oben auf den Spielseiten */
+  .leiste { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .beenden { border: 0; background: #ff6b8b; color: #fff; border-radius: 999px; padding: 10px 20px; font-weight: 800; font-size: 1.1rem; box-shadow: 0 3px 0 #c9405f; }
+  .pausenknopf { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 10px 18px; font-weight: 800; font-size: 1.05rem; }
+  .leiste .wert { background: #fff; border-radius: 14px; padding: 7px 13px; box-shadow: 0 2px 8px rgba(112,73,184,.1); font-weight: 600; }
+  .leiste .wert b { color: var(--lila); font-size: 1.2rem; margin-left: 4px; }
+  .anleitung { color: var(--leise); margin-bottom: 8px; font-weight: 600; }
+
+  /* Bild in voller Größe, nichts wird abgeschnitten */
+  .bildbox { position: relative; width: min(100%, calc(72vh * 1402 / 1122)); aspect-ratio: 1402 / 1122; border-radius: 22px; overflow: hidden;
+    border: 4px solid var(--lila); background: #fff; user-select: none; -webkit-user-select: none; margin: 0 auto; }
+  .bildbox > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+  /* Putz-Timer */
+  .timergitter { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; align-items: start; }
+  #nebel { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 1.4s; pointer-events: none; }
+  #nebel.weg { opacity: 0; }
+  .schaum { position: absolute; bottom: -40px; pointer-events: none; animation: aufsteigen 2.6s ease-in forwards; z-index: 2; }
+  @keyframes aufsteigen { 15% { opacity: 1; } 100% { transform: translateY(-520px) translateX(var(--dx)); opacity: 0; } }
+  .glitzer { position: absolute; pointer-events: none; animation: glitzern 1.2s forwards; z-index: 2; font-size: 26px; }
+  @keyframes glitzern { 0% { scale: 0; } 40% { scale: 1.3; } 100% { scale: 1; opacity: 0; } }
+  .tafel { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 4px 18px rgba(112,73,184,.12); display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .uhr { position: relative; width: 190px; height: 190px; }
+  .uhr svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .uhr circle { fill: none; stroke-width: 16; }
+  .uhr .spur { stroke: var(--lila-hell); }
+  .uhr .rest { stroke: url(#verlauf); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+  .uhr .zahl { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; font-weight: 900; color: var(--lila); font-variant-numeric: tabular-nums; }
+  .uhr.knapp .zahl { color: #e0457b; animation: pochen .5s infinite alternate; }
+  @keyframes pochen { to { scale: 1.1; } }
+  .mund { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border-radius: 50% 50% 46% 46% / 30% 30% 40% 40%; background: #ffd9e3; border: 4px solid #f4a3b8; }
+  .zone { --f: 0; position: relative; overflow: hidden; border-radius: 14px; background: #fff; padding: 12px 6px; text-align: center; font-weight: 800; font-size: 1rem; color: var(--leise); }
+  .zone::before { content: ""; position: absolute; inset: 0; width: calc(var(--f) * 100%); background: var(--mint); z-index: 0; }
+  .zone span { position: relative; z-index: 1; }
+  .zone .zahn { display: block; font-size: 1.6rem; }
+  .zone.aktiv { color: var(--tuerkis); box-shadow: 0 0 0 4px #2fbf9f; animation: wackeln .7s infinite alternate; }
+  .zone.fertig { color: var(--tuerkis); }
+  @keyframes wackeln { from { rotate: -2deg; } to { rotate: 2deg; scale: 1.04; } }
+
+  /* Zuckermonster-Jagd */
+  .feld { touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ctext x='2' y='32' font-size='30'%3E%F0%9F%AA%A5%3C/text%3E%3C/svg%3E") 8 30, crosshair; }
+  .feld::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.22); pointer-events: none; }
+  .feld.blitz { animation: blitz .5s; }
+  @keyframes blitz { 30% { box-shadow: inset 0 0 0 999px rgba(255,236,140,.55); } }
+  .monster { position: absolute; left: 0; top: 0; border: 0; padding: 0; line-height: 1; z-index: 3; will-change: transform; touch-action: manipulation;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0 55%, rgba(255,255,255,0) 72%); display: grid; place-items: center; }
+  .monster span { display: block; animation: ploppen .25s, zappeln .35s .25s infinite alternate; }
+  .monster.gleich span { animation: zappeln .12s infinite alternate; opacity: .75; }
+  .monster.getroffen span { animation: aua .25s; }
+  .monster.lolli { background: radial-gradient(circle, rgba(255,220,235,.95) 0 55%, rgba(255,255,255,0) 72%); }
+  .monster.buerste { background: radial-gradient(circle, rgba(255,232,120,.98) 0 55%, rgba(255,215,0,0) 75%); filter: drop-shadow(0 0 10px #ffd23f); }
+  @keyframes ploppen { from { scale: 0; } }
+  @keyframes zappeln { from { rotate: -12deg; } to { rotate: 12deg; translate: 0 -4px; } }
+  @keyframes aua { 50% { scale: 1.35; filter: brightness(1.6); } }
+  .puff { position: absolute; pointer-events: none; z-index: 4; animation: puff .7s forwards; }
+  @keyframes puff { 0% { scale: .5; } 50% { scale: 1.4; } 100% { scale: 1.6; opacity: 0; } }
+  .punkt { position: absolute; pointer-events: none; z-index: 5; font-weight: 900; color: var(--lila); font-size: 1.4rem; text-shadow: 0 0 4px #fff, 0 0 8px #fff; animation: hoch .9s forwards; white-space: nowrap; }
+  .punkt.minus { color: #d6336c; }
+  .punkt.gross { font-size: 2rem; color: #0a8f7a; }
+  @keyframes hoch { to { opacity: 0; transform: translateY(-50px); } }
+  .pausenschild { position: absolute; inset: 0; z-index: 6; display: none; place-items: center; font-size: 4rem; background: rgba(255,255,255,.6); }
+  .pausiert .pausenschild { display: grid; }
+
+  /* Sprechblase unten */
+  .blase { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 20; max-width: min(92vw, 620px); background: #fff; border: 3px solid var(--lila);
+    border-radius: 22px; padding: 12px 18px; box-shadow: 0 8px 24px rgba(58,47,92,.25); font-size: 1.2rem; font-weight: 700; opacity: 0; pointer-events: none;
+    transform: translateY(20px); transition: opacity .25s, transform .25s; }
+  .blase.an { opacity: 1; transform: none; }
+  .blase b { color: var(--tuerkis); margin-right: 6px; }
+
+  /* Ende-Karte und Hilfe */
+  .karte-unten { position: fixed; left: 50%; bottom: 96px; translate: -50% 0; z-index: 30; width: min(92vw, 520px); background: #fff; border: 4px solid var(--lila);
+    border-radius: 26px; padding: 22px; text-align: center; box-shadow: 0 12px 40px rgba(58,47,92,.35); display: none; }
+  .karte-unten.an { display: block; animation: ploppen .3s; }
+  .karte-unten h2 { color: var(--lila); font-size: 1.8rem; margin-bottom: 8px; }
+  .karte-unten p { font-size: 1.15rem; line-height: 1.45; margin-bottom: 10px; }
+  .karte-unten .sterne { font-size: 2.6rem; letter-spacing: 6px; margin-bottom: 8px; }
+  .knopfreihe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .grossknopf { border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 800; font-size: 1.15rem; background: var(--lila); color: #fff; box-shadow: 0 4px 0 #4e2f8a; }
+  .grossknopf.hell { background: var(--mint); color: var(--tuerkis); box-shadow: 0 4px 0 #7cc7ad; }
+  #hilfe { text-align: left; }
+  #hilfe h2 { text-align: center; }
+  #hilfe ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+  #hilfe li { background: var(--lila-hell); border-radius: 14px; padding: 10px 12px; font-size: 1.08rem; line-height: 1.4; }
+  .schleier { position: fixed; inset: 0; z-index: 29; background: rgba(58,47,92,.35); display: none; }
+  .schleier.an { display: block; }
+
+  .konfetti { position: fixed; top: -40px; z-index: 25; pointer-events: none; font-size: 26px; animation: fallen 2.6s linear forwards; }
+  @keyframes fallen { to { transform: translateY(110vh) rotate(540deg); } }
+
+  @media (max-width: 760px) {
+    .karten, .timergitter { grid-template-columns: 1fr; }
+    .uhr { width: 150px; height: 150px; }
+    .uhr .zahl { font-size: 2.4rem; }
+    h1 { font-size: 1.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="symbol" aria-hidden="true">🪥</div>
+  <div><h1 data-t="titel"></h1><p data-t="untertitel"></p></div>
+  <div class="oben-rechts">
+    <div class="sprache" role="group" aria-label="Sprache / Language / Γλώσσα">
+      <button data-sprache="de" lang="de">DE</button><button data-sprache="en" lang="en">EN</button><button data-sprache="el" lang="el">ΕΛ</button>
+    </div>
+    <button type="button" class="vorleseknopf" id="vorleseKnopf" aria-pressed="true"></button>
+    <button type="button" class="pille" id="tonKnopf" aria-pressed="true"></button>
+    <button type="button" class="pille" id="musikKnopf" aria-pressed="false"></button>
+    <button type="button" class="hilfeknopf" id="hilfeKnopf" data-t="hilfe"></button>
+  </div>
+</header>
+
+<main>
+  <p class="stimmhinweis" id="stimmHinweis" hidden></p>
+  <!-- Startseite: zwei große Karten -->
+  <section id="start">
+    <p class="hinweis" data-t="hinweis"></p>
+    <div class="karten">
+      <button type="button" class="karte" data-modus="timer"><img src="bilder/kiki-biskoti.webp" alt="" data-alt="bild1"><span><strong data-t="timerTitel"></strong><span data-t="timerText"></span><em class="los" data-t="los"></em></span></button>
+      <button type="button" class="karte" data-modus="spiel"><img src="bilder/mick-kiki-biskoti.webp" alt="" data-alt="bild2"><span><strong data-t="spielTitel"></strong><span data-t="spielText"></span><em class="los" data-t="los"></em></span></button>
+    </div>
+    <div class="einstellungen">
+      <b data-t="stufe"></b>
+      <div id="stufen" role="group" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <p class="sternzahl" id="sternzahl"></p>
+  </section>
+
+  <!-- Putz-Timer -->
+  <section id="timerSeite" hidden>
+    <div class="leiste">
+      <button type="button" class="beenden" data-t="beenden"></button>
+      <button type="button" class="pausenknopf" id="timerPause"></button>
+    </div>
+    <div class="timergitter">
+      <div class="bildbox" id="spiegel">
+        <img src="bilder/kiki-biskoti.webp" alt="" data-alt="bild1">
+        <canvas id="nebel" aria-hidden="true"></canvas>
+      </div>
+      <div class="tafel">
+        <div class="uhr" id="uhr">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs><linearGradient id="verlauf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7049b8"/><stop offset="1" stop-color="#2fbf9f"/></linearGradient></defs>
+            <circle class="spur" cx="100" cy="100" r="88"/>
+            <circle class="rest" id="ring" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="0"/>
+          </svg>
+          <div class="zahl" id="zeitZahl">2:00</div>
+        </div>
+        <div class="mund" id="mund"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Zuckermonster-Jagd -->
+  <section id="spielSeite" hidden>
+    <div class="leiste">
+      <button type="button" class="beenden" data-t="beenden"></button>
+      <button type="button" class="pausenknopf" id="spielPause"></button>
+      <span class="wert"><span data-t="zeit"></span><b id="zeitWert">45</b></span>
+      <span class="wert"><span data-t="punkte"></span><b id="punkteWert">0</b></span>
+      <span class="wert"><span data-t="erwischt"></span><b id="erwischtWert">0</b></span>
+    </div>
+    <p class="anleitung" data-t="anleitung"></p>
+    <div class="bildbox feld" id="feld">
+      <img src="bilder/mick-kiki-biskoti.webp" alt="" data-alt="bild2">
+      <div class="pausenschild">⏸</div>
+    </div>
+  </section>
+</main>
+
+<div class="blase" id="blase" aria-hidden="true"><b id="blaseName"></b><span id="blaseText"></span></div>
+<div class="nur-vorlesen" id="ansage" aria-live="polite"></div>
+
+<div class="schleier" id="schleier"></div>
+<div class="karte-unten" id="ende" role="dialog" aria-modal="true" aria-labelledby="endeTitel">
+  <h2 id="endeTitel"></h2>
+  <div class="sterne" id="endeSterne"></div>
+  <p id="endeText"></p>
+  <div class="knopfreihe">
+    <button type="button" class="grossknopf" id="nochmal" data-t="nochmal"></button>
+    <button type="button" class="grossknopf hell" id="zurAuswahl" data-t="zurAuswahl"></button>
+  </div>
+</div>
+<div class="karte-unten" id="hilfe" role="dialog" aria-modal="true" aria-labelledby="hilfeTitel">
+  <h2 id="hilfeTitel" data-t="hilfeTitel"></h2>
+  <ul id="hilfeListe"></ul>
+  <div class="knopfreihe"><button type="button" class="grossknopf" id="hilfeZu" data-t="hilfeZu"></button></div>
+</div>
+
+<script>
+/* ---------- 1. Alle Texte in drei Sprachen ---------- */
+const TEXTE = {
+  de: {
+    titel: 'Blitzblank mit Kiki & Biskoti', untertitel: 'Zähneputzen mit Spaß und Action', hilfe: '❓ Hilfe',
+    hinweis: '👇 Such dir aus: Putz-Timer oder Spiel!', los: '▶ Los geht’s!',
+    bild1: 'Kiki und Biskoti putzen Zähne am Waschbecken', bild2: 'Mick, Kiki und Biskoti putzen zusammen Zähne',
+    timerTitel: '🪥 Putz-Timer', timerText: '2 Minuten putzen mit Kiki und Biskoti. Der beschlagene Spiegel wird immer klarer. Biskoti sagt dir, wo du putzt!',
+    spielTitel: '👾 Zuckermonster-Jagd', spielText: 'Mit Mick, Kiki und Biskoti: Tipp die Zuckermonster weg, bevor sie an die Zähne kommen!',
+    stufe: '⭐ Tempo fürs Spiel:', vorleseAn: '🗣️ Vorlesen an', vorleseAus: '🤐 Vorlesen aus', stimmeFehlt: '🗣️ Auf diesem Gerät gibt es noch keine deutsche Vorlese-Stimme. So holst du sie in Windows dazu: Einstellungen → Zeit und Sprache → Sprache → Stimmen hinzufügen → Deutsch. Auf dem Handy ist sie meistens schon da.', tonAn: '🔊 Ton an', tonAus: '🔇 Ton aus', musikAn: '🎵 Musik an', musikAus: '🎵 Musik aus',
+    beenden: '✖ Beenden', pause: '⏸ Pause', weiter: '▶ Weiter', nochmal: '🔁 Nochmal', zurAuswahl: '🏠 Startseite',
+    sterne: (n) => `⭐ Gesammelte Putz-Sterne: ${n}`,
+    zonen: ['Oben links', 'Oben rechts', 'Unten links', 'Unten rechts'],
+    zeit: '⏱️ Zeit', punkte: '⭐ Punkte', erwischt: '🦠 Weggeputzt',
+    anleitung: 'Wisch mit der Maus oder dem Finger über 🦠, wie mit einer Zahnbürste. 👾 musst du 2-mal wegwischen. Den Lolli 🍭 nicht berühren! Die goldene Zahnbürste 🪥 putzt alle weg.',
+    combo: (n) => `Combo ×${n}!`,
+    endeTimer: 'Zwei Minuten geschafft! Deine Zähne glänzen. Du hast einen Putz-Stern bekommen.', endeTimerTitel: '✨ Blitzblank! ✨',
+    endeSpielTitel: '🦷 Zähne gerettet!', endeSpiel: (e, p, best) => `Du hast ${e} Zuckermonster weggeputzt und ${p} Punkte geholt.${best ? ' Neuer Rekord! 🏆' : ''}`,
+    hilfeTitel: '❓ So geht’s', hilfeZu: '👍 Alles klar',
+    hilfeStart: ['🪥 Putz-Timer: Drück auf „Los geht’s“ und putz 2 Minuten lang. Der Spiegel wird dabei immer klarer.',
+      '👾 Zuckermonster-Jagd: Wisch die Monster mit der Maus oder dem Finger schnell weg. Unten kannst du das Tempo aussuchen.',
+      '🗣️ Vorlesen und 🔊 Ton machst du oben an oder aus. Die Sprache wählst du mit DE, EN oder ΕΛ.'],
+    hilfeTimer: ['🦷 Biskoti sagt dir, wo du putzt: oben links, oben rechts, unten links, unten rechts. Jede Ecke 30 Sekunden.',
+      '🌀 Putz in kleinen Kreisen, außen und innen.', '⏸ Mit „Pause“ hältst du die Uhr an.', '✖ Mit „Beenden“ kommst du jederzeit zurück.'],
+    hilfeSpiel: ['🦠 Wisch mit der Maus oder dem Finger über die Zuckermonster, wie mit einer Zahnbürste. Antippen geht auch.', '👾 Das lila Monster musst du 2-mal wegwischen. Es gibt 3 Punkte.',
+      '🍭 Den Lolli nicht berühren, das kostet 2 Punkte!', '⏳ Wartest du zu lange, hauen die Monster ab.', '🪥 Die goldene Zahnbürste putzt alle Monster auf einmal weg.',
+      '⚡ Wischst du ganz schnell mehrere weg, gibt es eine Combo und Extrapunkte.', '✖ Mit „Beenden“ kommst du jederzeit zurück.'],
+    tS: {
+      start: ['kiki', 'Los geht’s! Wir fangen oben links an.'],
+      zone: [null, ['biskoti', 'Jetzt oben rechts!'], ['biskoti', 'Und jetzt unten links!'], ['biskoti', 'Zum Schluss unten rechts!']],
+      tipps: [['kiki', 'Kleine Kreise, wie ein Karussell!'], ['biskoti', 'Die Zähne ganz hinten nicht vergessen!'], ['kiki', 'Auch innen putzen, da wo die Zunge ist!'], ['biskoti', 'Piep piep, das glänzt schon!']],
+      zehn: ['biskoti', 'Noch 10 Sekunden, Endspurt!'], ende: ['kiki', 'Blitzblank! Jetzt ausspucken. Super gemacht!'],
+    },
+    sS: {
+      start: ['mick', 'Achtung, die Zuckermonster kommen!'], combo: ['kiki', 'Wahnsinn, du bist ein Putz-Profi!'],
+      lolli: ['biskoti', 'Oh nein, Zucker! Den Lolli nicht berühren.'], buerste: ['mick', 'Goldene Zahnbürste! Alle Monster weg!'],
+      endspurt: ['biskoti', 'Noch 10 Sekunden, schneller!'], ende: ['kiki', 'Geschafft! Die Zähne sind gerettet!'],
+    },
+  },
+  en: {
+    titel: 'Sparkly Clean with Kiki & Biskoti', untertitel: 'Brushing teeth with fun and action', hilfe: '❓ Help',
+    hinweis: '👇 Pick one: brushing timer or game!', los: '▶ Let’s go!',
+    bild1: 'Kiki and Biskoti brushing their teeth at the sink', bild2: 'Mick, Kiki and Biskoti brushing their teeth together',
+    timerTitel: '🪥 Brushing Timer', timerText: 'Brush for 2 minutes with Kiki and Biskoti. The steamy mirror gets clearer and clearer. Biskoti tells you where to brush!',
+    spielTitel: '👾 Sugar Monster Hunt', spielText: 'With Mick, Kiki and Biskoti: tap the sugar monsters away before they reach the teeth!',
+    stufe: '⭐ Game speed:', vorleseAn: '🗣️ Read aloud on', vorleseAus: '🤐 Read aloud off', stimmeFehlt: '🗣️ This device has no English reading voice yet. To add it on Windows: Settings → Time & language → Speech → Add voices → English. Phones usually have it already.', tonAn: '🔊 Sound on', tonAus: '🔇 Sound off', musikAn: '🎵 Music on', musikAus: '🎵 Music off',
+    beenden: '✖ Stop', pause: '⏸ Pause', weiter: '▶ Go on', nochmal: '🔁 Again', zurAuswahl: '🏠 Home',
+    sterne: (n) => `⭐ Brushing stars collected: ${n}`,
+    zonen: ['Top left', 'Top right', 'Bottom left', 'Bottom right'],
+    zeit: '⏱️ Time', punkte: '⭐ Points', erwischt: '🦠 Brushed away',
+    anleitung: 'Wipe over 🦠 with the mouse or your finger, like a toothbrush. 👾 needs 2 wipes. Don’t touch the lolly 🍭! The golden toothbrush 🪥 brushes them all away.',
+    combo: (n) => `Combo ×${n}!`,
+    endeTimer: 'Two minutes done! Your teeth are shining. You got a brushing star.', endeTimerTitel: '✨ Sparkly clean! ✨',
+    endeSpielTitel: '🦷 Teeth saved!', endeSpiel: (e, p, best) => `You brushed away ${e} sugar monsters and scored ${p} points.${best ? ' New record! 🏆' : ''}`,
+    hilfeTitel: '❓ How it works', hilfeZu: '👍 Got it',
+    hilfeStart: ['🪥 Brushing timer: press “Let’s go” and brush for 2 minutes. The mirror gets clearer while you brush.',
+      '👾 Sugar monster hunt: wipe the monsters away quickly with the mouse or your finger. You can pick the speed below.',
+      '🗣️ Turn read aloud and 🔊 sound on or off at the top. Choose the language with DE, EN or ΕΛ.'],
+    hilfeTimer: ['🦷 Biskoti tells you where to brush: top left, top right, bottom left, bottom right. 30 seconds for each corner.',
+      '🌀 Brush in small circles, outside and inside.', '⏸ “Pause” stops the clock.', '✖ “Stop” takes you back at any time.'],
+    hilfeSpiel: ['🦠 Wipe over the sugar monsters with the mouse or your finger, like a toothbrush. Tapping works too.', '👾 You have to wipe the purple monster away twice. It gives 3 points.',
+      '🍭 Don’t touch the lolly, it costs 2 points!', '⏳ If you wait too long, the monsters run away.', '🪥 The golden toothbrush brushes away all monsters at once.',
+      '⚡ Wipe away several very fast for a combo and extra points.', '✖ “Stop” takes you back at any time.'],
+    tS: {
+      start: ['kiki', 'Let’s go! We start at the top left.'],
+      zone: [null, ['biskoti', 'Now the top right!'], ['biskoti', 'And now the bottom left!'], ['biskoti', 'Last one, the bottom right!']],
+      tipps: [['kiki', 'Small circles, like a merry-go-round!'], ['biskoti', 'Don’t forget the teeth at the very back!'], ['kiki', 'Brush the inside too, where your tongue is!'], ['biskoti', 'Beep beep, they are shining already!']],
+      zehn: ['biskoti', '10 more seconds, final sprint!'], ende: ['kiki', 'Sparkly clean! Now spit it out. Great job!'],
+    },
+    sS: {
+      start: ['mick', 'Watch out, the sugar monsters are coming!'], combo: ['kiki', 'Wow, you are a brushing pro!'],
+      lolli: ['biskoti', 'Oh no, sugar! Don’t touch the lolly.'], buerste: ['mick', 'Golden toothbrush! All monsters gone!'],
+      endspurt: ['biskoti', '10 more seconds, faster!'], ende: ['kiki', 'We did it! The teeth are saved!'],
+    },
+  },
+  el: {
+    titel: 'Αστραφτερά δόντια με την Kiki και τον Biskoti', untertitel: 'Βούρτσισμα δοντιών με κέφι και δράση', hilfe: '❓ Βοήθεια',
+    hinweis: '👇 Διάλεξε: χρονόμετρο ή παιχνίδι!', los: '▶ Ξεκινάμε!',
+    bild1: 'Η Kiki και ο Biskoti βουρτσίζουν τα δόντια τους στον νιπτήρα', bild2: 'Ο Mick, η Kiki και ο Biskoti βουρτσίζουν μαζί τα δόντια τους',
+    timerTitel: '🪥 Χρονόμετρο βουρτσίσματος', timerText: 'Βούρτσισε 2 λεπτά με την Kiki και τον Biskoti. Ο θολός καθρέφτης γίνεται όλο και πιο καθαρός. Ο Biskoti σου λέει πού να βουρτσίσεις!',
+    spielTitel: '👾 Κυνήγι τερατακιών ζάχαρης', spielText: 'Με τον Mick, την Kiki και τον Biskoti: πάτησε τα τερατάκια ζάχαρης πριν φτάσουν στα δόντια!',
+    stufe: '⭐ Ταχύτητα παιχνιδιού:', vorleseAn: '🗣️ Ανάγνωση ανοιχτή', vorleseAus: '🤐 Ανάγνωση κλειστή', stimmeFehlt: '🗣️ Σε αυτή τη συσκευή δεν υπάρχει ακόμα ελληνική φωνή ανάγνωσης. Στα Windows: Ρυθμίσεις → Ώρα και γλώσσα → Ομιλία → Προσθήκη φωνών → Ελληνικά. Στα κινητά υπάρχει συνήθως ήδη.', tonAn: '🔊 Ήχος ανοιχτός', tonAus: '🔇 Ήχος κλειστός', musikAn: '🎵 Μουσική ανοιχτή', musikAus: '🎵 Μουσική κλειστή',
+    beenden: '✖ Τέλος', pause: '⏸ Παύση', weiter: '▶ Συνέχεια', nochmal: '🔁 Ξανά', zurAuswahl: '🏠 Αρχική σελίδα',
+    sterne: (n) => `⭐ Αστέρια βουρτσίσματος: ${n}`,
+    zonen: ['Πάνω αριστερά', 'Πάνω δεξιά', 'Κάτω αριστερά', 'Κάτω δεξιά'],
+    zeit: '⏱️ Χρόνος', punkte: '⭐ Πόντοι', erwischt: '🦠 Καθαρίστηκαν',
+    anleitung: 'Σκούπισε το 🦠 με το ποντίκι ή με το δάχτυλο, σαν οδοντόβουρτσα. Το 👾 θέλει 2 σκουπίσματα. Μην αγγίζεις το γλειφιτζούρι 🍭! Η χρυσή οδοντόβουρτσα 🪥 τα καθαρίζει όλα.',
+    combo: (n) => `Κόμπο ×${n}!`,
+    endeTimer: 'Τα κατάφερες, δύο λεπτά! Τα δόντια σου λάμπουν. Κέρδισες ένα αστέρι.', endeTimerTitel: '✨ Αστράφτουν! ✨',
+    endeSpielTitel: '🦷 Τα δόντια σώθηκαν!', endeSpiel: (e, p, best) => `Καθάρισες ${e} τερατάκια ζάχαρης και πήρες ${p} πόντους.${best ? ' Νέο ρεκόρ! 🏆' : ''}`,
+    hilfeTitel: '❓ Πώς λειτουργεί', hilfeZu: '👍 Εντάξει',
+    hilfeStart: ['🪥 Χρονόμετρο: Πάτησε «Ξεκινάμε!» και βούρτσισε 2 λεπτά. Ο καθρέφτης καθαρίζει όσο βουρτσίζεις.',
+      '👾 Κυνήγι τερατακιών: Σκούπισε γρήγορα τα τερατάκια με το ποντίκι ή με το δάχτυλο. Κάτω διαλέγεις την ταχύτητα.',
+      '🗣️ Την ανάγνωση και τον 🔊 ήχο τα ανοίγεις ή τα κλείνεις επάνω. Τη γλώσσα τη διαλέγεις με DE, EN ή ΕΛ.'],
+    hilfeTimer: ['🦷 Ο Biskoti σου λέει πού να βουρτσίσεις: πάνω αριστερά, πάνω δεξιά, κάτω αριστερά, κάτω δεξιά. 30 δευτερόλεπτα για κάθε γωνία.',
+      '🌀 Βούρτσισε με μικρούς κύκλους, απ’ έξω και από μέσα.', '⏸ Με την «Παύση» σταματάει το ρολόι.', '✖ Με το «Τέλος» γυρίζεις πίσω όποτε θέλεις.'],
+    hilfeSpiel: ['🦠 Σκούπισε τα τερατάκια ζάχαρης με το ποντίκι ή με το δάχτυλο, σαν οδοντόβουρτσα. Μπορείς και να τα πατήσεις.', '👾 Το μωβ τερατάκι πρέπει να το σκουπίσεις 2 φορές. Δίνει 3 πόντους.',
+      '🍭 Μην αγγίζεις το γλειφιτζούρι, κοστίζει 2 πόντους!', '⏳ Αν περιμένεις πολύ, τα τερατάκια το σκάνε.', '🪥 Η χρυσή οδοντόβουρτσα καθαρίζει όλα τα τερατάκια μαζί.',
+      '⚡ Αν σκουπίζεις πολλά πολύ γρήγορα, κάνεις κόμπο και παίρνεις έξτρα πόντους.', '✖ Με το «Τέλος» γυρίζεις πίσω όποτε θέλεις.'],
+    tS: {
+      start: ['kiki', 'Ξεκινάμε! Πρώτα πάνω αριστερά.'],
+      zone: [null, ['biskoti', 'Τώρα πάνω δεξιά!'], ['biskoti', 'Και τώρα κάτω αριστερά!'], ['biskoti', 'Στο τέλος κάτω δεξιά!']],
+      tipps: [['kiki', 'Μικρούς κύκλους, σαν καρουζέλ!'], ['biskoti', 'Μην ξεχάσεις τα δόντια πίσω πίσω!'], ['kiki', 'Βούρτσισε και από μέσα, εκεί που είναι η γλώσσα!'], ['biskoti', 'Μπιπ μπιπ, ήδη λάμπουν!']],
+      zehn: ['biskoti', 'Άλλα 10 δευτερόλεπτα, πάμε δυνατά!'], ende: ['kiki', 'Αστράφτουν! Τώρα φτύσε. Μπράβο σου!'],
+    },
+    sS: {
+      start: ['mick', 'Προσοχή, έρχονται τα τερατάκια ζάχαρης!'], combo: ['kiki', 'Απίθανο, είσαι πρωταθλητής στο βούρτσισμα!'],
+      lolli: ['biskoti', 'Ωχ όχι, ζάχαρη! Μην αγγίζεις το γλειφιτζούρι.'], buerste: ['mick', 'Χρυσή οδοντόβουρτσα! Όλα τα τερατάκια έφυγαν!'],
+      endspurt: ['biskoti', 'Άλλα 10 δευτερόλεπτα, πιο γρήγορα!'], ende: ['kiki', 'Τα καταφέραμε! Τα δόντια σώθηκαν!'],
+    },
+  },
+};
+
+/* ---------- 2. Zahlen ---------- */
+const PUTZZEIT = 120000;    // 2 Minuten
+const SPIELZEIT = 45000;    // eine Runde Zuckermonster-Jagd
+// leben = so lange bleibt ein Monster (ms), takt = so oft kommt ein neues (ms)
+const STUFEN = [
+  { de: '🐢 Leicht', en: '🐢 Easy', el: '🐢 Εύκολο', leben: 3400, takt: 760 },
+  { de: '🐇 Mittel', en: '🐇 Medium', el: '🐇 Μέτριο', leben: 2300, takt: 580 },
+  { de: '🚀 Schnell', en: '🚀 Fast', el: '🚀 Γρήγορο', leben: 1600, takt: 430 },
+];
+const NAMEN = { kiki: 'Kiki', mick: 'Mick', biskoti: 'Biskoti' };
+
+/* ---------- 3. Sprache, Ton, Vorlesen ---------- */
+let sprache = new URLSearchParams(location.search).get('sprache');
+if (TEXTE[sprache]) localStorage.setItem('kikiSprache', sprache);
+else sprache = localStorage.getItem('kikiSprache');
+if (!TEXTE[sprache]) sprache = 'de';
+const T = () => TEXTE[sprache];
+const $ = (id) => document.getElementById(id);
+const zufall = (a, b) => a + Math.random() * (b - a);
+let stufe = +(localStorage.getItem('kikiZahnStufe') || 0) || 0;
+let ton = localStorage.getItem('kikiTon') !== 'aus', vorlesen = localStorage.getItem('kikiVorlesen') !== 'aus';
+let modus = null, laeuft = false, pausiert = false, raf = 0, letzte = 0;
+
+function texteSetzen() {
+  document.documentElement.lang = sprache;
+  document.title = `${T().titel}, kiki.bros.bot`;
+  document.querySelectorAll('[data-t]').forEach((e) => { const w = T()[e.dataset.t]; if (typeof w === 'string') e.textContent = w; });
+  document.querySelectorAll('[data-alt]').forEach((e) => { e.alt = T()[e.dataset.alt]; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  $('stufen').innerHTML = STUFEN.map((s, i) => `<button type="button" class="pille" data-stufe="${i}" aria-pressed="${i === stufe}">${s[sprache]}</button>`).join('');
+  $('tonKnopf').textContent = ton ? T().tonAn : T().tonAus;
+  $('tonKnopf').setAttribute('aria-pressed', ton);
+  $('vorleseKnopf').textContent = vorlesen ? T().vorleseAn : T().vorleseAus;
+  $('vorleseKnopf').setAttribute('aria-pressed', vorlesen);
+  $('musikKnopf').textContent = musik ? T().musikAn : T().musikAus;
+  $('musikKnopf').setAttribute('aria-pressed', musik);
+  stimmHinweisZeigen();
+  $('sternzahl').textContent = T().sterne(+(localStorage.getItem('kikiPutzSterne') || 0));
+  $('timerPause').textContent = $('spielPause').textContent = pausiert ? T().weiter : T().pause;
+  mundZeigen();
+  if ($('hilfe').classList.contains('an')) hilfeFuellen();
+}
+
+/* Kleine Geräusche, ganz ohne Dateien */
+let audio;
+function klang(art) {
+  if (!ton) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const ton1 = (f1, f2, start, dauer, form = 'sine', laut = .08) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + start;
+      o.type = form; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dauer);
+      g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.001, t + dauer);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dauer + .02);
+    };
+    if (art === 'plopp') ton1(420, 900, 0, .09);
+    if (art === 'blubb') { ton1(300, 700, 0, .08); ton1(500, 1000, .07, .08); }
+    if (art === 'piep') { ton1(1500, 1900, 0, .07); ton1(1500, 1900, .1, .07); }
+    if (art === 'tick') ton1(1200, 1200, 0, .05, 'triangle', .05);
+    if (art === 'gong') [784, 1047].forEach((f, i) => ton1(f, f, i * .12, .3, 'triangle', .07));
+    if (art === 'boing') ton1(260, 70, 0, .35, 'triangle', .12);
+    if (art === 'fanfare') [523, 659, 784, 1047].forEach((f, i) => ton1(f, f, i * .13, .25, 'triangle', .08));
+    if (art === 'zauber') [880, 1175, 1397, 1760, 2093].forEach((f, i) => ton1(f, f, i * .06, .15, 'sine', .06));
+  } catch (e) { /* ohne Ton weiterspielen */ }
+}
+
+/* Leise Hintergrund-Melodie, ganz ohne Dateien (eigene kleine Melodie, läuft im Kreis) */
+let musik = localStorage.getItem('kikiZahnMusik') === 'an', musikUhr = null, musikZeit = 0, musikSchritt = 0;
+const MELODIE = [72, 76, 79, 76, 81, 79, 76, 74, 72, 74, 76, 79, 76, 74, 72, 0,
+                 74, 76, 79, 81, 84, 81, 79, 76, 77, 76, 74, 72, 74, 0, 72, 0];   // Tonnummern, 0 = Pause
+const BASS = [48, 55, 53, 55, 50, 55, 53, 48];
+function musikNote(n, wann, dauer, laut, form) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = form; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12);
+  g.gain.setValueAtTime(.0001, wann); g.gain.exponentialRampToValueAtTime(laut, wann + .03); g.gain.exponentialRampToValueAtTime(.0001, wann + dauer);
+  o.connect(g); g.connect(audio.destination); o.start(wann); o.stop(wann + dauer + .05);
+}
+function musikPlanen() {
+  while (musikZeit < audio.currentTime + .5) {
+    const n = MELODIE[musikSchritt % MELODIE.length];
+    if (n) musikNote(n, musikZeit, .32, .03, 'triangle');
+    if (musikSchritt % 4 === 0) musikNote(BASS[(musikSchritt / 4) % BASS.length], musikZeit, 1.1, .035, 'sine');
+    musikZeit += .3; musikSchritt++;
+  }
+}
+function musikStarten() {
+  if (musikUhr) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    musikZeit = audio.currentTime + .1; musikSchritt = 0;
+    musikUhr = setInterval(musikPlanen, 120); musikPlanen();
+  } catch (e) { /* ohne Musik weiter */ }
+}
+function musikStoppen() { clearInterval(musikUhr); musikUhr = null; }
+
+/* Vorlesen mit der Computerstimme vom Handy oder Laptop, in der eingestellten Sprache */
+const STIMMLAGE = { kiki: 1.35, mick: 1.0, biskoti: 1.7 };
+const SPRACHCODE = { de: 'de-DE', en: 'en-GB', el: 'el-GR' };
+const ohneBildchen = (text) => text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+function stimmeFinden() {
+  if (!window.speechSynthesis) return null;
+  const alle = speechSynthesis.getVoices();
+  const passend = alle.filter((v) => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(sprache));
+  // schöne Online-Stimmen (z. B. im Edge-Browser) zuerst nehmen
+  return { gibtStimmen: alle.length > 0, stimme: passend.find((v) => /natural|online|google/i.test(v.name)) || passend[0] || null };
+}
+function stimmHinweisZeigen() {
+  const s = stimmeFinden();
+  const fehlt = !!(vorlesen && s && s.gibtStimmen && !s.stimme);
+  $('stimmHinweis').hidden = !fehlt;
+  if (fehlt) $('stimmHinweis').textContent = T().stimmeFehlt;
+}
+function sprechen(text, wer = 'kiki', wichtig = false) {
+  if (!vorlesen || !window.speechSynthesis) return;
+  const gefunden = stimmeFinden();
+  if (gefunden.gibtStimmen && !gefunden.stimme) return;   // keine falsche Stimme nehmen (z. B. Deutsch liest Griechisch)
+  if (!wichtig && speechSynthesis.speaking) return;   // nicht dauernd dazwischenreden
+  speechSynthesis.cancel();
+  const s = new SpeechSynthesisUtterance(ohneBildchen(text));
+  s.lang = SPRACHCODE[sprache];
+  if (gefunden.stimme) s.voice = gefunden.stimme;
+  s.pitch = STIMMLAGE[wer] || 1.2;
+  s.rate = 1.1;
+  speechSynthesis.speak(s);
+}
+if (window.speechSynthesis) {   // Stimmen laden, sie kommen manchmal erst etwas später
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener('voiceschanged', () => stimmHinweisZeigen());
+}
+
+/* Sprechblase unten: zeigt den Satz zum Mitlesen und liest ihn vor */
+let blaseUhr;
+function sagen([wer, text], dauer = 2600, wichtig = true) {
+  $('blaseName').textContent = NAMEN[wer] + ':';
+  $('blaseText').textContent = text;
+  $('blase').classList.add('an');
+  $('ansage').textContent = `${NAMEN[wer]}: ${text}`;
+  sprechen(text, wer, wichtig);
+  clearTimeout(blaseUhr);
+  blaseUhr = setTimeout(() => $('blase').classList.remove('an'), dauer);
+}
+
+function seiteZeigen(id) {
+  ['start', 'timerSeite', 'spielSeite'].forEach((s) => { $(s).hidden = s !== id; });
+  scrollTo({ top: 0 });
+}
+
+function konfetti() {
+  const zeichen = ['⭐', '✨', '🫧', '🦷', '💜', '🪥'];
+  for (let i = 0; i < 40; i++) {
+    const k = document.createElement('div');
+    k.className = 'konfetti';
+    k.textContent = zeichen[i % zeichen.length];
+    k.style.left = zufall(0, 100) + 'vw';
+    k.style.animationDelay = zufall(0, .9) + 's';
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 3700);
+  }
+}
+
+/* ---------- 4. Putz-Timer ---------- */
+let tVergangen = 0, tGesagt = new Set(), nctx, loecher = 0, reihenfolge = [], zelleW = 0, zelleH = 0, schaumUhr = 0, letzteSekunde = 0;
+
+function mundZeigen() {
+  const zone = modus === 'timer' ? Math.min(3, Math.floor(tVergangen / 30000)) : -1;
+  $('mund').innerHTML = T().zonen.map((name, i) => {
+    const f = modus !== 'timer' ? 0 : i < zone ? 1 : i > zone ? 0 : (tVergangen - i * 30000) / 30000;
+    const klasse = i === zone && laeuft ? 'aktiv' : (f >= 1 || (modus === 'timer' && !laeuft && tVergangen >= PUTZZEIT)) ? 'fertig' : '';
+    return `<div class="zone ${klasse}" style="--f:${Math.min(1, f).toFixed(3)}"><span class="zahn">${klasse === 'fertig' ? '✅' : '🦷'}</span><span>${name}</span></div>`;
+  }).join('');
+}
+
+/* Der beschlagene Spiegel: wird in einem Raster Stück für Stück frei gewischt */
+function nebelAufbauen() {
+  const c = $('nebel'), r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr));
+  nctx = c.getContext('2d');
+  nctx.globalCompositeOperation = 'source-over';
+  const g = nctx.createLinearGradient(0, 0, c.width, c.height);
+  g.addColorStop(0, 'rgba(236,228,250,.97)'); g.addColorStop(.5, 'rgba(222,244,238,.97)'); g.addColorStop(1, 'rgba(240,230,252,.97)');
+  nctx.fillStyle = g; nctx.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 90; i++) {   // Wassertröpfchen auf dem Spiegel
+    nctx.beginPath(); nctx.arc(zufall(0, c.width), zufall(0, c.height), zufall(2, 7) * dpr, 0, Math.PI * 2);
+    nctx.fillStyle = 'rgba(255,255,255,.9)'; nctx.fill(); nctx.strokeStyle = 'rgba(170,155,210,.45)'; nctx.lineWidth = dpr; nctx.stroke();
+  }
+  const spalten = 14, zeilen = Math.max(1, Math.round(spalten * c.height / c.width));
+  zelleW = c.width / spalten; zelleH = c.height / zeilen;
+  reihenfolge = [];
+  for (let y = 0; y < zeilen; y++) for (let x = 0; x < spalten; x++) reihenfolge.push([x, y]);
+  for (let i = reihenfolge.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [reihenfolge[i], reihenfolge[j]] = [reihenfolge[j], reihenfolge[i]]; }
+  loecher = 0;
+}
+function nebelWischen() {
+  const ziel = Math.min(reihenfolge.length, Math.floor(tVergangen / PUTZZEIT * reihenfolge.length * 1.05));
+  nctx.globalCompositeOperation = 'destination-out';
+  while (loecher < ziel) {
+    const [x, y] = reihenfolge[loecher++];
+    const cx = (x + .5) * zelleW + zufall(-.2, .2) * zelleW, cy = (y + .5) * zelleH + zufall(-.2, .2) * zelleH, rad = Math.max(zelleW, zelleH) * 1.05;
+    const g = nctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.55, 'rgba(0,0,0,.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    nctx.fillStyle = g; nctx.beginPath(); nctx.arc(cx, cy, rad, 0, Math.PI * 2); nctx.fill();
+  }
+}
+
+function schaumblase() {
+  const box = $('spiegel'), b = document.createElement('div');
+  const glitzer = Math.random() < .3;
+  b.className = glitzer ? 'glitzer' : 'schaum';
+  b.textContent = glitzer ? '✨' : '🫧';
+  if (glitzer) { b.style.left = zufall(5, 90) + '%'; b.style.top = zufall(5, 85) + '%'; }
+  else { b.style.left = zufall(2, 92) + '%'; b.style.fontSize = zufall(18, 38) + 'px'; b.style.setProperty('--dx', zufall(-40, 40) + 'px'); }
+  box.appendChild(b);
+  setTimeout(() => b.remove(), 2700);
+}
+
+function timerStarten() {
+  modus = 'timer'; seiteZeigen('timerSeite'); endeZu();
+  tVergangen = 0; tGesagt = new Set(); letzteSekunde = 120;
+  laeuft = true; pausiert = false;
+  $('nebel').classList.remove('weg');
+  requestAnimationFrame(() => { nebelAufbauen(); timerAnzeigen(); });
+  texteSetzen();
+  klang('gong');
+  sagen(T().tS.start, 4000);
+  letzte = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(schleife);
+}
+
+function timerAnzeigen() {
+  const rest = Math.max(0, Math.ceil((PUTZZEIT - tVergangen) / 1000));
+  $('zeitZahl').textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`;
+  $('ring').style.strokeDashoffset = (552.92 * Math.min(1, tVergangen / PUTZZEIT)).toFixed(1);
+  $('uhr').classList.toggle('knapp', laeuft && rest <= 10);
+  mundZeigen();
+}
+
+function einmal(schluessel, wann, tun) { if (tVergangen >= wann && !tGesagt.has(schluessel)) { tGesagt.add(schluessel); tun(); } }
+
+function timerSchritt(dt) {
+  tVergangen += dt;
+  if (nctx) nebelWischen();
+  schaumUhr -= dt;
+  if (schaumUhr <= 0) { schaumblase(); schaumUhr = zufall(250, 450); }
+  for (let z = 1; z < 4; z++) einmal('zone' + z, z * 30000, () => { klang('gong'); sagen(T().tS.zone[z], 3500); });
+  for (let z = 0; z < 4; z++) {
+    einmal('tippA' + z, z * 30000 + 12000, () => sagen(T().tS.tipps[(z * 2) % 4], 3200));
+    einmal('tippB' + z, z * 30000 + 21000, () => sagen(T().tS.tipps[(z * 2 + 1) % 4], 3200));
+  }
+  einmal('zehn', PUTZZEIT - 10000, () => sagen(T().tS.zehn, 3200));
+  const rest = Math.ceil((PUTZZEIT - tVergangen) / 1000);
+  if (rest !== letzteSekunde) { letzteSekunde = rest; if (rest <= 5 && rest > 0) klang('tick'); }
+  if (tVergangen >= PUTZZEIT) { tVergangen = PUTZZEIT; timerEnde(); }
+  timerAnzeigen();
+}
+
+function timerEnde() {
+  laeuft = false;
+  $('nebel').classList.add('weg');
+  const sterne = +(localStorage.getItem('kikiPutzSterne') || 0) + 1;
+  localStorage.setItem('kikiPutzSterne', sterne);
+  klang('fanfare'); konfetti();
+  sagen(T().tS.ende, 4500);
+  timerAnzeigen();
+  setTimeout(() => { if (modus === 'timer' && !laeuft) endeZeigen(T().endeTimerTitel, '⭐', T().endeTimer); }, 2200);
+}
+
+/* ---------- 5. Zuckermonster-Jagd ---------- */
+let monster = [], sVergangen = 0, naechster = 0, punkte = 0, erwischt = 0, entwischt = 0, combo = 0, letzterTreffer = 0, sGesagt = new Set(), W = 0, H = 0;
+
+function feldMessen() { W = $('feld').clientWidth; H = $('feld').clientHeight; }
+
+function spielStarten() {
+  modus = 'spiel'; seiteZeigen('spielSeite'); endeZu();
+  monster.forEach((m) => m.el.remove()); monster = [];
+  punkte = 0; erwischt = 0; entwischt = 0; combo = 0; sVergangen = 0; naechster = 700; sGesagt = new Set();
+  laeuft = true; pausiert = false;
+  texteSetzen(); feldMessen(); spielAnzeigen();
+  klang('piep');
+  sagen(T().sS.start, 2600);
+  letzte = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(schleife);
+}
+
+function spielAnzeigen() {
+  $('zeitWert').textContent = Math.max(0, Math.ceil((SPIELZEIT - sVergangen) / 1000));
+  $('punkteWert').textContent = punkte;
+  $('erwischtWert').textContent = erwischt;
+}
+
+function monsterDazu() {
+  const r = Math.random(), normale = monster.filter((m) => m.art === 'klein' || m.art === 'gross').length;
+  let art = 'klein';
+  if (r < .11 && sVergangen > 3000) art = 'lolli';
+  else if (r < .16 && normale >= 3 && !monster.some((m) => m.art === 'buerste')) art = 'buerste';
+  else if (r < .4) art = 'gross';
+  const zeichen = { klein: '🦠', gross: '👾', lolli: '🍭', buerste: '🪥' }[art];
+  const s = Math.round(Math.max(48, Math.min(78, W / 9)) * (art === 'gross' ? 1.15 : 1));
+  const tempo = (art === 'buerste' ? 170 : art === 'lolli' ? 45 : zufall(40, 95)) * (1 + stufe * .35);
+  const winkel = zufall(0, Math.PI * 2);
+  const leben = STUFEN[stufe].leben * ({ klein: 1, gross: 1.35, lolli: 1.5, buerste: 1.1 }[art]);
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'monster' + (art === 'lolli' ? ' lolli' : art === 'buerste' ? ' buerste' : '');
+  el.style.width = el.style.height = s + 'px';
+  el.style.fontSize = Math.round(s * .72) + 'px';
+  el.setAttribute('aria-label', zeichen);
+  el.innerHTML = `<span>${zeichen}</span>`;
+  const m = { el, art, s, x: zufall(s / 2, W - s / 2), y: zufall(s / 2, H - s / 2), vx: Math.cos(winkel) * tempo, vy: Math.sin(winkel) * tempo, alter: 0, leben, hp: art === 'gross' ? 2 : 1 };
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); treffen(m); });
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); treffen(m); } });
+  $('feld').appendChild(el);
+  monster.push(m);
+  setzen(m);
+}
+
+/* Wegwischen: Maus oder Finger fährt über ein Monster, wie eine Zahnbürste.
+   Auch schnelle Bewegungen zählen, weil die ganze Strecke seit dem letzten Punkt geprüft wird.
+   Das lila Monster braucht 2 Wischer: erst raus aus dem Monster, dann nochmal drüber. */
+let wischPunkt = null;
+function abstandZurStrecke(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+function wischen(e) {
+  if (modus !== 'spiel' || !laeuft || pausiert) return;
+  const r = $('feld').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const von = wischPunkt || { x, y };
+  wischPunkt = { x, y };
+  for (const m of [...monster]) {
+    const gestreift = abstandZurStrecke(m.x, m.y, von.x, von.y, x, y) < m.s * .5;
+    if (gestreift && !m.drin && m.alter > 250) treffen(m);
+    m.drin = Math.hypot(m.x - x, m.y - y) < m.s * .5;   // erst wenn die Bürste wieder draußen ist, zählt der nächste Wischer
+  }
+}
+$('feld').addEventListener('pointermove', wischen);
+$('feld').addEventListener('pointerdown', (e) => { wischPunkt = null; wischen(e); });
+$('feld').addEventListener('pointerleave', () => { wischPunkt = null; monster.forEach((m) => { m.drin = false; }); });
+
+function setzen(m) { m.el.style.transform = `translate(${m.x - m.s / 2}px, ${m.y - m.s / 2}px)`; }
+
+function weg(m) { m.el.remove(); monster = monster.filter((x) => x !== m); }
+
+function effekt(x, y, zeichen, text, klasse = '') {
+  const p = document.createElement('div');
+  p.className = 'puff'; p.textContent = zeichen; p.style.left = (x - 20) + 'px'; p.style.top = (y - 20) + 'px'; p.style.fontSize = '40px';
+  $('feld').appendChild(p); setTimeout(() => p.remove(), 750);
+  if (text) {
+    const t = document.createElement('div');
+    t.className = 'punkt ' + klasse; t.textContent = text; t.style.left = (x - 10) + 'px'; t.style.top = (y - 30) + 'px';
+    $('feld').appendChild(t); setTimeout(() => t.remove(), 950);
+  }
+}
+
+function treffen(m) {
+  if (!laeuft || pausiert || !monster.includes(m)) return;
+  if (m.art === 'lolli') {
+    punkte = Math.max(0, punkte - 2); combo = 0;
+    effekt(m.x, m.y, '💥', '−2', 'minus'); klang('boing');
+    sagen(T().sS.lolli, 2400, true);
+    weg(m); spielAnzeigen(); return;
+  }
+  if (m.art === 'buerste') {
+    weg(m); klang('zauber');
+    $('feld').classList.remove('blitz'); void $('feld').offsetWidth; $('feld').classList.add('blitz');
+    sagen(T().sS.buerste, 2400, true);
+    effekt(m.x, m.y, '✨', '');
+    monster.filter((x) => x.art === 'klein' || x.art === 'gross').forEach((x, i) => {
+      setTimeout(() => effekt(x.x, x.y, '🫧', '+2', 'gross'), i * 60);
+      punkte += 2; erwischt++; weg(x);
+    });
+    spielAnzeigen(); return;
+  }
+  if (m.hp > 1) {
+    m.hp--; klang('plopp');
+    m.el.classList.remove('getroffen'); void m.el.offsetWidth; m.el.classList.add('getroffen');
+    return;
+  }
+  const jetzt = performance.now();
+  combo = jetzt - letzterTreffer < 1300 ? combo + 1 : 1;
+  letzterTreffer = jetzt;
+  let p = m.art === 'gross' ? 3 : 1;
+  let text = '+' + p, klasse = '';
+  if (combo >= 3) { text = T().combo(combo); klasse = 'gross'; }
+  if (combo % 5 === 0) { p += 5; text = T().combo(combo) + ' +5'; sagen(T().sS.combo, 2400, false); klang('zauber'); }
+  else klang('blubb');
+  punkte += p; erwischt++;
+  effekt(m.x, m.y, '🫧', text, klasse);
+  weg(m); spielAnzeigen();
+}
+
+function spielSchritt(dt) {
+  sVergangen += dt;
+  if (sVergangen >= SPIELZEIT) { spielEnde(); return; }
+  const fortschritt = sVergangen / SPIELZEIT, endspurt = SPIELZEIT - sVergangen <= 10000;
+  if (endspurt && !sGesagt.has('endspurt')) { sGesagt.add('endspurt'); sagen(T().sS.endspurt, 2400, true); klang('piep'); }
+  naechster -= dt;
+  while (naechster <= 0) {
+    monsterDazu();
+    naechster += STUFEN[stufe].takt * (1 - .35 * fortschritt) * (endspurt ? .75 : 1) * zufall(.7, 1.3);
+  }
+  for (const m of [...monster]) {
+    m.alter += dt;
+    m.x += m.vx * dt / 1000; m.y += m.vy * dt / 1000;
+    const r = m.s / 2;
+    if (m.x < r) { m.x = r; m.vx = Math.abs(m.vx); }
+    if (m.x > W - r) { m.x = W - r; m.vx = -Math.abs(m.vx); }
+    if (m.y < r) { m.y = r; m.vy = Math.abs(m.vy); }
+    if (m.y > H - r) { m.y = H - r; m.vy = -Math.abs(m.vy); }
+    if (Math.random() < dt / 1500) { const w = Math.atan2(m.vy, m.vx) + zufall(-1, 1), v = Math.hypot(m.vx, m.vy); m.vx = Math.cos(w) * v; m.vy = Math.sin(w) * v; }
+    if (m.alter > m.leben * .7) m.el.classList.add('gleich');
+    if (m.alter > m.leben) {
+      if (m.art === 'klein' || m.art === 'gross') { entwischt++; combo = 0; effekt(m.x, m.y, '😝', ''); }
+      weg(m); continue;
+    }
+    setzen(m);
+  }
+  spielAnzeigen();
+}
+
+function spielEnde() {
+  laeuft = false; sVergangen = SPIELZEIT;
+  monster.forEach((m) => m.el.remove()); monster = [];
+  spielAnzeigen();
+  const key = 'kikiZuckerRekord' + stufe, rekord = +(localStorage.getItem(key) || 0), neu = punkte > rekord && punkte > 0;
+  if (neu) localStorage.setItem(key, punkte);
+  const quote = erwischt / Math.max(1, erwischt + entwischt);
+  const sterne = quote >= .85 ? '⭐⭐⭐' : quote >= .6 ? '⭐⭐' : '⭐';
+  klang('fanfare'); konfetti();
+  sagen(T().sS.ende, 3500);
+  endeZeigen(T().endeSpielTitel, sterne, T().endeSpiel(erwischt, punkte, neu));
+}
+
+/* ---------- 6. Ende, Hilfe, Pause, Beenden ---------- */
+function endeZeigen(titel, sterne, text) {
+  $('endeTitel').textContent = titel; $('endeSterne').textContent = sterne; $('endeText').textContent = text;
+  $('ende').classList.add('an');
+  $('nochmal').focus();
+}
+function endeZu() { $('ende').classList.remove('an'); }
+
+function pauseSetzen(an) {
+  if (!laeuft) return;
+  pausiert = an;
+  $('feld').classList.toggle('pausiert', an && modus === 'spiel');
+  $('timerPause').textContent = $('spielPause').textContent = pausiert ? T().weiter : T().pause;
+  if (an && window.speechSynthesis) speechSynthesis.cancel();
+}
+
+let warPausiert = false;
+function hilfeFuellen() {
+  const liste = modus === 'timer' ? T().hilfeTimer : modus === 'spiel' ? T().hilfeSpiel : T().hilfeStart;
+  $('hilfeListe').innerHTML = '';
+  liste.forEach((zeile) => { const li = document.createElement('li'); li.textContent = zeile; $('hilfeListe').appendChild(li); });
+  return liste;
+}
+function hilfeAuf() {
+  warPausiert = pausiert;
+  if (laeuft) pauseSetzen(true);
+  const liste = hilfeFuellen();
+  $('hilfe').classList.add('an'); $('schleier').classList.add('an');
+  $('hilfeZu').focus();
+  sprechen(liste.join(' '), 'biskoti', true);
+}
+function hilfeZu() {
+  $('hilfe').classList.remove('an'); $('schleier').classList.remove('an');
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (laeuft) pauseSetzen(warPausiert);
+}
+
+function beenden() {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  laeuft = false; pausiert = false; modus = null; cancelAnimationFrame(raf);
+  monster.forEach((m) => m.el.remove()); monster = [];
+  $('feld').classList.remove('pausiert');
+  $('blase').classList.remove('an');
+  endeZu(); seiteZeigen('start'); texteSetzen();
+}
+
+function schleife(t) {
+  const dt = Math.min(100, t - letzte); letzte = t;
+  if (laeuft && !pausiert) { if (modus === 'timer') timerSchritt(dt); else if (modus === 'spiel') spielSchritt(dt); }
+  if (laeuft) raf = requestAnimationFrame(schleife);
+}
+
+/* ---------- 7. Knöpfe ---------- */
+document.querySelectorAll('[data-modus]').forEach((b) => b.addEventListener('click', () => (b.dataset.modus === 'timer' ? timerStarten() : spielStarten())));
+document.querySelectorAll('.beenden').forEach((b) => b.addEventListener('click', beenden));
+$('timerPause').addEventListener('click', () => pauseSetzen(!pausiert));
+$('spielPause').addEventListener('click', () => pauseSetzen(!pausiert));
+$('nochmal').addEventListener('click', () => (modus === 'timer' ? timerStarten() : spielStarten()));
+$('zurAuswahl').addEventListener('click', beenden);
+$('hilfeKnopf').addEventListener('click', hilfeAuf);
+$('hilfeZu').addEventListener('click', hilfeZu);
+$('schleier').addEventListener('click', hilfeZu);
+$('stufen').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-stufe]');
+  if (b) { stufe = +b.dataset.stufe; localStorage.setItem('kikiZahnStufe', stufe); texteSetzen(); klang('piep'); }
+});
+$('vorleseKnopf').addEventListener('click', () => {
+  vorlesen = !vorlesen; localStorage.setItem('kikiVorlesen', vorlesen ? 'an' : 'aus');
+  if (!vorlesen && window.speechSynthesis) speechSynthesis.cancel();
+  texteSetzen(); if (vorlesen) sprechen(T().vorleseAn, 'kiki', true);
+});
+$('musikKnopf').addEventListener('click', () => {
+  musik = !musik; localStorage.setItem('kikiZahnMusik', musik ? 'an' : 'aus');
+  if (musik) musikStarten(); else musikStoppen();
+  texteSetzen();
+});
+// Browser erlauben Musik erst nach dem ersten Tippen: war sie an, geht sie dann wieder los
+addEventListener('pointerdown', () => { if (musik) musikStarten(); }, { once: true });
+$('tonKnopf').addEventListener('click', () => { ton = !ton; localStorage.setItem('kikiTon', ton ? 'an' : 'aus'); texteSetzen(); if (ton) klang('piep'); });
+document.querySelectorAll('[data-sprache]').forEach((b) => b.addEventListener('click', () => {
+  sprache = b.dataset.sprache; localStorage.setItem('kikiSprache', sprache); texteSetzen();
+}));
+addEventListener('resize', () => {
+  if (modus === 'spiel') feldMessen();
+  if (modus === 'timer') { nebelAufbauen(); if (!laeuft) $('nebel').classList.add('weg'); else nebelWischen(); }
+});
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('hilfe').classList.contains('an')) hilfeZu(); else if (modus) beenden();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && modus === 'spiel') pauseSetzen(true); });
+
+texteSetzen();
+</script>
+</body>
+</html>
