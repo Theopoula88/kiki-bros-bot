@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kikis verrücktes Hühnerspiel, kiki.bros.bot</title>
+<meta name="theme-color" content="#7049b8">
+<!--
+  Kikis verrücktes Hühnerspiel von kiki.bros.bot, zwei Spiele in einer Datei:
+  • EIER-ALARM: Kiki fängt mit dem Korb Eier, Küken, goldene Eier und Hühner. Vorsicht vor dem Gummistiefel!
+  • HÜHNERCHAOS: Die Hühner sind ausgebüxt. Antippen, dann flattern sie in den Stall. Der Hahn braucht 2 Tipper
+    und macht ab „Mittel“ manchmal die Stalltür auf.
+  • MICK SORTIERT EIER: Eier rollen auf dem Band, richtigen Korb antippen (weiß, braun, golden, faul in die Tonne).
+  Vorlesen der Sprechblasen (Knopf „Vorlesen an/aus“), Computerstimme in DE/EN/EL.
+  Drei Stufen (Leicht, Mittel, Schwer), Hilfe-Knopf „Biskoti hilft“ (3 mal pro Spiel), Ton an/aus.
+  Figuren: Kiki, Joti, Mick, Biskoti (Bilder in bilder/).
+  Sprache: oben DE / EN / ΕΛ, oder per Link ?sprache=en bzw. ?sprache=el
+  Zahlen für die Stufen stehen unten bei STUFEN, alle Texte bei TEXTE.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --lila: #7049b8; --lila-hell: #f1eafb; --tuerkis: #0a6f6f; --text: #3a2f5c; --leise: #665a8a; --gelb: #ffe9a8; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #fff1c9 0, transparent 45%), radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  :focus-visible { outline: 3px solid var(--tuerkis); outline-offset: 2px; }
+  .nur-vorlesen { position: absolute; left: -9999px; }
+
+  header { max-width: 1000px; margin: 0 auto; padding: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .symbol { width: 56px; height: 56px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.9rem; border: 3px solid #f5c842; flex: none; }
+  h1 { font-size: 1.5rem; color: var(--lila); }
+  header p { color: var(--leise); }
+  .oben-rechts { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sprache { display: flex; gap: 4px; }
+  .sprache button, .pille { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 7px 13px; font-weight: 700; }
+  .sprache button[aria-pressed="true"], .pille[aria-pressed="true"] { background: var(--lila); color: #fff; border-color: var(--lila); }
+  .zumshop { background: var(--tuerkis); color: #fff; text-decoration: none; border-radius: 999px; padding: 7px 14px; font-weight: 700; }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 0 14px 40px; }
+
+  /* Startseite */
+  .karten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .karte { background: #fff; border: 3px solid transparent; border-radius: 22px; padding: 16px; text-align: left; box-shadow: 0 4px 18px rgba(112,73,184,.12); display: flex; flex-direction: column; gap: 10px; }
+  .karte .kartenbild { width: 100%; aspect-ratio: 1402 / 1122; object-fit: cover; border-radius: 14px; display: block; }
+  .karte:hover { border-color: #f5c842; }
+  .karte strong { display: block; font-size: 1.25rem; color: var(--lila); margin-bottom: 4px; }
+  .karte span { color: var(--leise); line-height: 1.4; }
+  .karte .los { display: block; width: fit-content; margin-top: 10px; background: var(--lila); color: #fff; font-style: normal; font-weight: 800; font-size: 1.15rem;
+    border-radius: 999px; padding: 10px 22px; box-shadow: 0 3px 0 #4e2f8a; }
+  .karte:hover .los { background: #5d3aa0; }
+  .hinweis { text-align: center; font-weight: 700; color: var(--lila); margin-bottom: 10px; font-size: 1.05rem; }
+  .einstellungen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0 12px; justify-content: center; }
+  .einstellungen b { color: var(--lila); }
+
+  /* Spielseite */
+  .leiste { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .leiste .wert { background: #fff; border-radius: 14px; padding: 6px 12px; box-shadow: 0 2px 8px rgba(112,73,184,.1); font-weight: 600; }
+  .leiste .wert b { color: var(--lila); font-size: 1.15rem; margin-left: 4px; }
+  .zurueck { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 7px 13px; font-weight: 700; }
+  .hilfeknopf { border: 0; border-radius: 999px; padding: 9px 15px; font-weight: 700; background: var(--gelb); color: #5a4300; margin-left: auto; }
+  .hilfeknopf:disabled { opacity: .5; cursor: default; }
+  .anleitung { color: var(--leise); margin-bottom: 8px; }
+
+  .feld { position: relative; width: 100%; height: min(66vh, 600px); min-height: 380px; border-radius: 22px; overflow: hidden;
+    border: 4px solid var(--lila); background: #fdf6e3 center / cover no-repeat; user-select: none; -webkit-user-select: none; }
+  .feld::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.72); pointer-events: none; }
+  .feld.eier { touch-action: none; cursor: none; }
+  .feld.chaos::before { background: rgba(255,255,255,.84); }   /* ruhiger Hintergrund, damit man die Hühner gut sieht */
+  .feld .ding { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  .feld .ding.gold { filter: sepia(1) saturate(6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 6px #ffd23f); }
+  .platsch { position: absolute; left: 0; top: 0; line-height: 1; pointer-events: none; animation: weg .9s forwards; }
+  @keyframes weg { 60% { opacity: 1; } 100% { opacity: 0; } }
+  .punkt { position: absolute; left: 0; top: 0; font-weight: 900; color: var(--lila); pointer-events: none; animation: hoch .8s forwards; text-shadow: 0 0 4px #fff; }
+  .punkt.minus { color: #c0392b; }
+  @keyframes hoch { to { opacity: 0; margin-top: -40px; } }
+
+  .korb { position: absolute; left: 0; bottom: 4px; display: flex; flex-direction: column; align-items: center; pointer-events: none; will-change: transform; z-index: 3; }
+  .korb img { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); object-fit: cover; }
+  .korb .schale { font-size: 60px; line-height: .9; margin-bottom: -6px; transition: transform .25s; }
+  .korb.super .schale { transform: scaleX(1.9); filter: drop-shadow(0 0 8px #7ad3ff); }
+  .feld.aua { animation: aua .35s; }
+  @keyframes aua { 30% { border-color: #e74c3c; transform: translateX(-6px); } 60% { transform: translateX(6px); } }
+
+  .stall { position: absolute; right: 8px; top: 8px; width: 120px; padding: 6px; text-align: center; background: rgba(255,255,255,.85); border: 3px solid #b07a3c;
+    border-radius: 16px; z-index: 2; pointer-events: none; }
+  .stall .haus { font-size: 46px; line-height: 1; }
+  .stall b { display: block; color: #7a4a14; font-size: .9rem; }
+  .tier { position: absolute; left: 0; top: 0; border: 0; background: none; padding: 12px; margin: -8px; line-height: 1; will-change: transform; z-index: 1; touch-action: manipulation; }
+  .tier span { display: block; }
+  .tier.links span { transform: scaleX(-1); }
+  .tier.tanzt span { animation: tanz .4s infinite alternate; }
+  @keyframes tanz { from { rotate: -14deg; } to { rotate: 14deg; translate: 0 -6px; } }
+  .tier.fliegt { transition: transform .6s ease-in; pointer-events: none; z-index: 4; }
+  .tier.fliegt span { animation: flatter .15s infinite alternate; }
+  @keyframes flatter { to { translate: 0 -5px; } }
+  .biskoti-renner { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; }
+  .biskoti-renner img { width: 60px; height: 60px; border-radius: 50%; border: 3px solid #7ad3ff; box-shadow: 0 3px 10px rgba(0,0,0,.3); object-fit: cover; display: block;
+    animation: rennen .25s ease-in-out infinite alternate; }
+  .biskoti-renner.links img { transform: scaleX(-1); }
+  @keyframes rennen { to { translate: 0 -5px; rotate: 6deg; } }
+  .husch { position: absolute; left: 50%; bottom: 100%; translate: -50% -4px; background: #fff; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: .85rem;
+    color: #1f6fb2; white-space: nowrap; opacity: 0; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .husch.an { animation: husch 1.4s forwards; }
+  @keyframes husch { 10%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  .tier.tanzt ~ .biskoti-renner img { animation-duration: .4s; }
+  .ei { position: absolute; left: 0; top: 0; border: 0; background: none; padding: 12px; margin: -6px; line-height: 1; z-index: 1; animation: ploppen .3s; }
+  @keyframes ploppen { from { scale: 0; } }
+  .note { position: absolute; pointer-events: none; font-size: 28px; animation: noten 1.6s forwards; z-index: 5; }
+  @keyframes noten { to { opacity: 0; transform: translateY(-120px) rotate(20deg); } }
+
+
+  /* Spiel 3: Mick sortiert Eier */
+  .band { position: absolute; left: 0; right: 0; top: 34%; height: 86px; z-index: 1;
+    background: repeating-linear-gradient(90deg, #6d6a75 0 22px, #57545e 22px 44px); border-top: 6px solid #3d3a44; border-bottom: 6px solid #3d3a44; }
+  .band::after { content: "➜"; position: absolute; right: 10px; top: 50%; translate: 0 -50%; color: #fff; font-size: 28px; opacity: .6; }
+  .sortei { position: absolute; left: 0; top: 0; width: 52px; height: 66px; border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%; z-index: 2;
+    box-shadow: inset -6px -8px 0 rgba(0,0,0,.12), 0 3px 6px rgba(0,0,0,.3); will-change: transform; display: grid; place-items: center; font-size: 20px; }
+  .sortei.weiss, .korb3 .farbe.weiss { background: #fffdf5; border: 2px solid #d9d2c0; }
+  .sortei.braun, .korb3 .farbe.braun { background: #b8743c; }
+  .sortei.gold, .korb3 .farbe.gold { background: radial-gradient(circle at 35% 30%, #fff6b0, #f5c518 55%, #c99400); box-shadow: 0 0 14px #ffd23f, inset -6px -8px 0 rgba(0,0,0,.12); }
+  .sortei.faul, .korb3 .farbe.faul { background: #8fa34a; }
+  .korb3 .farbe.bunt { background: linear-gradient(#ff8fc8 0 33%, #ffe066 33% 66%, #7fd3ff 66%); }
+  .sortei.tier3 { background: none !important; box-shadow: none; border: 0; border-radius: 0; font-size: 46px; line-height: 1; }
+  .sortei.tier3 span { display: block; animation: hopsen .35s ease-in-out infinite alternate; }
+  .sortei.huhn { font-size: 58px; margin-top: -10px; }
+  .sortei.schiss { font-size: 26px; margin-top: 30px; }
+  .sortei.schiss span { animation: none; }
+  .gelegt { position: absolute; font-weight: 900; color: #c0392b; pointer-events: none; animation: hoch .9s forwards; z-index: 4; text-shadow: 0 0 4px #fff; }
+  .sortei.vorne { outline: 5px solid #f5c842; outline-offset: 4px; }
+  .sortei { touch-action: none; cursor: grab; }
+  .sortei.fliegt3 { position: fixed; z-index: 30; pointer-events: none; transform: scale(1.15); box-shadow: 0 10px 20px rgba(0,0,0,.35); }
+  .korb3.ziel3 { background: #fff3c4; transform: scale(1.06); }
+  .sortei.hinein { transition: transform .45s ease-in, opacity .45s; opacity: .2; }
+  .koerbe { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 10px; padding: 0 10px; z-index: 3; }
+  .korb3 { flex: 1; max-width: 170px; border: 3px solid #b07a3c; background: rgba(255,255,255,.92); border-radius: 18px; padding: 8px 4px; font-weight: 800;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; touch-action: manipulation; }
+  .korb3 .farbe { width: 30px; height: 38px; border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%; display: block; }
+  .korb3 .symbol3 { font-size: 34px; line-height: 1; }
+  .korb3 small { color: var(--leise); font-weight: 600; }
+  .korb3.tipp { border-color: #2fbf71; box-shadow: 0 0 0 4px #2fbf71; }
+  .korb3.ja { animation: ja .4s; } .korb3.nein { animation: aua .35s; border-color: #e74c3c; }
+  @keyframes ja { 50% { transform: scale(1.12); background: #d7f7e4; } }
+  .blase { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 4px 14px 4px 4px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18); font-weight: 700; z-index: 6; max-width: calc(100% - 150px); opacity: 0; transform: translateY(-10px); transition: .25s; pointer-events: none; }
+  .blase.an { opacity: 1; transform: none; }
+  .blase img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+
+
+  /* Tierparade nach jedem Spiel */
+  .parade { position: fixed; inset: 0; pointer-events: none; z-index: 25; overflow: hidden; }
+  .laeufer { position: absolute; left: 0; line-height: 1; animation: laufen var(--d) linear forwards; }
+  .laeufer span { display: block; animation: hopsen .3s ease-in-out infinite alternate; }
+  .laeufer.rueck { animation-name: laufenRueck; }
+  .laeufer.rueck span { transform: scaleX(-1); }
+  @keyframes laufen { from { transform: translateX(-120px); } to { transform: translateX(calc(100vw + 120px)); } }
+  @keyframes laufenRueck { from { transform: translateX(calc(100vw + 120px)); } to { transform: translateX(-120px); } }
+  @keyframes hopsen { to { translate: 0 -14px; rotate: 8deg; } }
+  .kikeriki { position: absolute; left: 50%; top: 18%; translate: -50% 0; background: #fff; border: 4px solid #f5c842; border-radius: 999px; padding: 10px 26px;
+    font-size: clamp(1.6rem, 6vw, 3rem); font-weight: 900; color: #c0392b; box-shadow: 0 8px 26px rgba(0,0,0,.25); animation: kiki 1.8s ease forwards; white-space: nowrap; }
+  @keyframes kiki { 0% { scale: 0; } 15% { scale: 1.15; } 25%, 80% { scale: 1; opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .laeufer span { animation: none; } }
+  .dialog { position: fixed; inset: 0; background: rgba(58,47,92,.45); display: none; place-items: center; padding: 16px; z-index: 20; }
+  .dialog.an { display: grid; }
+  .dialog > div { background: #fff; border-radius: 22px; padding: 22px; max-width: 400px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .dialog .koepfe { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .dialog .koepfe img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 3px solid var(--lila-hell); }
+  .dialog h2 { color: var(--lila); font-size: 1.5rem; margin-bottom: 8px; }
+  .dialog p { margin-bottom: 12px; line-height: 1.5; }
+  .dialog button { border: 0; border-radius: 999px; padding: 11px 18px; font-weight: 700; background: var(--lila); color: #fff; margin: 4px; }
+  .dialog button.zart { background: var(--lila-hell); color: var(--lila); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 860px) and (min-width: 641px) { .karten { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) {
+    .karten { grid-template-columns: 1fr; }
+    .karte .kartenbild { max-height: 46vw; object-fit: contain; }
+    .feld { height: 62vh; }
+    .stall { width: 92px; } .stall .haus { font-size: 34px; } .stall b { font-size: .8rem; }
+    .hilfeknopf { margin-left: 0; }
+    .blase { max-width: calc(100% - 115px); font-size: .9rem; }
+    .koerbe { gap: 4px; padding: 0 4px; } .korb3 { font-size: .78rem; padding: 6px 2px; border-radius: 12px; min-width: 0; } .korb3 .symbol3 { font-size: 26px; } .korb3 .farbe { width: 22px; height: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tier.tanzt span, .tier.fliegt span, .note, .feld.aua { animation: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="symbol" aria-hidden="true">🐔</div>
+  <div><h1 data-t="titel"></h1><p data-t="untertitel"></p></div>
+  <div class="oben-rechts">
+    <div class="sprache" role="group" aria-label="Sprache / Language / Γλώσσα">
+      <button data-sprache="de" lang="de">DE</button><button data-sprache="en" lang="en">EN</button><button data-sprache="el" lang="el">ΕΛ</button>
+    </div>
+    <a class="zumshop" href="../shop/" data-t="zumShop"></a>
+  </div>
+</header>
+
+<main>
+  <!-- Startseite -->
+  <section id="start">
+    <div class="einstellungen">
+      <b data-t="stufe"></b>
+      <div id="stufen" role="group" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <button type="button" class="pille" id="tonKnopf" aria-pressed="true"></button>
+      <button type="button" class="pille" id="vorleseKnopf" aria-pressed="true"></button>
+    </div>
+    <p class="hinweis" data-t="hinweis"></p>
+    <div class="karten">
+      <button type="button" class="karte" data-spiel="eier"><img class="kartenbild" src="bilder/kiki-futter.jpg" alt=""><span><strong data-t="eierTitel"></strong><span data-t="eierText"></span><em class="los" data-t="los"></em></span></button>
+      <button type="button" class="karte" data-spiel="chaos"><img class="kartenbild" src="bilder/kiki-biskoti.jpg" alt=""><span><strong data-t="chaosTitel"></strong><span data-t="chaosText"></span><em class="los" data-t="los"></em></span></button>
+      <button type="button" class="karte" data-spiel="sortieren"><img class="kartenbild" src="bilder/familie.jpg" alt=""><span><strong data-t="sortTitel"></strong><span data-t="sortText"></span><em class="los" data-t="los"></em></span></button>
+    </div>
+  </section>
+
+  <!-- Spielseite -->
+  <section id="spielseite" hidden>
+    <div class="leiste">
+      <button type="button" class="zurueck" id="zurueck" data-t="zurueck"></button>
+      <div class="wert"><span data-t="punkte"></span><b id="punkte">0</b></div>
+      <div class="wert"><span data-t="zeit"></span><b id="zeit">0</b></div>
+      <div class="wert" id="drittesWert"><span id="drittesName"></span><b id="drittes"></b></div>
+      <div class="wert" id="zielWert" hidden><span data-t="zielName"></span><b id="ziel"></b></div>
+      <button type="button" class="hilfeknopf" id="hilfeKnopf"></button>
+    </div>
+    <p class="anleitung" id="anleitung"></p>
+    <div class="feld" id="feld" tabindex="0">
+      <div class="blase" id="blase" aria-hidden="true"><img id="blaseBild" src="bilder/kiki.jpg" alt=""><span id="blaseText"></span></div>
+    </div>
+    <p class="nur-vorlesen" id="ansage" aria-live="polite"></p>
+  </section>
+</main>
+
+<div class="dialog" id="ende" role="dialog" aria-modal="true" aria-labelledby="endeTitel">
+  <div>
+    <div class="koepfe" aria-hidden="true"><img src="bilder/kiki.jpg" alt=""><img src="bilder/joti.jpg" alt=""><img src="bilder/mick.jpg" alt=""><img src="bilder/biskoti.jpg" alt=""></div>
+    <h2 id="endeTitel"></h2>
+    <p id="endeText"></p>
+    <button type="button" id="nochmal" data-t="nochmal"></button>
+    <button type="button" class="zart" id="auswahl" data-t="auswahl"></button>
+  </div>
+</div>
+
+<script>
+/* ---------- 1. Stufen: hier kann man die Schwierigkeit fein einstellen ---------- */
+const STUFEN = [
+  { de: 'Leicht', en: 'Easy', el: 'Εύκολο',
+    eier: { zeit: 60, alle: .55, fall: 130, stiefel: 13 },
+    chaos: { zeit: 120, huehner: 12, haehne: 1, tempo: 60, tuerAuf: 0 },
+    sortieren: { zeit: 75, ziel: 20, alle: 1.3, tempo: 85, sorten: ['weiss', 'braun', 'bunt'], kueken: .14, huhn: .07 } },
+  { de: 'Mittel', en: 'Medium', el: 'Μέτριο',
+    eier: { zeit: 60, alle: .4, fall: 175, stiefel: 20 },
+    chaos: { zeit: 150, huehner: 18, haehne: 2, tempo: 90, tuerAuf: 11 },
+    sortieren: { zeit: 75, ziel: 30, alle: .95, tempo: 115, sorten: ['weiss', 'braun', 'bunt', 'gold'], kueken: .15, huhn: .08 } },
+  { de: 'Schwer', en: 'Hard', el: 'Δύσκολο',
+    eier: { zeit: 60, alle: .28, fall: 230, stiefel: 27 },
+    chaos: { zeit: 180, huehner: 24, haehne: 3, tempo: 125, tuerAuf: 7 },
+    sortieren: { zeit: 75, ziel: 40, alle: .7, tempo: 155, sorten: ['weiss', 'braun', 'bunt', 'gold', 'faul'], kueken: .16, huhn: .08 } },
+];
+const HILFEN = 3;
+
+/* ---------- 2. Texte in drei Sprachen ---------- */
+const TEXTE = {
+  de: { titel: 'Kikis verrücktes Hühnerspiel', untertitel: 'Gackern, fangen, lachen mit Kiki, Joti, Mick und Biskoti', zumShop: '🛍️ Zum Shop',
+    zielName: 'Eier', sortGewonnen: (z, p, best) => `Du hast alle ${z} Eier richtig sortiert. Mick freut sich riesig! ${p} Punkte.${best ? ' Neuer Rekord! 🏆' : ''}`,
+    sortNichtGeschafft: (d, z) => `Du hast ${d} von ${z} Eiern sortiert. Gleich nochmal, du schaffst das!`,
+    sortTitel: 'Mick sortiert Eier', sortText: 'Die Eier rollen auf dem Band heran. Tippe den richtigen Korb an: weiß, braun, bunt oder golden. Küken, Hühner und Häufchen bitte nicht einsammeln! Faule Eier kommen in die Tonne!',
+    sortAnleitung: 'Ziel: Sortiere 20, 30 oder 40 Eier richtig ein, bevor die Zeit um ist. Zieh ein Ei in den passenden Korb. Oder tippe ein Ei an (es bekommt einen gelben Ring) und dann den Korb. Richtig 1 Punkt, golden 3 Punkte. Bunt 2 Punkte. Küken, Hühner und Häufchen nicht einsammeln, die rollen einfach weiter! Nur der falsche Korb kostet ein Herz, du hast 5.',
+    koerbe: { weiss: 'Weiß', braun: 'Braun', bunt: 'Bunt', gold: 'Golden', faul: 'Faul' }, korbLabel: (n) => `Korb ${n}`,
+    stufe: '⭐ Stufe:', vorleseAn: '🗣️ Vorlesen an', vorleseAus: '🤐 Vorlesen aus', los: '▶ Spielen', hinweis: '👇 Tippe auf „Spielen“, dann geht es los!', tonAn: '🔊 Ton an', tonAus: '🔇 Ton aus',
+    eierTitel: 'Eier-Alarm', eierText: 'Fang mit Kikis Korb die Eier und Küken. Goldene Eier geben viele Punkte. Aber Vorsicht vor dem Gummistiefel!',
+    chaosTitel: 'Hühnerchaos', chaosText: 'Die Hühner sind ausgebüxt! Tippe sie an, dann flattern sie zurück in den Stall. Der Hahn ist richtig frech. Biskoti hilft beim Scheuchen!',
+    zurueck: '← Zurück', punkte: 'Punkte', zeit: 'Zeit', herzen: 'Herzen', imStall: 'Im Stall', stall: 'Stall',
+    hilfe: (n) => `🎧 Biskoti hilft (${n})`,
+    eierAnleitung: 'Bewege Kiki mit dem Finger, der Maus oder den Pfeiltasten. Ei 1 Punkt, Küken 2, Huhn 3, goldenes Ei 5. Der Gummistiefel kostet ein Herz.',
+    chaosAnleitung: 'Tippe die Hühner an, dann fliegen sie in den Stall. Den Hahn musst du zweimal antippen. Eier liegen lassen? Nein, schnell einsammeln!',
+    nochmal: 'Nochmal spielen', auswahl: 'Anderes Spiel',
+    eierEnde: (p, best) => `Du hast ${p} ${p === 1 ? 'Punkt' : 'Punkte'} gesammelt.${best ? ' Das ist dein neuer Rekord! 🏆' : ''}`,
+    chaosGewonnen: (p, best) => `Alle Hühner sind wieder im Stall. Du hast ${p} ${p === 1 ? 'Punkt' : 'Punkte'}.${best ? ' Neuer Rekord! 🏆' : ''}`,
+    chaosZeitUm: (d, g) => `Die Zeit ist um. ${d} von ${g} Tieren sind im Stall. Probier es gleich nochmal!`,
+    geschafft: 'Super gemacht! 🎉', zeitUm: 'Zeit um! ⏰', herzenWeg: 'Oh, die Herzen sind weg! 💔',
+    ei: 'Ei', kueken: 'Küken', goldei: 'Goldenes Ei', huhn: 'Huhn', hahn: 'Hahn', stiefel: 'Gummistiefel',
+    sprueche: {
+      gold: ['joti', 'Wow, ein goldenes Ei!'], stiefel: ['mick', 'Igitt, ein Gummistiefel!'], huhn: ['kiki', 'Huch, ein ganzes Huhn im Korb!'],
+      kueken: ['kiki', 'Piep piep, ein Küken!'], ruehrei: ['mick', 'Oh nein, Rührei!'], eierHilfe: ['biskoti', 'Biskoti macht den Korb riesig!'],
+      start: ['kiki', 'Hilfe, die Hühner sind ausgebüxt!'], hahn: ['joti', 'Der Hahn ist frech, nochmal antippen!'], hahnDrin: ['joti', 'Hab dich, frecher Hahn!'],
+      tuer: ['mick', 'Der Hahn hat die Stalltür aufgemacht!'], neuesEi: ['kiki', 'Ein Ei! Schnell einsammeln!'], chaosHilfe: ['biskoti', 'Musik an! Alle Hühner tanzen!'],
+      eierStart: ['kiki', 'Achtung, es regnet Eier!'],
+      sortStart: ['mick', 'Hilfst du mir, die Eier zu sortieren?'], sortGold: ['joti', 'Ein goldenes Ei, super!'], sortFalsch: ['mick', 'Ups, das war der falsche Korb!'],
+      sortRunter: ['kiki', 'Oh, das Ei ist vom Band gerollt!'], sortFaul: ['mick', 'Pfui, ein faules Ei! Ab in die Tonne!'], kuekenFalsch: ['kiki', 'Piep! Das Küken ist doch kein Ei!'], huhnFalsch: ['joti', 'Gack! Das Huhn will nicht in den Korb!'],
+      schissFalsch: ['mick', 'Igitt, ein Hühnerhäufchen gehört nicht in den Korb!'], huhnLegt: ['kiki', 'Guck mal, das Huhn legt ein Ei!'], kuekenSchiss: ['mick', 'Hihi, das Küken hat ein Häufchen gemacht!'], sortHilfe: ['biskoti', 'Biskoti macht das Band ganz langsam!'] } },
+  en: { titel: "Kiki's Crazy Chicken Game", untertitel: 'Cluck, catch and laugh with Kiki, Joti, Mick and Biskoti', zumShop: '🛍️ To the shop',
+    zielName: 'Eggs', sortGewonnen: (z, p, best) => `You sorted all ${z} eggs correctly. Mick is super happy! ${p} points.${best ? ' New record! 🏆' : ''}`,
+    sortNichtGeschafft: (d, z) => `You sorted ${d} of ${z} eggs. Try again, you can do it!`,
+    sortTitel: 'Mick Sorts Eggs', sortText: 'The eggs roll along the belt. Tap the right basket: white, brown, colourful or golden. Please do not collect chicks, chickens or poo! Rotten eggs go in the bin!',
+    sortAnleitung: 'Goal: sort 20, 30 or 40 eggs correctly before time runs out. Drag an egg into the matching basket. Or tap an egg (it gets a yellow ring) and then the basket. Right 1 point, golden 3 points. Colourful 2 points. Do not collect chicks, chickens or poo, just let them roll on! Only the wrong basket costs a heart, you have 5.',
+    koerbe: { weiss: 'White', braun: 'Brown', bunt: 'Colourful', gold: 'Golden', faul: 'Rotten' }, korbLabel: (n) => `Basket ${n}`,
+    stufe: '⭐ Level:', vorleseAn: '🗣️ Read aloud on', vorleseAus: '🤐 Read aloud off', los: '▶ Play', hinweis: '👇 Tap "Play" to start!', tonAn: '🔊 Sound on', tonAus: '🔇 Sound off',
+    eierTitel: 'Egg Alarm', eierText: "Catch the eggs and chicks with Kiki's basket. Golden eggs give lots of points. But watch out for the rubber boot!",
+    chaosTitel: 'Chicken Chaos', chaosText: 'The chickens have escaped! Tap them and they flutter back into the coop. The rooster is really cheeky. Biskoti helps shoo them!',
+    zurueck: '← Back', punkte: 'Points', zeit: 'Time', herzen: 'Hearts', imStall: 'In the coop', stall: 'Coop',
+    hilfe: (n) => `🎧 Biskoti helps (${n})`,
+    eierAnleitung: 'Move Kiki with your finger, the mouse or the arrow keys. Egg 1 point, chick 2, chicken 3, golden egg 5. The rubber boot costs a heart.',
+    chaosAnleitung: 'Tap the chickens and they fly into the coop. The rooster needs two taps. Eggs on the ground? Collect them quickly!',
+    nochmal: 'Play again', auswahl: 'Other game',
+    eierEnde: (p, best) => `You collected ${p} point${p === 1 ? '' : 's'}.${best ? ' That is your new record! 🏆' : ''}`,
+    chaosGewonnen: (p, best) => `All the chickens are back in the coop. You have ${p} point${p === 1 ? '' : 's'}.${best ? ' New record! 🏆' : ''}`,
+    chaosZeitUm: (d, g) => `Time is up. ${d} of ${g} animals are in the coop. Try again right away!`,
+    geschafft: 'Well done! 🎉', zeitUm: "Time's up! ⏰", herzenWeg: 'Oh, the hearts are gone! 💔',
+    ei: 'Egg', kueken: 'Chick', goldei: 'Golden egg', huhn: 'Chicken', hahn: 'Rooster', stiefel: 'Rubber boot',
+    sprueche: {
+      gold: ['joti', 'Wow, a golden egg!'], stiefel: ['mick', 'Yuck, a rubber boot!'], huhn: ['kiki', 'Whoops, a whole chicken in the basket!'],
+      kueken: ['kiki', 'Cheep cheep, a chick!'], ruehrei: ['mick', 'Oh no, scrambled eggs!'], eierHilfe: ['biskoti', 'Biskoti makes the basket huge!'],
+      start: ['kiki', 'Help, the chickens have escaped!'], hahn: ['joti', 'The rooster is cheeky, tap again!'], hahnDrin: ['joti', 'Got you, cheeky rooster!'],
+      tuer: ['mick', 'The rooster opened the coop door!'], neuesEi: ['kiki', 'An egg! Grab it quickly!'], chaosHilfe: ['biskoti', 'Music on! All the chickens dance!'],
+      eierStart: ['kiki', "Look out, it's raining eggs!"],
+      sortStart: ['mick', 'Will you help me sort the eggs?'], sortGold: ['joti', 'A golden egg, great!'], sortFalsch: ['mick', 'Oops, that was the wrong basket!'],
+      sortRunter: ['kiki', 'Oh, the egg rolled off the belt!'], sortFaul: ['mick', 'Yuck, a rotten egg! Into the bin!'], kuekenFalsch: ['kiki', 'Cheep! The chick is not an egg!'], huhnFalsch: ['joti', 'Cluck! The chicken does not want to go in the basket!'],
+      schissFalsch: ['mick', 'Yuck, chicken poo does not go in the basket!'], huhnLegt: ['kiki', 'Look, the chicken is laying an egg!'], kuekenSchiss: ['mick', 'Hehe, the chick did a little poo!'], sortHilfe: ['biskoti', 'Biskoti makes the belt really slow!'] } },
+  el: { titel: 'Το τρελό παιχνίδι με τις κότες της Kiki', untertitel: 'Κακαρίσματα, πιασίματα και γέλια με την Kiki, τον Joti, τον Mick και τον Biskoti', zumShop: '🛍️ Στο κατάστημα',
+    zielName: 'Αυγά', sortGewonnen: (z, p, best) => `Ταξινόμησες σωστά και τα ${z} αυγά. Ο Mick χαίρεται πάρα πολύ! ${p} πόντοι.${best ? ' Νέο ρεκόρ! 🏆' : ''}`,
+    sortNichtGeschafft: (d, z) => `Ταξινόμησες ${d} από ${z} αυγά. Δοκίμασε ξανά, θα τα καταφέρεις!`,
+    sortTitel: 'Ο Mick ταξινομεί αυγά', sortText: 'Τα αυγά κυλάνε στον ιμάντα. Πάτησε το σωστό καλάθι: λευκό, καφέ, πολύχρωμο ή χρυσό. Μη μαζεύεις κοτοπουλάκια, κότες ή κουτσουλιές! Τα χαλασμένα αυγά πάνε στον κάδο!',
+    sortAnleitung: 'Στόχος: βάλε σωστά 20, 30 ή 40 αυγά πριν τελειώσει ο χρόνος. Σύρε ένα αυγό στο σωστό καλάθι. Ή πάτησε ένα αυγό (παίρνει κίτρινο κύκλο) και μετά το καλάθι. Σωστό 1 πόντος, χρυσό 3 πόντοι. Πολύχρωμο 2 πόντοι. Μη μαζεύεις κοτοπουλάκια, κότες ή κουτσουλιές, άφησέ τα να κυλήσουν! Μόνο το λάθος καλάθι κοστίζει μια καρδιά, έχεις 5.',
+    koerbe: { weiss: 'Λευκό', braun: 'Καφέ', bunt: 'Πολύχρωμο', gold: 'Χρυσό', faul: 'Χαλασμένο' }, korbLabel: (n) => `Καλάθι ${n}`,
+    stufe: '⭐ Επίπεδο:', vorleseAn: '🗣️ Ανάγνωση ανοιχτή', vorleseAus: '🤐 Ανάγνωση κλειστή', los: '▶ Παίξε', hinweis: '👇 Πάτησε «Παίξε» για να ξεκινήσεις!', tonAn: '🔊 Ήχος ανοιχτός', tonAus: '🔇 Ήχος κλειστός',
+    eierTitel: 'Συναγερμός αυγών', eierText: 'Πιάσε τα αυγά και τα κοτοπουλάκια με το καλάθι της Kiki. Τα χρυσά αυγά δίνουν πολλούς πόντους. Πρόσεχε όμως τη γαλότσα!',
+    chaosTitel: 'Χάος με τις κότες', chaosText: 'Οι κότες το έσκασαν! Πάτησέ τες και πετάνε πίσω στο κοτέτσι. Ο κόκορας είναι πολύ πονηρός. Ο Biskoti βοηθά να τις κυνηγήσει!',
+    zurueck: '← Πίσω', punkte: 'Πόντοι', zeit: 'Χρόνος', herzen: 'Καρδιές', imStall: 'Στο κοτέτσι', stall: 'Κοτέτσι',
+    hilfe: (n) => `🎧 Ο Biskoti βοηθά (${n})`,
+    eierAnleitung: 'Κούνησε την Kiki με το δάχτυλο, το ποντίκι ή τα βελάκια. Αυγό 1 πόντος, κοτοπουλάκι 2, κότα 3, χρυσό αυγό 5. Η γαλότσα σου παίρνει μια καρδιά.',
+    chaosAnleitung: 'Πάτησε τις κότες και πετάνε στο κοτέτσι. Τον κόκορα πρέπει να τον πατήσεις δύο φορές. Αυγά στο χώμα; Μάζεψέ τα γρήγορα!',
+    nochmal: 'Παίξε ξανά', auswahl: 'Άλλο παιχνίδι',
+    eierEnde: (p, best) => `Μάζεψες ${p} ${p === 1 ? 'πόντο' : 'πόντους'}.${best ? ' Αυτό είναι το νέο σου ρεκόρ! 🏆' : ''}`,
+    chaosGewonnen: (p, best) => `Όλες οι κότες γύρισαν στο κοτέτσι. Έχεις ${p} ${p === 1 ? 'πόντο' : 'πόντους'}.${best ? ' Νέο ρεκόρ! 🏆' : ''}`,
+    chaosZeitUm: (d, g) => `Ο χρόνος τελείωσε. ${d} από ${g} ζώα είναι στο κοτέτσι. Δοκίμασε ξανά!`,
+    geschafft: 'Μπράβο! 🎉', zeitUm: 'Τέλος χρόνου! ⏰', herzenWeg: 'Ωχ, οι καρδιές τελείωσαν! 💔',
+    ei: 'Αυγό', kueken: 'Κοτοπουλάκι', goldei: 'Χρυσό αυγό', huhn: 'Κότα', hahn: 'Κόκορας', stiefel: 'Γαλότσα',
+    sprueche: {
+      gold: ['joti', 'Ουάου, ένα χρυσό αυγό!'], stiefel: ['mick', 'Αχ, μια γαλότσα!'], huhn: ['kiki', 'Ωπ, μια ολόκληρη κότα στο καλάθι!'],
+      kueken: ['kiki', 'Πίου πίου, ένα κοτοπουλάκι!'], ruehrei: ['mick', 'Ωχ όχι, χτυπητά αυγά!'], eierHilfe: ['biskoti', 'Ο Biskoti κάνει το καλάθι τεράστιο!'],
+      start: ['kiki', 'Βοήθεια, οι κότες το έσκασαν!'], hahn: ['joti', 'Ο κόκορας είναι πονηρός, πάτα ξανά!'], hahnDrin: ['joti', 'Σε έπιασα, πονηρέ κόκορα!'],
+      tuer: ['mick', 'Ο κόκορας άνοιξε την πόρτα του κοτετσιού!'], neuesEi: ['kiki', 'Ένα αυγό! Μάζεψέ το γρήγορα!'], chaosHilfe: ['biskoti', 'Μουσική! Όλες οι κότες χορεύουν!'],
+      eierStart: ['kiki', 'Προσοχή, βρέχει αυγά!'],
+      sortStart: ['mick', 'Με βοηθάς να ταξινομήσω τα αυγά;'], sortGold: ['joti', 'Ένα χρυσό αυγό, τέλεια!'], sortFalsch: ['mick', 'Ωπ, ήταν λάθος καλάθι!'],
+      sortRunter: ['kiki', 'Ωχ, το αυγό έπεσε από τον ιμάντα!'], sortFaul: ['mick', 'Μπλιαχ, ένα χαλασμένο αυγό! Στον κάδο!'], kuekenFalsch: ['kiki', 'Πίου! Το κοτοπουλάκι δεν είναι αυγό!'], huhnFalsch: ['joti', 'Κοτ κοτ! Η κότα δεν θέλει να μπει στο καλάθι!'],
+      schissFalsch: ['mick', 'Αχ, οι κουτσουλιές δεν μπαίνουν στο καλάθι!'], huhnLegt: ['kiki', 'Κοίτα, η κότα κάνει αυγό!'], kuekenSchiss: ['mick', 'Χιχι, το κοτοπουλάκι έκανε κακά!'], sortHilfe: ['biskoti', 'Ο Biskoti κάνει τον ιμάντα πολύ αργό!'] } },
+};
+
+/* ---------- 3. Sprache, Ton, Hilfsfunktionen ---------- */
+let sprache = new URLSearchParams(location.search).get('sprache');
+if (TEXTE[sprache]) localStorage.setItem('kikiSprache', sprache);
+else sprache = localStorage.getItem('kikiSprache');
+if (!TEXTE[sprache]) sprache = 'de';
+const T = () => TEXTE[sprache];
+const $ = (id) => document.getElementById(id);
+const zufall = (a, b) => a + Math.random() * (b - a);
+let stufe = 0, ton = localStorage.getItem('kikiTon') !== 'aus', vorlesen = localStorage.getItem('kikiVorlesen') !== 'aus';
+const NAMEN = { kiki: 'Kiki', joti: 'Joti', mick: 'Mick', biskoti: 'Biskoti' };
+
+function texteSetzen() {
+  document.documentElement.lang = sprache;
+  document.title = `${T().titel}, kiki.bros.bot`;
+  document.querySelectorAll('[data-t]').forEach((e) => { const w = T()[e.dataset.t]; if (typeof w === 'string') e.textContent = w; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  $('stufen').innerHTML = STUFEN.map((s, i) => `<button type="button" class="pille" data-stufe="${i}" aria-pressed="${i === stufe}">${s[sprache]}</button>`).join('');
+  $('tonKnopf').textContent = ton ? T().tonAn : T().tonAus;
+  $('tonKnopf').setAttribute('aria-pressed', ton);
+  $('vorleseKnopf').textContent = vorlesen ? T().vorleseAn : T().vorleseAus;
+  $('vorleseKnopf').setAttribute('aria-pressed', vorlesen);
+  if (spiel) {
+    $('anleitung').textContent = { eier: T().eierAnleitung, chaos: T().chaosAnleitung, sortieren: T().sortAnleitung }[spiel];
+    $('drittesName').textContent = spiel === 'chaos' ? T().imStall : T().herzen;
+    if (spiel === 'sortieren') koerbeZeigen();
+    $('zielWert').hidden = spiel !== 'sortieren';
+    if ($('stallText')) $('stallText').textContent = T().stall;
+    hilfeKnopfZeigen(); anzeigen();
+  }
+}
+
+/* Kleine Geräusche, ganz ohne Dateien */
+let audio;
+function klang(art) {
+  if (!ton) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const ton1 = (f1, f2, start, dauer, form = 'sine', laut = .08) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + start;
+      o.type = form; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dauer);
+      g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.001, t + dauer);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dauer + .02);
+    };
+    if (art === 'gack') { ton1(900, 420, 0, .11, 'square', .04); ton1(950, 380, .14, .16, 'square', .04); }
+    if (art === 'plopp') ton1(420, 820, 0, .1);
+    if (art === 'piep') { ton1(1500, 1900, 0, .07); ton1(1500, 1900, .1, .07); }
+    if (art === 'gold') [660, 880, 1100, 1320].forEach((f, i) => ton1(f, f, i * .07, .12, 'triangle'));
+    if (art === 'boing') ton1(260, 70, 0, .35, 'triangle', .12);
+    if (art === 'platsch') ton1(300, 90, 0, .12, 'sawtooth', .03);
+    if (art === 'musik') [523, 659, 784, 659, 523, 784].forEach((f, i) => ton1(f, f, i * .15, .14, 'triangle', .06));
+    if (art === 'kikeriki') { ton1(500, 900, 0, .12, 'sawtooth', .04); ton1(900, 1100, .14, .1, 'sawtooth', .04); ton1(1100, 600, .26, .3, 'sawtooth', .04); }
+    if (art === 'fanfare') [523, 659, 784, 1047].forEach((f, i) => ton1(f, f, i * .13, .25, 'triangle', .08));
+  } catch (e) { /* ohne Ton weiterspielen */ }
+}
+
+
+/* Vorlesen mit der Computerstimme vom Handy oder Laptop, in der eingestellten Sprache.
+   Jede Figur klingt ein bisschen anders (Tonhöhe). */
+const STIMMLAGE = { kiki: 1.35, joti: 1.1, mick: 1.0, biskoti: 1.7 };
+const SPRACHCODE = { de: 'de-DE', en: 'en-GB', el: 'el-GR' };
+function sprechen(text, wer = 'kiki', wichtig = false) {
+  if (!vorlesen || !window.speechSynthesis) return;
+  if (!wichtig && speechSynthesis.speaking) return;   // nicht dauernd dazwischenreden
+  speechSynthesis.cancel();
+  const s = new SpeechSynthesisUtterance(text);
+  s.lang = SPRACHCODE[sprache];
+  const stimme = speechSynthesis.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith(sprache));
+  if (stimme) s.voice = stimme;
+  s.pitch = STIMMLAGE[wer] || 1.2;
+  s.rate = 1.05;
+  speechSynthesis.speak(s);
+}
+if (window.speechSynthesis) speechSynthesis.getVoices();   // Stimmen schon mal laden
+
+/* Sprechblase mit Figur */
+let blaseUhr;
+function sagen(schluessel) {
+  const [wer, text] = T().sprueche[schluessel];
+  $('blaseBild').src = `bilder/${wer}.jpg`;
+  $('blaseBild').alt = NAMEN[wer];
+  $('blaseText').textContent = text;
+  $('blase').classList.add('an');
+  $('ansage').textContent = `${NAMEN[wer]}: ${text}`;
+  sprechen(text, wer);
+  clearTimeout(blaseUhr);
+  blaseUhr = setTimeout(() => $('blase').classList.remove('an'), 2200);
+}
+
+function punktZeigen(x, y, text, minus = false) {
+  const p = document.createElement('div');
+  p.className = 'punkt' + (minus ? ' minus' : '');
+  p.textContent = text;
+  p.style.transform = `translate(${x}px, ${y}px)`;
+  $('feld').appendChild(p);
+  setTimeout(() => p.remove(), 850);
+}
+
+/* ---------- 4. Gemeinsamer Spielablauf ---------- */
+let spiel = null, laeuft = false, raf = 0, letzte = 0, zeitRest = 0, punkte = 0, hilfenRest = HILFEN, jetzt = 0;
+let W = 0, H = 0;
+
+function feldMessen() { W = $('feld').clientWidth; H = $('feld').clientHeight; }
+
+function spielStarten(welches) {
+  spiel = welches;
+  $('start').hidden = true; $('spielseite').hidden = false;
+  $('ende').classList.remove('an');
+  const feld = $('feld');
+  feld.querySelectorAll(':scope > :not(#blase)').forEach((e) => e.remove());
+  feld.className = 'feld ' + welches;
+  feld.style.backgroundImage = `url(bilder/${{ eier: 'kiki-futter', chaos: 'kiki-biskoti', sortieren: 'familie' }[welches]}.jpg)`;
+  feldMessen();
+  punkte = 0; hilfenRest = HILFEN; jetzt = 0;
+  if (welches === 'eier') eierStart(); else if (welches === 'chaos') chaosStart(); else sortStart();
+  texteSetzen();
+  laeuft = true; letzte = performance.now();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(schleife);
+  feld.focus({ preventScroll: true });
+  $('spielseite').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+function schleife(t) {
+  const dt = Math.min(.05, (t - letzte) / 1000); letzte = t;
+  if (laeuft && !document.hidden) {
+    jetzt += dt; zeitRest -= dt;
+    if (spiel === 'eier') eierSchritt(dt); else if (spiel === 'chaos') chaosSchritt(dt); else sortSchritt(dt);
+    anzeigen();
+    if (zeitRest <= 0 && laeuft) spielEnde('zeit');
+  }
+  if (laeuft) raf = requestAnimationFrame(schleife);
+}
+
+let altAnzeige = '';
+function anzeigen() {
+  const neu = `${spiel === 'sortieren' ? `${sortiert}/${STUFEN[stufe].sortieren.ziel}` : ''}|${punkte}|${Math.ceil(Math.max(0, zeitRest))}|${spiel !== 'chaos' ? '❤️'.repeat(herzen) || '0' : `${imStall}/${gesamt}`}`;
+  if (neu === altAnzeige) return;
+  altAnzeige = neu;
+  const [zi, p, z, d] = neu.split('|');
+  $('ziel').textContent = zi;
+  $('punkte').textContent = p; $('zeit').textContent = z; $('drittes').textContent = d;
+}
+
+function hilfeKnopfZeigen() {
+  $('hilfeKnopf').textContent = T().hilfe(hilfenRest);
+  $('hilfeKnopf').disabled = hilfenRest <= 0;
+}
+
+function spielEnde(grund) {
+  laeuft = false;
+  const key = `kikiHuhnRekord_${spiel}_${stufe}`;
+  const rekord = +(localStorage.getItem(key) || 0);
+  const neuerRekord = punkte > rekord && punkte > 0;
+  if (neuerRekord) localStorage.setItem(key, punkte);
+  let titel, text;
+  if (spiel === 'sortieren') {
+    const ziel = STUFEN[stufe].sortieren.ziel;
+    titel = grund === 'gewonnen' ? T().geschafft : grund === 'herzen' ? T().herzenWeg : T().zeitUm;
+    text = grund === 'gewonnen' ? T().sortGewonnen(ziel, punkte, neuerRekord) : T().sortNichtGeschafft(sortiert, ziel);
+  } else if (spiel !== 'chaos') {
+    titel = grund === 'herzen' ? T().herzenWeg : T().geschafft;
+    text = T().eierEnde(punkte, neuerRekord);
+  } else if (grund === 'gewonnen') {
+    titel = T().geschafft; text = T().chaosGewonnen(punkte, neuerRekord);
+  } else {
+    titel = T().zeitUm; text = T().chaosZeitUm(imStall, gesamt);
+  }
+  $('endeTitel').textContent = titel; $('endeText').textContent = text;
+  parade();
+  setTimeout(() => { const sauber = (t) => t.replace(/[^\p{L}\p{N}\s.,!?;]/gu, '').trim(); const t1 = sauber(titel); sprechen(`${t1}${/[.!?;]$/.test(t1) ? '' : '.'} ${sauber(text)}`, 'kiki', true); }, 1300);                                     // nach jedem Spiel: Tierparade mit Kikeriki
+  setTimeout(() => { $('ende').classList.add('an'); $('nochmal').focus(); }, 1600);
+}
+
+
+/* Tierparade: Küken, Hühner und der Hahn rennen durchs Bild, der Hahn kräht */
+function parade() {
+  const p = document.createElement('div');
+  p.className = 'parade'; p.setAttribute('aria-hidden', 'true');
+  const tiere = ['🐥', '🐣', '🐔', '🐥', '🐤', '🐔', '🐥', '🐓', '🐣', '🐤', '🐔', '🐥', '🐓', '🐥'];
+  const rueck = Math.random() < .5;   // mal von links, mal von rechts
+  tiere.forEach((t, i) => {
+    const l = document.createElement('div');
+    l.className = 'laeufer' + (rueck ? ' rueck' : '');
+    const gross = t === '🐓' ? 64 : t === '🐔' ? 52 : 38;
+    l.innerHTML = `<span style="font-size:${gross}px;animation-delay:${(i % 3) * .1}s">${t}</span>`;
+    l.style.top = zufall(30, 88) + 'vh';
+    l.style.setProperty('--d', zufall(2.4, 4) + 's');
+    l.style.animationDelay = (i * .15) + 's';
+    p.appendChild(l);
+  });
+  const k = document.createElement('div');
+  k.className = 'kikeriki';
+  k.textContent = { de: 'Kikeriki! 🐓', en: 'Cock-a-doodle-doo! 🐓', el: 'Κικιρίκου! 🐓' }[sprache];
+  p.appendChild(k);
+  document.body.appendChild(p);
+  klang('kikeriki'); setTimeout(() => klang('fanfare'), 450); setTimeout(() => klang('piep'), 900);
+  setTimeout(() => p.remove(), 6500);
+}
+
+/* ---------- 5. Spiel 1: EIER-ALARM ---------- */
+let korb, korbX = 0, zielX = 0, taste = 0, dinge = [], naechstes = 0, herzen = 3, superBis = 0;
+const DINGE = {
+  ei: { zeichen: '🥚', punkte: 1, klang: 'plopp' },
+  kueken: { zeichen: '🐣', punkte: 2, klang: 'piep', spruch: 'kueken' },
+  gold: { zeichen: '🥚', punkte: 5, klang: 'gold', spruch: 'gold', gold: true },
+  huhn: { zeichen: '🐔', punkte: 3, klang: 'gack', spruch: 'huhn' },
+  stiefel: { zeichen: '👢', punkte: 0, klang: 'boing', spruch: 'stiefel' },
+};
+
+function eierStart() {
+  const S = STUFEN[stufe].eier;
+  zeitRest = S.zeit; herzen = 3; dinge = []; naechstes = .6; superBis = 0; taste = 0;
+  korb = document.createElement('div');
+  korb.className = 'korb';
+  korb.innerHTML = '<span class="schale" aria-hidden="true">🧺</span><img src="bilder/kiki.jpg" alt="">';   // Kiki hält den Korb über den Kopf
+  $('feld').appendChild(korb);
+  korbX = zielX = W / 2;
+  setTimeout(() => sagen('eierStart'), 300);
+}
+
+function welchesDing() {
+  const S = STUFEN[stufe].eier;
+  const gewichte = { ei: 55, kueken: 18, gold: 6, huhn: 10, stiefel: jetzt < superBis ? 0 : S.stiefel };
+  let r = Math.random() * Object.values(gewichte).reduce((a, b) => a + b, 0);
+  for (const [art, g] of Object.entries(gewichte)) { if ((r -= g) < 0) return art; }
+  return 'ei';
+}
+
+function eierSchritt(dt) {
+  const S = STUFEN[stufe].eier;
+  const groesse = Math.round(Math.min(W / 8, 56));
+  // neue Dinge fallen lassen
+  naechstes -= dt;
+  if (naechstes <= 0) {
+    naechstes = S.alle * zufall(.75, 1.25);
+    const art = welchesDing();
+    const el = document.createElement('div');
+    el.className = 'ding' + (DINGE[art].gold ? ' gold' : '');
+    el.textContent = DINGE[art].zeichen;
+    el.style.fontSize = groesse + 'px';
+    $('feld').appendChild(el);
+    const schneller = 1 + (S.zeit - zeitRest) / 90;   // wird mit der Zeit etwas schneller
+    dinge.push({ el, art, x: zufall(groesse / 2, W - groesse / 2), y: -groesse, v: S.fall * zufall(.85, 1.15) * schneller * (art === 'huhn' ? .7 : 1), dreh: zufall(-1, 1), g: groesse });
+  }
+  // Korb bewegen
+  if (taste) zielX += taste * 520 * dt;
+  zielX = Math.max(30, Math.min(W - 30, zielX));
+  korbX += (zielX - korbX) * Math.min(1, dt * 18);
+  const istSuper = jetzt < superBis;
+  korb.classList.toggle('super', istSuper);
+  korb.style.transform = `translateX(${korbX - korb.offsetWidth / 2}px)`;
+  const korbBreite = istSuper ? 150 : 80;
+  const korbOben = H - korb.offsetHeight - 4;
+  // fallende Dinge
+  for (let i = dinge.length - 1; i >= 0; i--) {
+    const d = dinge[i];
+    d.y += d.v * dt;
+    const winkel = d.art === 'huhn' ? Math.sin(jetzt * 8 + d.dreh * 5) * 25 : d.dreh * d.y * .3;
+    d.el.style.transform = `translate(${d.x - d.g / 2}px, ${d.y}px) rotate(${winkel}deg)`;
+    const unten = d.y + d.g;
+    if (unten >= korbOben && unten <= korbOben + 34 && Math.abs(d.x - korbX) < korbBreite / 2 + d.g / 3) {
+      gefangen(d); d.el.remove(); dinge.splice(i, 1);
+    } else if (d.y > H) {
+      if (d.art === 'ei' || d.art === 'gold') {
+        const p = document.createElement('div');
+        p.className = 'platsch'; p.textContent = '🍳'; p.style.fontSize = d.g + 'px';
+        p.style.transform = `translate(${d.x - d.g / 2}px, ${H - d.g - 4}px)`;
+        $('feld').appendChild(p); setTimeout(() => p.remove(), 900);
+        klang('platsch');
+        if (Math.random() < .2) sagen('ruehrei');
+      }
+      d.el.remove(); dinge.splice(i, 1);
+    }
+  }
+}
+
+function gefangen(d) {
+  const info = DINGE[d.art];
+  klang(info.klang);
+  if (d.art === 'stiefel') {
+    herzen--;
+    punktZeigen(d.x, H - 110, '💔', true);
+    $('feld').classList.remove('aua'); void $('feld').offsetWidth; $('feld').classList.add('aua');
+    sagen('stiefel');
+    if (herzen <= 0) spielEnde('herzen');
+    return;
+  }
+  punkte += info.punkte;
+  punktZeigen(d.x, H - 110, '+' + info.punkte);
+  if (info.spruch && Math.random() < (d.art === 'kueken' ? .35 : 1)) sagen(info.spruch);
+}
+
+/* Korb steuern: Finger, Maus, Pfeiltasten */
+$('feld').addEventListener('pointermove', (e) => { if (spiel === 'eier' && laeuft) zielX = e.clientX - $('feld').getBoundingClientRect().left; });
+$('feld').addEventListener('pointerdown', (e) => { if (spiel === 'eier' && laeuft) zielX = e.clientX - $('feld').getBoundingClientRect().left; });
+addEventListener('keydown', (e) => {
+  if (spiel !== 'eier' || !laeuft) return;
+  if (e.key === 'ArrowLeft') { taste = -1; e.preventDefault(); }
+  if (e.key === 'ArrowRight') { taste = 1; e.preventDefault(); }
+});
+addEventListener('keyup', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') taste = 0; });
+
+/* ---------- 6. Spiel 2: HÜHNERCHAOS ---------- */
+let biskoti = null, tiere = [], eierAmBoden = [], imStall = 0, gesamt = 0, tanzBis = 0, tuerUhr = 0, stallX = 0, stallY = 0;
+
+function chaosStart() {
+  const S = STUFEN[stufe].chaos;
+  zeitRest = S.zeit; tiere = []; eierAmBoden = []; imStall = 0; tanzBis = 0; tuerUhr = S.tuerAuf;
+  gesamt = S.huehner + S.haehne;
+  const stall = document.createElement('div');
+  stall.className = 'stall';
+  stall.innerHTML = '<div class="haus" aria-hidden="true">🛖</div><b id="stallText"></b>';
+  $('feld').appendChild(stall);
+  stallX = W - stall.offsetWidth / 2 - 8; stallY = 40;
+  for (let i = 0; i < S.huehner; i++) tierDazu('huhn');
+  for (let i = 0; i < S.haehne; i++) tierDazu('hahn');
+  // Biskoti rennt mit und scheucht die Hühner Richtung Stall
+  const b = document.createElement('div');
+  b.className = 'biskoti-renner'; b.id = 'biskotiRenner'; b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = '<img src="bilder/biskoti.jpg" alt=""><span class="husch" id="husch"></span>';
+  $('feld').appendChild(b);
+  biskoti = { el: b, x: 20, y: H - 90, ziel: null, neuesZiel: 0, huschBis: 0, pauseBis: 1.5, gebracht: 0 };
+  setTimeout(() => sagen('start'), 300);
+}
+
+function tierGroesse() { return Math.round(Math.min(W / 10, 46)); }
+
+function tierDazu(art, x, y) {
+  const g = tierGroesse();
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'tier';
+  el.innerHTML = `<span style="font-size:${art === 'hahn' ? g * 1.2 : g}px">${art === 'hahn' ? '🐓' : '🐔'}</span>`;
+  el.setAttribute('aria-label', art === 'hahn' ? T().hahn : T().huhn);
+  $('feld').appendChild(el);
+  const t = { el, art, tipper: 0, x: x ?? zufall(10, W - g - 20), y: y ?? zufall(H * .35, H - g - 14), vx: 0, vy: 0, schub: 0, gefangen: false };
+  neueRichtung(t);
+  tiere.push(t);
+  // Schon beim Drücken fangen (die Hühner rennen sonst weg, bevor man loslässt). Tastatur: Enter / Leertaste
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); antippen(t); });
+  el.addEventListener('click', (e) => { if (e.detail === 0) antippen(t); });
+  return t;
+}
+
+function neueRichtung(t, faktor = 1) {
+  const S = STUFEN[stufe].chaos;
+  const w = zufall(0, Math.PI * 2), v = S.tempo * zufall(.6, 1.3) * (t.art === 'hahn' ? 1.35 : 1) * faktor;
+  t.vx = Math.cos(w) * v; t.vy = Math.sin(w) * v;
+}
+
+function chaosSchritt(dt) {
+  const S = STUFEN[stufe].chaos;
+  const tanzen = jetzt < tanzBis;
+  const g = tierGroesse() + 8;
+  for (const t of tiere) {
+    if (t.gefangen) continue;
+    t.el.classList.toggle('tanzt', tanzen);
+    if (!tanzen) {
+      const tempo = t.schub > jetzt ? 2.6 : 1;
+      t.x += t.vx * dt * tempo; t.y += t.vy * dt * tempo;
+      if (t.x < 0) { t.x = 0; t.vx = Math.abs(t.vx); }
+      if (t.x > W - g) { t.x = W - g; t.vx = -Math.abs(t.vx); }
+      if (t.y < 70) { t.y = 70; t.vy = Math.abs(t.vy); }
+      if (t.y > H - g) { t.y = H - g; t.vy = -Math.abs(t.vy); }
+      if (Math.random() < dt * .7) neueRichtung(t);
+      // manchmal legt ein Huhn beim Rennen ein Ei
+      if (t.art === 'huhn' && eierAmBoden.length < 7 && Math.random() < dt * .07) eiLegen(t.x, t.y);
+    }
+    t.el.classList.toggle('links', t.vx > 0);
+    t.el.style.transform = `translate(${t.x}px, ${t.y}px)`;
+  }
+  if (!tanzen) biskotiSchritt(dt, S);
+  // Eier verschwinden nach 5 Sekunden wieder
+  eierAmBoden = eierAmBoden.filter((e) => { if (jetzt > e.bis) { e.el.remove(); return false; } return true; });
+  // der freche Hahn macht die Stalltür auf
+  if (S.tuerAuf && !tanzen) {
+    tuerUhr -= dt;
+    if (tuerUhr <= 0) {
+      tuerUhr = S.tuerAuf;
+      const hahnFrei = tiere.some((t) => t.art === 'hahn' && !t.gefangen);
+      const huhnDrin = tiere.find((t) => t.art === 'huhn' && t.gefangen);
+      if (hahnFrei && huhnDrin) {
+        tiere.splice(tiere.indexOf(huhnDrin), 1);
+        imStall--;
+        const neu = tierDazu('huhn', stallX - 30, 80);
+        neu.vy = Math.abs(neu.vy) + 40;
+        klang('kikeriki'); sagen('tuer');
+      }
+    }
+  }
+}
+
+/* Biskoti läuft hinter ein Huhn (von der Stallseite weg) und scheucht es Richtung Stall.
+   Kommt ein gescheuchtes Huhn nah genug an den Stall, flattert es von allein hinein (+1). */
+const BISKOTI_TEMPO = [75, 65, 55];
+function biskotiSchritt(dt, S) {
+  if (!biskoti) return;
+  const sx = stallX, sy = stallY + 30;
+  // neues Huhn aussuchen
+  if (jetzt < biskoti.pauseBis) { biskoti.el.style.transform = `translate(${biskoti.x}px, ${biskoti.y}px)`; return; }   // kurz verschnaufen
+  if (!biskoti.ziel || biskoti.ziel.gefangen || jetzt > biskoti.neuesZiel) {
+    if (biskoti.ziel) { biskoti.ziel = null; biskoti.pauseBis = jetzt + zufall(1.5, 3); return; }
+    const frei = tiere.filter((t) => !t.gefangen && t.art === 'huhn');
+    frei.sort((a, b) => Math.hypot(a.x - biskoti.x, a.y - biskoti.y) - Math.hypot(b.x - biskoti.x, b.y - biskoti.y));
+    biskoti.ziel = frei[Math.floor(Math.random() * Math.min(3, frei.length))] || null;
+    biskoti.neuesZiel = jetzt + zufall(3, 5);
+  }
+  const z = biskoti.ziel;
+  if (z) {
+    // Punkt hinter dem Huhn (auf der vom Stall abgewandten Seite)
+    const dx = z.x - sx, dy = z.y - sy, d = Math.hypot(dx, dy) || 1;
+    const px = z.x + dx / d * 40, py = z.y + dy / d * 40;
+    const mx = px - biskoti.x, my = py - biskoti.y, md = Math.hypot(mx, my) || 1;
+    const v = BISKOTI_TEMPO[stufe] * dt;
+    if (md > 4) { biskoti.x += mx / md * Math.min(v, md); biskoti.y += my / md * Math.min(v, md); }
+    biskoti.el.classList.toggle('links', mx < 0);
+  }
+  biskoti.x = Math.max(0, Math.min(W - 60, biskoti.x)); biskoti.y = Math.max(60, Math.min(H - 64, biskoti.y));
+  biskoti.el.style.transform = `translate(${biskoti.x}px, ${biskoti.y}px)`;
+  // Hühner in der Nähe laufen Richtung Stall weg, der freche Hahn rennt irgendwohin
+  for (const t of tiere) {
+    if (t.gefangen) continue;
+    const abstand = Math.hypot(t.x - biskoti.x, t.y - biskoti.y);
+    if (abstand < 95 && t.schub < jetzt) {
+      if (t.art === 'hahn' || t !== biskoti.ziel || biskoti.gebracht >= S.huehner / 3) { neueRichtung(t, 1.3); t.schub = jetzt + .5; continue; }   // die anderen flattern wild weg
+      const kx = sx - t.x, ky = sy - t.y, kd = Math.hypot(kx, ky) || 1;
+      const v = S.tempo * 1.5 + 40;
+      t.vx = kx / kd * v + zufall(-25, 25); t.vy = ky / kd * v + zufall(-25, 25);
+      t.schub = jetzt + .3;
+      if (jetzt > biskoti.huschBis) {
+        biskoti.huschBis = jetzt + 2.5;
+        $('husch').textContent = { de: 'Husch husch!', en: 'Shoo shoo!', el: 'Σουτ σουτ!' }[sprache];
+        $('husch').classList.remove('an'); void $('husch').offsetWidth; $('husch').classList.add('an');
+        klang('piep');
+      }
+    }
+    if (t === biskoti.ziel && t.schub > jetzt && Math.hypot(t.x - sx, t.y - sy) < 60 && biskoti.gebracht < S.huehner / 3) { biskoti.gebracht++; inDenStall(t, 1); }
+  }
+}
+
+function eiLegen(x, y) {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'ei';
+  el.innerHTML = `<span style="font-size:${Math.round(tierGroesse() * .7)}px">🥚</span>`;
+  el.setAttribute('aria-label', T().ei);
+  el.style.transform = `translate(${x}px, ${y + 10}px)`;
+  $('feld').appendChild(el);
+  const ei = { el, bis: jetzt + 5 };
+  eierAmBoden.push(ei);
+  if (eierAmBoden.length === 1 && Math.random() < .5) sagen('neuesEi');
+  const sammeln = () => {
+    if (!laeuft || !el.isConnected) return;
+    punkte += 1; klang('plopp');
+    punktZeigen(x, y, '+1');
+    el.remove(); eierAmBoden = eierAmBoden.filter((e) => e !== ei);
+  };
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); sammeln(); });
+  el.addEventListener('click', (e) => { if (e.detail === 0) sammeln(); });
+}
+
+function antippen(t) {
+  if (!laeuft || t.gefangen) return;
+  if (t.art === 'hahn' && ++t.tipper < 2) {
+    klang('kikeriki');
+    punktZeigen(t.x, t.y - 10, `${t.tipper}/2`);
+    if (t.tipper === 1) sagen('hahn');
+    t.schub = jetzt + .7; neueRichtung(t, 1.2);     // springt frech weg
+    return;
+  }
+  inDenStall(t, t.art === 'hahn' ? 5 : 2);
+}
+
+function inDenStall(t, wert) {
+  t.gefangen = true;
+  imStall++;
+  punkte += wert;
+  klang('gack');
+  punktZeigen(t.x, t.y - 10, '+' + wert);
+  if (t.art === 'hahn') sagen('hahnDrin');
+  t.el.classList.remove('tanzt');
+  t.el.classList.add('fliegt');
+  t.el.style.transform = `translate(${stallX - 20}px, ${stallY}px) scale(.4)`;
+  setTimeout(() => { t.el.remove(); }, 650);
+  if (imStall >= gesamt) {
+    punkte += Math.ceil(zeitRest);       // Zeitbonus
+    setTimeout(() => spielEnde('gewonnen'), 400);
+    laeuft = false; anzeigen();
+  }
+}
+
+
+/* ---------- 6b. Spiel 3: MICK SORTIERT EIER ---------- */
+let sortiert = 0, sortEier = [], sortNaechstes = 0, bandPos = 0, langsamBis = 0, gewaehltesEi = null;
+const SORT_PUNKTE = { weiss: 1, braun: 1, bunt: 2, gold: 3, faul: 1 };
+const NICHT_EI = { kueken: '🐥', huhn: '🐔', schiss: '💩' };   // diese dürfen NICHT in einen Korb
+const BUNT = ['linear-gradient(#ff8fc8 0 33%, #ffe066 33% 66%, #7fd3ff 66%)', 'radial-gradient(circle at 30% 30%, #fff 0 18%, transparent 20%) 0 0 / 16px 16px, #b48cff',
+  'repeating-linear-gradient(45deg, #ffd166 0 8px, #ef476f 8px 16px)', 'radial-gradient(circle at 40% 35%, #fff 0 12%, transparent 14%) 0 0 / 14px 14px, #4cc9a0',
+  'linear-gradient(135deg, #7fd3ff, #ff9fd6)', 'repeating-linear-gradient(0deg, #ff9f43 0 9px, #fff 9px 13px, #54a0ff 13px 22px)'];
+
+function sortDingMachen(sorte, x) {
+  const el = document.createElement('div');
+  if (NICHT_EI[sorte]) { el.className = 'sortei tier3 ' + sorte; el.innerHTML = `<span>${NICHT_EI[sorte]}</span>`; }
+  else {
+    el.className = 'sortei ' + sorte;
+    if (sorte === 'faul') el.textContent = '💨';
+    if (sorte === 'bunt') el.style.background = BUNT[Math.floor(Math.random() * BUNT.length)];
+  }
+  $('feld').appendChild(el);
+  return { el, sorte, x, gelegt: false, schissPunkt: zufall(.25, .6) };
+}
+
+function sortStart() {
+  const S = STUFEN[stufe].sortieren;
+  zeitRest = S.zeit; herzen = 5; sortiert = 0; sortEier = []; sortNaechstes = .3; langsamBis = 0; gewaehltesEi = null;
+  const band = document.createElement('div');
+  band.className = 'band'; band.id = 'band';
+  $('feld').appendChild(band);
+  const koerbe = document.createElement('div');
+  koerbe.className = 'koerbe'; koerbe.id = 'koerbe';
+  $('feld').appendChild(koerbe);
+  koerbeZeigen();
+  setTimeout(() => sagen('sortStart'), 300);
+}
+
+function koerbeZeigen() {
+  const k = $('koerbe'); if (!k) return;
+  k.innerHTML = STUFEN[stufe].sortieren.sorten.map((sorte, i) => `<button type="button" class="korb3" data-sorte="${sorte}" aria-label="${T().korbLabel(i + 1)}: ${T().koerbe[sorte]}">
+    <span class="symbol3" aria-hidden="true">${sorte === 'faul' ? '🗑️' : '🧺'}</span><span class="farbe ${sorte}" aria-hidden="true"></span>${T().koerbe[sorte]}<small>${i + 1}</small></button>`).join('');
+}
+
+function sortSchritt(dt) {
+  const S = STUFEN[stufe].sortieren;
+  const langsam = jetzt < langsamBis;
+  const tempo = S.tempo * (1 + (S.zeit - zeitRest) / 120) * (langsam ? .4 : 1);
+  bandPos = (bandPos + tempo * dt) % 44;
+  $('band').style.backgroundPosition = `${bandPos}px 0`;
+  sortNaechstes -= dt * (langsam ? .4 : 1);
+  if (sortNaechstes <= 0) {
+    sortNaechstes = S.alle * zufall(.8, 1.2);
+    const r = Math.random();
+    const sorte = r < S.kueken ? 'kueken' : r < S.kueken + S.huhn ? 'huhn' : S.sorten[Math.floor(Math.random() * S.sorten.length)];
+    sortEier.push(sortDingMachen(sorte, -60));
+  }
+  const bandY = $('band').offsetTop + 10;
+  // Witzige Sachen auf dem Band: das Huhn legt ein Ei, manches Küken macht ein Häufchen
+  for (let i = sortEier.length - 1; i >= 0; i--) {
+    const t = sortEier[i];
+    if (t.gelegt || t.gezogen) continue;
+    if (t.sorte === 'huhn' && t.x > W * .3) {
+      t.gelegt = true;
+      const ei = sortDingMachen(S.sorten[Math.floor(Math.random() * S.sorten.length)], t.x - 40);
+      sortEier.splice(i + 1, 0, ei);
+      klang('gack'); textBlitz(t.x, bandY - 30, 'Plopp!');
+      if (Math.random() < .6) sagen('huhnLegt');
+    }
+    if (t.sorte === 'kueken' && t.x > W * t.schissPunkt) {
+      t.gelegt = true;
+      if (Math.random() < .35) {
+        sortEier.splice(i + 1, 0, sortDingMachen('schiss', t.x - 22));
+        klang('platsch');
+        if (Math.random() < .6) sagen('kuekenSchiss');
+      }
+    }
+  }
+  sortEier.forEach((e) => { if (e.gezogen) return; e.x += tempo * dt; e.el.style.transform = `translate(${e.x}px, ${bandY}px)`; });
+  // vorderstes Ei bekommt den gelben Ring
+  const vorne = vordersteEi();
+  sortEier.forEach((e) => e.el.classList.toggle('vorne', e === vorne));
+  document.querySelectorAll('.korb3').forEach((k) => k.classList.toggle('tipp', langsam && vorne && k.dataset.sorte === vorne.sorte));
+  const ganzVorne = sortEier.find((e) => !e.gezogen);
+  if (ganzVorne && ganzVorne.x > W - 30) {
+    const vorne = ganzVorne;
+    sortEier.splice(sortEier.indexOf(vorne), 1);
+    vorne.el.remove();
+    klang('platsch');
+    const p = document.createElement('div');
+    p.className = 'platsch'; p.textContent = vorne.sorte === 'faul' ? '💨' : NICHT_EI[vorne.sorte] ? NICHT_EI[vorne.sorte] : '🍳'; p.style.fontSize = '44px';
+    if (vorne.sorte === 'kueken' || vorne.sorte === 'huhn') { punkte += 1; punktZeigen(W - 70, bandY - 30, '+1'); klang('piep'); }
+    p.style.transform = `translate(${W - 60}px, ${bandY + 90}px)`;
+    $('feld').appendChild(p); setTimeout(() => p.remove(), 900);
+    if (vorne === gewaehltesEi) gewaehltesEi = null;
+    if (!NICHT_EI[vorne.sorte] && Math.random() < .4) sagen('sortRunter');   // kostet kein Herz, nur schade
+  }
+}
+
+function textBlitz(x, y, text) {
+  const t = document.createElement('div');
+  t.className = 'gelegt'; t.textContent = text;
+  t.style.left = x + 'px'; t.style.top = y + 'px';
+  $('feld').appendChild(t); setTimeout(() => t.remove(), 900);
+}
+
+function herzVerlieren(spruch) {
+  herzen--;
+  $('feld').classList.remove('aua'); void $('feld').offsetWidth; $('feld').classList.add('aua');
+  sagen(spruch);
+  if (herzen <= 0) spielEnde('herzen');
+}
+
+function vordersteEi() {
+  if (gewaehltesEi && sortEier.includes(gewaehltesEi) && !gewaehltesEi.gezogen) return gewaehltesEi;   // angetipptes Ei zuerst
+  return sortEier.find((e) => !e.gezogen && !NICHT_EI[e.sorte]);
+}
+
+function korbGewaehlt(sorte, vorne = vordersteEi()) {
+  if (spiel !== 'sortieren' || !laeuft) return;
+  if (!vorne) return;
+  const knopf = document.querySelector(`.korb3[data-sorte="${sorte}"]`);
+  knopf.classList.remove('ja', 'nein'); void knopf.offsetWidth;
+  if (NICHT_EI[vorne.sorte]) {
+    knopf.classList.add('nein');
+    klang(vorne.sorte === 'kueken' ? 'piep' : vorne.sorte === 'huhn' ? 'gack' : 'platsch');
+    herzVerlieren({ kueken: 'kuekenFalsch', huhn: 'huhnFalsch', schiss: 'schissFalsch' }[vorne.sorte]);
+    if (vorne.gezogen) eiZurueck(vorne);
+    if (vorne === gewaehltesEi) gewaehltesEi = null;
+    return;
+  }
+  if (vorne.sorte === sorte) {
+    sortEier.splice(sortEier.indexOf(vorne), 1);
+    vorne.el.classList.remove('fliegt3');
+    if (vorne === gewaehltesEi) gewaehltesEi = null;
+    const ziel = knopf.getBoundingClientRect(), f = $('feld').getBoundingClientRect();
+    vorne.el.classList.remove('vorne');
+    vorne.el.classList.add('hinein');
+    vorne.el.style.transform = `translate(${ziel.left - f.left + ziel.width / 2 - 26}px, ${ziel.top - f.top}px) scale(.5)`;
+    setTimeout(() => vorne.el.remove(), 460);
+    punkte += SORT_PUNKTE[sorte];
+    sortiert++;
+    if (sortiert >= STUFEN[stufe].sortieren.ziel) { anzeigen(); spielEnde('gewonnen'); }
+    knopf.classList.add('ja');
+    klang(sorte === 'gold' ? 'gold' : sorte === 'faul' ? 'boing' : 'plopp');
+    punktZeigen(vorne.x, $('band').offsetTop - 20, '+' + SORT_PUNKTE[sorte]);
+    if (sorte === 'gold') sagen('sortGold');
+    if (sorte === 'faul' && Math.random() < .5) sagen('sortFaul');
+  } else {
+    knopf.classList.add('nein');
+    klang('gack');
+    herzVerlieren('sortFalsch');
+    if (vorne.gezogen) eiZurueck(vorne);
+  }
+}
+
+/* Ei mit dem Finger oder der Maus in einen Korb ziehen */
+let eiZug = null, eiZug0 = { x: 0, y: 0 };
+function eiZurueck(e) {
+  e.gezogen = false;
+  e.el.classList.remove('fliegt3');
+  e.el.style.left = ''; e.el.style.top = '';
+}
+$('feld').addEventListener('pointerdown', (ev) => {
+  const el = ev.target.closest('.sortei');
+  if (!el || spiel !== 'sortieren' || !laeuft) return;
+  const e = sortEier.find((x) => x.el === el); if (!e) return;
+  ev.preventDefault();
+  const r = el.getBoundingClientRect();
+  eiZug = { e, dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId };
+  eiZug0 = { x: ev.clientX, y: ev.clientY };
+  e.gezogen = true;
+  el.classList.add('fliegt3');
+  el.style.transform = 'none';
+  el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+});
+addEventListener('pointermove', (ev) => {
+  if (!eiZug || ev.pointerId !== eiZug.id) return;
+  ev.preventDefault();
+  eiZug.e.el.style.left = (ev.clientX - eiZug.dx) + 'px';
+  eiZug.e.el.style.top = (ev.clientY - eiZug.dy) + 'px';
+  document.querySelectorAll('.korb3').forEach((k) => k.classList.remove('ziel3'));
+  const unter = document.elementFromPoint(ev.clientX, ev.clientY);
+  const k = unter && unter.closest('.korb3'); if (k) k.classList.add('ziel3');
+}, { passive: false });
+function eiLoslassen(ev) {
+  if (!eiZug || (ev && ev.pointerId !== eiZug.id)) return;
+  const { e } = eiZug; eiZug = null;
+  document.querySelectorAll('.korb3').forEach((k) => k.classList.remove('ziel3'));
+  const unter = ev && document.elementFromPoint(ev.clientX, ev.clientY);
+  const k = unter && unter.closest('.korb3');
+  if (!k && ev && Math.hypot(ev.clientX - eiZug0.x, ev.clientY - eiZug0.y) < 10) {   // nur angetippt: dieses Ei auswählen
+    eiZurueck(e); gewaehltesEi = e; klang('piep'); return;
+  }
+  if (k && laeuft) {
+    // Ei an die Stelle im Feld setzen, dann wie beim Antippen prüfen
+    const f = $('feld').getBoundingClientRect(), r = e.el.getBoundingClientRect();
+    e.el.classList.remove('fliegt3'); e.el.style.left = ''; e.el.style.top = '';
+    e.el.style.transform = `translate(${r.left - f.left}px, ${r.top - f.top}px)`;
+    e.x = r.left - f.left;
+    korbGewaehlt(k.dataset.sorte, e);
+  } else eiZurueck(e);
+}
+addEventListener('pointerup', eiLoslassen);
+addEventListener('pointercancel', () => { if (eiZug) { const { e } = eiZug; eiZug = null; eiZurueck(e); } });
+
+$('feld').addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.korb3'); if (!k) return;
+  e.preventDefault(); korbGewaehlt(k.dataset.sorte);
+});
+$('feld').addEventListener('click', (e) => {   // Tastatur (Enter / Leertaste auf einem Korb)
+  const k = e.target.closest('.korb3'); if (k && e.detail === 0) korbGewaehlt(k.dataset.sorte);
+});
+addEventListener('keydown', (e) => {
+  if (spiel !== 'sortieren' || !laeuft) return;
+  const sorte = STUFEN[stufe].sortieren.sorten[+e.key - 1];
+  if (sorte) { e.preventDefault(); korbGewaehlt(sorte); }
+});
+
+/* ---------- 7. Hilfe: Biskoti ---------- */
+$('hilfeKnopf').addEventListener('click', () => {
+  if (!laeuft || hilfenRest <= 0) return;
+  hilfenRest--;
+  hilfeKnopfZeigen();
+  if (spiel === 'sortieren') {
+    langsamBis = jetzt + 7;
+    klang('musik'); sagen('sortHilfe');
+  } else if (spiel === 'eier') {
+    superBis = jetzt + 6;
+    dinge.filter((d) => d.art === 'stiefel').forEach((d) => { d.el.remove(); dinge.splice(dinge.indexOf(d), 1); });
+    klang('gold'); sagen('eierHilfe');
+  } else {
+    tanzBis = jetzt + 5;
+    klang('musik'); sagen('chaosHilfe');
+    for (let i = 0; i < 6; i++) {
+      const n = document.createElement('div');
+      n.className = 'note'; n.textContent = i % 2 ? '🎵' : '🎶';
+      n.style.left = zufall(10, W - 40) + 'px'; n.style.top = zufall(H * .3, H - 40) + 'px';
+      n.style.animationDelay = (i * .2) + 's';
+      $('feld').appendChild(n); setTimeout(() => n.remove(), 2600);
+    }
+  }
+  $('feld').focus({ preventScroll: true });
+});
+
+/* ---------- 8. Knöpfe ---------- */
+document.querySelectorAll('[data-spiel]').forEach((b) => b.addEventListener('click', () => { klang('gack'); spielStarten(b.dataset.spiel); }));
+$('stufen').addEventListener('click', (e) => { const b = e.target.closest('[data-stufe]'); if (b) { stufe = +b.dataset.stufe; texteSetzen(); } });
+$('vorleseKnopf').addEventListener('click', () => {
+  vorlesen = !vorlesen; localStorage.setItem('kikiVorlesen', vorlesen ? 'an' : 'aus');
+  if (!vorlesen && window.speechSynthesis) speechSynthesis.cancel();
+  texteSetzen(); if (vorlesen) sprechen(T().vorleseAn.replace('🗣️ ', ''), 'kiki', true);
+});
+$('tonKnopf').addEventListener('click', () => { ton = !ton; localStorage.setItem('kikiTon', ton ? 'an' : 'aus'); texteSetzen(); if (ton) klang('piep'); });
+function zurAuswahl() {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  laeuft = false; spiel = null; cancelAnimationFrame(raf);
+  $('ende').classList.remove('an');
+  $('spielseite').hidden = true; $('start').hidden = false;
+  texteSetzen();
+}
+$('zurueck').addEventListener('click', zurAuswahl);
+$('auswahl').addEventListener('click', zurAuswahl);
+$('nochmal').addEventListener('click', () => spielStarten(spiel));
+document.querySelectorAll('[data-sprache]').forEach((b) => b.addEventListener('click', () => {
+  sprache = b.dataset.sprache; localStorage.setItem('kikiSprache', sprache); texteSetzen();
+}));
+addEventListener('resize', () => {
+  if (!spiel) return;
+  feldMessen();
+  if (spiel === 'chaos') { const s = document.querySelector('.stall'); if (s) stallX = W - s.offsetWidth / 2 - 8; }
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('ende').classList.contains('an')) zurAuswahl(); });
+
+texteSetzen();
+</script>
+</body>
+</html>
