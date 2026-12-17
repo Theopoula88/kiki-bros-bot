@@ -110,6 +110,13 @@ const PRODUKTE = [
     vorschau: 'https://theopoula88.github.io/memory-kiki-bros-bot/', // Teas GitHub-Projekt „memory-kiki-bros-bot“, zum Testen noch öffentlich
   },
   {
+    id: 'huehnerspiel', kat: 'spiele', icon: '🐔', kopf: 'kiki',
+    name: 'Kikis verrücktes Hühnerspiel',
+    preis: 3.90,
+    text: 'Drei Spiele in einem: Eier fangen mit Kiki, ausgebüxte Hühner zurück in den Stall scheuchen mit Biskoti und Eier sortieren mit Mick. Drei Stufen, mit Vorlesen.',
+    vorschau: '../huehner/',
+  },
+  {
     id: 'wochenplaner-digital', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-zwinkern',
     name: 'Wochenplaner digital',
     preis: 4.90,
