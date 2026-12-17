@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle, kiki.bros.bot</title>
+<meta name="theme-color" content="#7049b8">
+<!--
+  Bilderpuzzle von kiki.bros.bot, zwei Spielarten:
+  • Bilder 1 bis 5, TAUSCHEN: Das Bild liegt gemischt im Feld. Zwei Teile antippen, dann tauschen sie die Plätze.
+  • Bilder 6 bis 10, HINEINZIEHEN: Das Feld ist leer, die Teile liegen drumherum.
+    Teile mit dem Finger oder der Maus ins Feld ziehen (oder: Teil antippen, dann Platz antippen).
+  Oben neben den Zahlen ist immer das Beispielbild zu sehen („So soll es aussehen“).
+  Hilfe: Vorlage groß ansehen, ein Teil richtig legen (Tipp), richtige Teile zeigen.
+  Bilder tauschen: bilder/1.jpg bis bilder/10.jpg ersetzen, Namen unten in BILDER anpassen.
+  Bei BILDER steht modus: 'tauschen' oder 'ziehen'.
+  Sprache: oben DE / EN / ΕΛ, oder per Link ?sprache=en bzw. ?sprache=el
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --lila: #7049b8; --lila-hell: #f1eafb; --tuerkis: #0a6f6f; --text: #3a2f5c; --leise: #665a8a; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%), radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--tuerkis); outline-offset: 2px; }
+  .sprunglink { position: absolute; left: -999px; top: 8px; background: var(--lila); color: #fff; padding: 8px 14px; border-radius: 999px; z-index: 10; }
+  .sprunglink:focus { left: 8px; }
+  .nur-vorlesen { position: absolute; left: -9999px; }
+
+  header { max-width: 1200px; margin: 0 auto; padding: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .symbol { width: 56px; height: 56px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.8rem; border: 3px solid var(--tuerkis); flex: none; }
+  h1 { font-size: 1.5rem; color: var(--lila); }
+  header p { color: var(--leise); }
+  .oben-rechts { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sprache { display: flex; gap: 4px; }
+  .sprache button, .pille { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; color: var(--text); }
+  .sprache button[aria-pressed="true"], .pille[aria-pressed="true"] { background: var(--lila); color: #fff; border-color: var(--lila); }
+  .zumshop { background: var(--tuerkis); color: #fff; text-decoration: none; border-radius: 999px; padding: 7px 14px; font-weight: 700; }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 0 14px 40px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .seite { background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 4px 18px rgba(112,73,184,.12); }
+  .seite h2 { font-size: 1.05rem; margin: 4px 0 8px; color: var(--lila); }
+  .seite h2:not(:first-child) { margin-top: 16px; }
+  .seite h3 { font-size: .9rem; color: var(--leise); margin: 6px 0 4px; font-weight: 600; }
+  .bilder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .bilder button { border: 3px solid transparent; border-radius: 10px; padding: 0; aspect-ratio: 1; overflow: hidden; background: var(--lila-hell); }
+  .bilder button[aria-pressed="true"] { border-color: var(--lila); }
+  .bilder img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stufen { display: flex; flex-direction: column; gap: 6px; }
+  .stufen .pille { text-align: left; }
+  .hilfe { display: flex; flex-direction: column; gap: 6px; }
+  .hilfe button { border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 700; background: #ffe9a8; color: #5a4300; text-align: left; }
+  .hilfe button[aria-pressed="true"] { background: #f5c842; }
+  .neu { margin-top: 16px; width: 100%; border: 0; border-radius: 999px; padding: 11px; font-weight: 700; background: var(--lila); color: #fff; }
+
+  .spiel { min-width: 0; }
+  .leiste { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .beispiel { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; padding: 6px 10px 6px 6px; box-shadow: 0 2px 8px rgba(112,73,184,.1);
+    border: 0; color: var(--text); text-align: left; }
+  .beispiel img { height: 74px; width: auto; max-width: 110px; object-fit: contain; border-radius: 8px; border: 2px solid var(--lila); display: block; }
+  .beispiel strong { display: block; font-size: .95rem; color: var(--lila); }
+  .beispiel small { color: var(--leise); }
+  .zahlen { display: flex; gap: 8px; flex-wrap: wrap; }
+  .zahlen div { background: #fff; border-radius: 14px; padding: 6px 12px; box-shadow: 0 2px 8px rgba(112,73,184,.1); }
+  .zahlen b { font-size: 1.15rem; color: var(--lila); margin-left: 4px; }
+  .anleitung { margin-bottom: 10px; color: var(--leise); }
+
+  /* Spielart TAUSCHEN */
+  .rahmen { position: relative; margin: 0 auto; width: min(100%, 680px, calc((100vh - 230px) * var(--ar, 1))); min-width: min(100%, 300px); }
+  .brett { display: grid; gap: 2px; background: #cbbde6; border: 4px solid var(--lila); border-radius: 14px; overflow: hidden; touch-action: manipulation; }
+  .teil { border: 0; border-radius: 0; padding: 0; background-repeat: no-repeat; position: relative; }
+  .teil.gewaehlt { outline: 4px solid #f5c842; outline-offset: -4px; z-index: 2; }
+
+  /* Spielart HINEINZIEHEN */
+  .ziehfeld { display: grid; grid-template-columns: auto auto auto; grid-template-areas: "links mitte rechts" "unten unten unten";
+    gap: 10px; justify-content: center; align-items: start; }
+  .ablage { display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; min-height: 20px;
+    background: rgba(255,255,255,.55); border: 2px dashed #cbbde6; border-radius: 12px; padding: 4px; }
+  .ablage.links { grid-area: links; width: calc(var(--sw) * 2 + 15px); }
+  .ablage.rechts { grid-area: rechts; width: calc(var(--sw) * 2 + 15px); }
+  .ablage.unten { grid-area: unten; }
+  .ziehfeld .rahmen { grid-area: mitte; width: auto; min-width: 0; margin: 0; }
+  .leerbrett { display: grid; gap: 0; background: #fff; border: 4px solid var(--lila); border-radius: 10px; }
+  .zelle { width: var(--sw); height: var(--sh); outline: 1px dashed #d9cdef; outline-offset: -1px; position: relative; }
+  .zelle.ziel { background: #fff3c4; }
+  .stueck { width: var(--sw); height: var(--sh); border: 0; padding: 0; background-repeat: no-repeat; display: block; flex: none;
+    touch-action: none; box-shadow: 0 1px 4px rgba(0,0,0,.25); position: relative; }
+  .zelle .stueck { box-shadow: none; }
+  .stueck.gewaehlt { outline: 4px solid #f5c842; outline-offset: -4px; z-index: 2; }
+  .stueck.fliegt { position: fixed; z-index: 50; pointer-events: none; box-shadow: 0 8px 22px rgba(0,0,0,.35); transform: scale(1.06); }
+
+  /* Hilfe-Anzeigen (für beide Spielarten) */
+  .richtig-zeigen::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px #2fbf71; background: rgba(47,191,113,.18); }
+  .blitz { animation: blitz .9s ease; z-index: 3; }
+  @keyframes blitz { 0%, 100% { filter: none; } 40% { filter: brightness(1.5); box-shadow: 0 0 0 4px #f5c842; } }
+  .vorlage { position: absolute; inset: 0; border: 4px solid #f5c842; border-radius: 14px; background-size: 100% 100%; display: none; z-index: 5; cursor: pointer; }
+  .vorlage.an { display: block; }
+  .vorlage span { position: absolute; left: 8px; bottom: 8px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .9rem; }
+
+  .fertig { position: fixed; inset: 0; background: rgba(58,47,92,.45); display: none; place-items: center; padding: 16px; z-index: 60; }
+  .fertig.an { display: grid; }
+  .fertig > div { background: #fff; border-radius: 22px; padding: 22px; max-width: 380px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .fertig h2 { color: var(--lila); font-size: 1.6rem; margin-bottom: 8px; }
+  .fertig p { margin-bottom: 14px; line-height: 1.5; }
+  .fertig button { border: 0; border-radius: 999px; padding: 11px 18px; font-weight: 700; background: var(--lila); color: #fff; margin: 4px; }
+  .fertig button.zart { background: var(--lila-hell); color: var(--lila); }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .seite { order: 2; }
+    .hilfe, .stufen { flex-direction: row; flex-wrap: wrap; }
+  }
+  @media (max-width: 640px) {
+    .ziehfeld { grid-template-columns: auto; grid-template-areas: "mitte" "unten"; }
+    .ablage.links, .ablage.rechts { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .blitz { animation: none; outline: 4px solid #f5c842; } .stueck.fliegt { transform: none; } }
+</style>
+</head>
+<body>
+<a class="sprunglink" href="#spiel" data-t="sprung"></a>
+<header>
+  <div class="symbol" aria-hidden="true">🧩</div>
+  <div><h1 data-t="titel"></h1><p data-t="untertitel"></p></div>
+  <div class="oben-rechts">
+    <div class="sprache" role="group" aria-label="Sprache / Language / Γλώσσα">
+      <button data-sprache="de" lang="de">DE</button><button data-sprache="en" lang="en">EN</button><button data-sprache="el" lang="el">ΕΛ</button>
+    </div>
+    <a class="zumshop" href="../shop/" data-t="zumShop"></a>
+  </div>
+</header>
+
+<main>
+  <aside class="seite">
+    <h2 data-t="bildWaehlen"></h2>
+    <h3 data-t="gruppeTauschen"></h3>
+    <div class="bilder" id="bilderTauschen" role="group"></div>
+    <h3 data-t="gruppeZiehen"></h3>
+    <div class="bilder" id="bilderZiehen" role="group"></div>
+    <h2 data-t="stufe"></h2>
+    <div class="stufen" id="stufen" role="group"></div>
+    <h2 data-t="hilfeTitel"></h2>
+    <div class="hilfe">
+      <button type="button" id="vorlageKnopf" aria-pressed="false"></button>
+      <button type="button" id="tippKnopf" data-t="tipp"></button>
+      <button type="button" id="richtigKnopf" data-t="richtig"></button>
+    </div>
+    <button type="button" class="neu" id="neuKnopf" data-t="neu"></button>
+  </aside>
+
+  <section class="spiel" id="spiel" tabindex="-1">
+    <div class="leiste">
+      <button type="button" class="beispiel" id="beispiel">
+        <img id="beispielBild" src="bilder/1.jpg" alt="">
+        <span><strong data-t="beispiel"></strong><small data-t="beispielKlein"></small></span>
+      </button>
+      <div class="zahlen">
+        <div><span data-t="zuege"></span><b id="zuege">0</b></div>
+        <div><span data-t="zeit"></span><b id="zeit">0:00</b></div>
+        <div><span data-t="richtigZahl"></span><b id="richtigZahl">0</b></div>
+        <div><span data-t="hilfen"></span><b id="hilfen">0</b></div>
+      </div>
+    </div>
+    <p class="anleitung" id="anleitung"></p>
+    <div id="spielfeld"></div>
+    <p class="nur-vorlesen" id="ansage" aria-live="polite"></p>
+  </section>
+</main>
+
+<div class="fertig" id="fertig" role="dialog" aria-modal="true" aria-labelledby="fertigTitel">
+  <div>
+    <h2 id="fertigTitel" data-t="geschafft"></h2>
+    <p id="fertigText"></p>
+    <button type="button" id="naechstes" data-t="naechstes"></button>
+    <button type="button" class="zart" id="nochmal" data-t="nochmal"></button>
+  </div>
+</div>
+
+<script>
+/* ---------- 1. Bilder und Stufen ---------- */
+const BILDER = [
+  { modus: 'tauschen', de: 'Joti, Kiki und Mick', en: 'Joti, Kiki and Mick', el: 'Ο Joti, η Kiki και ο Mick' },
+  { modus: 'tauschen', de: 'Erdbeerkuchen mit Kiki, Biskoti, Joanna und Alfi', en: 'Strawberry cake with Kiki, Biskoti, Joanna and Alfi', el: 'Φραουλόπιτα με την Kiki, τον Biskoti, την Joanna και τον Alfi' },
+  { modus: 'tauschen', de: 'Biskoti', en: 'Biskoti', el: 'Ο Biskoti' },
+  { modus: 'tauschen', de: 'Tea, Joanna, Percy und Alfi', en: 'Tea, Joanna, Percy and Alfi', el: 'Η Tea, η Joanna, ο Percy και ο Alfi' },
+  { modus: 'tauschen', de: 'Mick, Biskoti und Kiki am Tablet', en: 'Mick, Biskoti and Kiki at the tablet', el: 'Ο Mick, ο Biskoti και η Kiki στο τάμπλετ' },
+  { modus: 'ziehen', de: 'Savas, Joanna, Alfi und Nala', en: 'Savas, Joanna, Alfi and Nala', el: 'Ο Savas, η Joanna, ο Alfi και η Nala' },
+  { modus: 'ziehen', de: 'Nala am Meer', en: 'Nala by the sea', el: 'Η Nala δίπλα στη θάλασσα' },
+  { modus: 'ziehen', de: 'Percy in der Badewanne', en: 'Percy in the bathtub', el: 'Ο Percy στη μπανιέρα' },
+  { modus: 'ziehen', de: 'Kiki in Türkis', en: 'Kiki in turquoise', el: 'Η Kiki στα τιρκουάζ' },
+  { modus: 'ziehen', de: 'Kiki in Rosa', en: 'Kiki in pink', el: 'Η Kiki στα ροζ' },
+];
+const STUFEN = [
+  { n: 4, de: 'Mittel · 16 Teile', en: 'Medium · 16 pieces', el: 'Μέτριο · 16 κομμάτια' },
+  { n: 6, de: 'Schwer · 36 Teile', en: 'Hard · 36 pieces', el: 'Δύσκολο · 36 κομμάτια' },
+  { n: 8, de: 'Sehr schwer · 64 Teile', en: 'Very hard · 64 pieces', el: 'Πολύ δύσκολο · 64 κομμάτια' },
+];
+
+/* ---------- 2. Texte in drei Sprachen ---------- */
+const TEXTE = {
+  de: { titel: 'Kikis Bilderpuzzle', untertitel: 'Setz unsere Familienbilder wieder zusammen', zumShop: '🛍️ Zum Shop', sprung: 'Zum Puzzle springen',
+    bildWaehlen: '🖼️ Bild aussuchen', gruppeTauschen: '⇄ Teile tauschen', gruppeZiehen: '✋ Teile hineinziehen',
+    stufe: '⭐ Schwierigkeit', hilfeTitel: '💡 Hilfe', vorlage: '👀 Vorlage groß ansehen', vorlageAus: '👀 Vorlage ausblenden',
+    tipp: '🧩 Ein Teil richtig legen', richtig: '✅ Richtige Teile zeigen', neu: '🔀 Neu mischen',
+    beispiel: 'So soll es aussehen', beispielKlein: 'Antippen = groß ansehen',
+    zuege: 'Züge', zeit: 'Zeit', richtigZahl: 'Richtig', hilfen: 'Hilfen', vorlageSchild: 'So sieht es fertig aus',
+    anleitungTauschen: 'Tippe zwei Teile an, dann tauschen sie die Plätze. Lege alle Teile richtig hin.',
+    anleitungZiehen: 'Zieh die Teile von außen in das Feld. Oder: erst ein Teil antippen, dann den Platz im Feld.',
+    geschafft: 'Geschafft! 🎉', naechstes: 'Nächstes Bild', nochmal: 'Nochmal',
+    fertigText: (z, t, h) => `Du hast ${z} ${z === 1 ? 'Zug' : 'Züge'} gebraucht, in ${t}${h ? `, mit ${h} Hilfe${h === 1 ? '' : 'n'}` : ', ganz ohne Hilfe'}.`,
+    teil: (nr, liegt) => `Teil ${nr}${liegt ? ', liegt richtig' : ''}`, platz: (nr) => `Platz ${nr}, leer`,
+    gewaehlt: 'Teil ausgewählt. Tippe jetzt den Platz an.', gelegt: (r, g) => `Gelegt. ${r} von ${g} Teilen liegen richtig.` },
+  en: { titel: "Kiki's Picture Puzzle", untertitel: 'Put our family pictures back together', zumShop: '🛍️ To the shop', sprung: 'Skip to the puzzle',
+    bildWaehlen: '🖼️ Choose a picture', gruppeTauschen: '⇄ Swap the pieces', gruppeZiehen: '✋ Drag the pieces in',
+    stufe: '⭐ Difficulty', hilfeTitel: '💡 Help', vorlage: '👀 Show the picture big', vorlageAus: '👀 Hide the picture',
+    tipp: '🧩 Place one piece', richtig: '✅ Show correct pieces', neu: '🔀 Shuffle again',
+    beispiel: 'This is how it should look', beispielKlein: 'Tap to see it big',
+    zuege: 'Moves', zeit: 'Time', richtigZahl: 'Correct', hilfen: 'Help used', vorlageSchild: 'This is how it looks when finished',
+    anleitungTauschen: 'Tap two pieces and they swap places. Put every piece in the right spot.',
+    anleitungZiehen: 'Drag the pieces from the outside into the frame. Or tap a piece first, then its place in the frame.',
+    geschafft: 'You did it! 🎉', naechstes: 'Next picture', nochmal: 'Play again',
+    fertigText: (z, t, h) => `You needed ${z} move${z === 1 ? '' : 's'} in ${t}${h ? `, with ${h} help${h === 1 ? '' : 's'}` : ', without any help'}.`,
+    teil: (nr, liegt) => `Piece ${nr}${liegt ? ', in the right place' : ''}`, platz: (nr) => `Place ${nr}, empty`,
+    gewaehlt: 'Piece selected. Now tap its place.', gelegt: (r, g) => `Placed. ${r} of ${g} pieces are in the right place.` },
+  el: { titel: 'Το παζλ της Kiki', untertitel: 'Ξαναφτιάξε τις οικογενειακές μας εικόνες', zumShop: '🛍️ Στο κατάστημα', sprung: 'Μετάβαση στο παζλ',
+    bildWaehlen: '🖼️ Διάλεξε εικόνα', gruppeTauschen: '⇄ Άλλαξε θέση στα κομμάτια', gruppeZiehen: '✋ Σύρε τα κομμάτια μέσα',
+    stufe: '⭐ Δυσκολία', hilfeTitel: '💡 Βοήθεια', vorlage: '👀 Δες την εικόνα μεγάλη', vorlageAus: '👀 Κρύψε την εικόνα',
+    tipp: '🧩 Βάλε ένα κομμάτι σωστά', richtig: '✅ Δείξε τα σωστά κομμάτια', neu: '🔀 Ανακάτεψε ξανά',
+    beispiel: 'Έτσι πρέπει να είναι', beispielKlein: 'Πάτησε για μεγάλη εικόνα',
+    zuege: 'Κινήσεις', zeit: 'Χρόνος', richtigZahl: 'Σωστά', hilfen: 'Βοήθειες', vorlageSchild: 'Έτσι είναι όταν τελειώσει',
+    anleitungTauschen: 'Πάτησε δύο κομμάτια και αλλάζουν θέση. Βάλε όλα τα κομμάτια στη σωστή θέση.',
+    anleitungZiehen: 'Σύρε τα κομμάτια από έξω μέσα στο πλαίσιο. Ή πάτησε πρώτα ένα κομμάτι και μετά τη θέση του.',
+    geschafft: 'Τα κατάφερες! 🎉', naechstes: 'Επόμενη εικόνα', nochmal: 'Ξανά',
+    fertigText: (z, t, h) => `Χρειάστηκες ${z} ${z === 1 ? 'κίνηση' : 'κινήσεις'} σε ${t}${h ? `, με ${h} ${h === 1 ? 'βοήθεια' : 'βοήθειες'}` : ', χωρίς καμία βοήθεια'}.`,
+    teil: (nr, liegt) => `Κομμάτι ${nr}${liegt ? ', στη σωστή θέση' : ''}`, platz: (nr) => `Θέση ${nr}, άδεια`,
+    gewaehlt: 'Επέλεξες κομμάτι. Τώρα πάτησε τη θέση.', gelegt: (r, g) => `Μπήκε. ${r} από ${g} κομμάτια είναι σωστά.` },
+};
+
+/* ---------- 3. Sprache ---------- */
+let sprache = new URLSearchParams(location.search).get('sprache');
+if (TEXTE[sprache]) localStorage.setItem('kikiSprache', sprache);
+else sprache = localStorage.getItem('kikiSprache');
+if (!TEXTE[sprache]) sprache = 'de';
+const T = () => TEXTE[sprache];
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 4. Spielzustand ----------
+   lage[platz] = welches Teil dort liegt, oder -1 wenn der Platz leer ist
+   ablage      = Teile, die noch außen liegen (nur beim Hineinziehen) */
+let bildNr = 0, stufe = 1;
+let lage = [], ablage = [], gewaehlt = null;   // gewaehlt: {wo:'platz'|'ablage', nr}
+let zuege = 0, hilfen = 0, start = 0, uhr = null, fertig = false, ar = 1;
+const modus = () => BILDER[bildNr].modus;
+const n = () => STUFEN[stufe].n;
+const bildUrl = () => `bilder/${bildNr + 1}.jpg`;
+
+function texteSetzen() {
+  document.documentElement.lang = sprache;
+  document.title = `${T().titel}, kiki.bros.bot`;
+  document.querySelectorAll('[data-t]').forEach((e) => { const w = T()[e.dataset.t]; if (typeof w === 'string') e.textContent = w; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  const knopf = (b, i) => `<button type="button" data-bild="${i}" aria-pressed="${i === bildNr}" title="${b[sprache]}"><img src="bilder/${i + 1}.jpg" alt="${b[sprache]}"></button>`;
+  $('bilderTauschen').innerHTML = BILDER.map((b, i) => b.modus === 'tauschen' ? knopf(b, i) : '').join('');
+  $('bilderZiehen').innerHTML = BILDER.map((b, i) => b.modus === 'ziehen' ? knopf(b, i) : '').join('');
+  $('bilderTauschen').setAttribute('aria-label', T().gruppeTauschen);
+  $('bilderZiehen').setAttribute('aria-label', T().gruppeZiehen);
+  $('stufen').setAttribute('aria-label', T().stufe);
+  $('stufen').innerHTML = STUFEN.map((s, i) => `<button type="button" class="pille" data-stufe="${i}" aria-pressed="${i === stufe}">${s[sprache]}</button>`).join('');
+  $('anleitung').textContent = modus() === 'ziehen' ? T().anleitungZiehen : T().anleitungTauschen;
+  $('beispielBild').alt = BILDER[bildNr][sprache];
+  zeichnen();
+}
+
+/* ---------- 5. Neues Spiel ---------- */
+function gemischt(anzahl) {
+  const a = [...Array(anzahl).keys()];
+  for (let i = anzahl - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function neuesSpiel() {
+  const anzahl = n() ** 2;
+  if (modus() === 'tauschen') {
+    do { lage = gemischt(anzahl); } while (lage.filter((t, p) => t === p).length > anzahl / 8);
+    ablage = [];
+  } else {
+    lage = Array(anzahl).fill(-1);
+    ablage = gemischt(anzahl);
+  }
+  gewaehlt = null; zuege = 0; hilfen = 0; fertig = false; start = 0;
+  clearInterval(uhr); uhr = null;
+  $('beispielBild').src = bildUrl();
+  const bild = new Image();
+  bild.onload = () => { ar = bild.naturalWidth / bild.naturalHeight; zeichnen(); };
+  bild.src = bildUrl();
+  texteSetzen();
+}
+
+/* ---------- 6. Zeichnen ---------- */
+const hintergrund = (teil) => {
+  const x = (teil % n()) / (n() - 1) * 100, y = Math.floor(teil / n()) / (n() - 1) * 100;
+  return `background-image:url(${bildUrl()});background-size:${n() * 100}% ${n() * 100}%;background-position:${x}% ${y}%`;
+};
+const istGewaehlt = (wo, nr) => gewaehlt && gewaehlt.wo === wo && gewaehlt.nr === nr;
+const vorlageHtml = () => `<div class="vorlage" id="vorlage" aria-hidden="true" style="background-image:url(${bildUrl()})"><span>${T().vorlageSchild}</span></div>`;
+
+function zeichnen() {
+  const vorlageAn = $('vorlage') && $('vorlage').classList.contains('an');
+  if (modus() === 'tauschen') zeichnenTauschen(); else zeichnenZiehen();
+  if (vorlageAn) $('vorlage').classList.add('an');
+  $('vorlageKnopf').textContent = vorlageAn ? T().vorlageAus : T().vorlage;
+  $('vorlageKnopf').setAttribute('aria-pressed', !!vorlageAn);
+  zahlenZeigen();
+}
+
+function zeichnenTauschen() {
+  $('spielfeld').innerHTML = `<div class="rahmen" style="--ar:${ar}">
+    <div class="brett" role="grid" style="grid-template-columns:repeat(${n()},1fr);aspect-ratio:${ar}">
+    ${lage.map((teil, platz) => `<button type="button" class="teil${istGewaehlt('platz', platz) ? ' gewaehlt' : ''}" data-platz="${platz}" role="gridcell"
+      aria-label="${T().teil(platz + 1, teil === platz)}" aria-pressed="${istGewaehlt('platz', platz)}" style="${hintergrund(teil)}"></button>`).join('')}
+    </div>${vorlageHtml()}</div>`;
+}
+
+// Größe der Teile beim Hineinziehen: Feld in der Mitte, links und rechts je zwei Reihen Teile
+function teilGroesse() {
+  const breit = $('spiel').clientWidth;
+  const hoch = Math.max(320, innerHeight - 260);
+  const k = n();
+  let sw;
+  if (breit > 640) sw = Math.min((breit - 70) / (k + 4), hoch / k * ar, 110);
+  else sw = Math.min((breit - 12) / k, 90);
+  sw = Math.floor(sw);
+  return { sw, sh: Math.floor(sw / ar) };
+}
+
+function zeichnenZiehen() {
+  const { sw, sh } = teilGroesse();
+  const seiteZahl = innerWidth > 640 && $('spiel').clientWidth > 640 ? n() * 2 : 0;
+  const stueck = (teil, wo, nr) => `<button type="button" class="stueck${istGewaehlt(wo, nr) ? ' gewaehlt' : ''}" data-teil="${teil}" data-wo="${wo}" data-nr="${nr}"
+    aria-label="${T().teil(teil + 1, wo === 'platz' && teil === nr)}" aria-pressed="${istGewaehlt(wo, nr)}" style="${hintergrund(teil)}"></button>`;
+  const ablageStuecke = ablage.map((teil, i) => stueck(teil, 'ablage', i));
+  const links = ablageStuecke.slice(0, seiteZahl).join('');
+  const rechts = ablageStuecke.slice(seiteZahl, seiteZahl * 2).join('');
+  const unten = ablageStuecke.slice(seiteZahl * 2).join('');
+  $('spielfeld').innerHTML = `<div class="ziehfeld" style="--sw:${sw}px;--sh:${sh}px">
+    <div class="ablage links" data-ablage="1">${links}</div>
+    <div class="rahmen"><div class="leerbrett" role="grid" style="grid-template-columns:repeat(${n()},${sw}px)">
+      ${lage.map((teil, platz) => `<div class="zelle" data-zelle="${platz}" role="gridcell" ${teil < 0 ? `tabindex="0" aria-label="${T().platz(platz + 1)}"` : ''}>${teil >= 0 ? stueck(teil, 'platz', platz) : ''}</div>`).join('')}
+    </div>${vorlageHtml()}</div>
+    <div class="ablage rechts" data-ablage="1">${rechts}</div>
+    <div class="ablage unten" data-ablage="1">${unten}</div>
+  </div>`;
+}
+
+function zahlenZeigen() {
+  $('zuege').textContent = zuege;
+  $('hilfen').textContent = hilfen;
+  $('richtigZahl').textContent = `${lage.filter((t, p) => t === p).length}/${lage.length}`;
+  const s = start ? Math.floor((Date.now() - start) / 1000) : 0;
+  $('zeit').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function uhrStarten() {
+  if (start) return;
+  start = Date.now();
+  uhr = setInterval(zahlenZeigen, 1000);
+}
+
+/* ---------- 7. Teile bewegen ----------
+   von / nach: {wo:'platz', nr} oder {wo:'ablage', nr}  */
+function teilVon(ort) { return ort.wo === 'platz' ? lage[ort.nr] : ablage[ort.nr]; }
+
+function bewegen(von, nach, zaehlen = true) {
+  const teil = teilVon(von);
+  if (teil === undefined || teil < 0) return;
+  if (nach.wo === 'ablage') {                 // zurück nach außen
+    if (von.wo === 'ablage') return;
+    lage[von.nr] = -1; ablage.push(teil);
+  } else {
+    if (von.wo === 'platz' && von.nr === nach.nr) return;
+    const dort = lage[nach.nr];
+    if (von.wo === 'platz') { lage[von.nr] = dort; }              // tauschen (oder leer lassen)
+    else { ablage.splice(von.nr, 1); if (dort >= 0) ablage.push(dort); } // verdrängtes Teil geht nach außen
+    lage[nach.nr] = teil;
+  }
+  if (zaehlen) zuege++;
+  gewaehlt = null;
+  zeichnen();
+  pruefen();
+}
+
+function pruefen() {
+  const richtig = lage.filter((t, p) => t === p).length;
+  $('ansage').textContent = T().gelegt(richtig, lage.length);
+  if (richtig === lage.length && !fertig) {
+    fertig = true;
+    clearInterval(uhr);
+    zahlenZeigen();
+    $('fertigText').textContent = T().fertigText(zuege, $('zeit').textContent, hilfen);
+    setTimeout(() => { $('fertig').classList.add('an'); $('naechstes').focus(); }, 400);
+  }
+}
+
+function fokus(sel) { const e = document.querySelector(sel); if (e) e.focus(); }
+
+/* Antippen (Maus, Finger, Tastatur): erst auswählen, dann Ziel antippen */
+let geradeGezogen = false;
+$('spielfeld').addEventListener('click', (e) => {
+  if (geradeGezogen) { geradeGezogen = false; return; }
+  if (fertig) return;
+  if (e.target.closest('.vorlage')) { $('vorlageKnopf').click(); return; }
+  uhrStarten();
+  if (modus() === 'tauschen') {
+    const k = e.target.closest('.teil'); if (!k) return;
+    const platz = +k.dataset.platz;
+    if (!gewaehlt) { gewaehlt = { wo: 'platz', nr: platz }; zeichnen(); $('ansage').textContent = T().gewaehlt; }
+    else if (gewaehlt.nr === platz) { gewaehlt = null; zeichnen(); }
+    else bewegen(gewaehlt, { wo: 'platz', nr: platz });
+    fokus(`[data-platz="${platz}"]`);
+    return;
+  }
+  const st = e.target.closest('.stueck');
+  const zelle = e.target.closest('.zelle');
+  const abl = e.target.closest('[data-ablage]');
+  if (st) {
+    const ort = { wo: st.dataset.wo, nr: +st.dataset.nr };
+    if (gewaehlt && ort.wo === 'platz' && !(gewaehlt.wo === 'platz' && gewaehlt.nr === ort.nr)) { bewegen(gewaehlt, ort); fokus(`[data-zelle="${ort.nr}"] .stueck`); return; }
+    gewaehlt = istGewaehlt(ort.wo, ort.nr) ? null : ort;
+    zeichnen();
+    if (gewaehlt) $('ansage').textContent = T().gewaehlt;
+    fokus(`.stueck[data-wo="${ort.wo}"][data-nr="${ort.nr}"]`);
+  } else if (zelle && gewaehlt) {
+    const platz = +zelle.dataset.zelle;
+    bewegen(gewaehlt, { wo: 'platz', nr: platz });
+    fokus(`[data-zelle="${platz}"] .stueck`);
+  } else if (abl && gewaehlt && gewaehlt.wo === 'platz') {
+    bewegen(gewaehlt, { wo: 'ablage', nr: 0 });
+  }
+});
+// Leere Plätze mit Enter oder Leertaste wählen
+$('spielfeld').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('zelle')) { e.preventDefault(); e.target.click(); }
+});
+
+/* Ziehen mit Finger oder Maus (nur beim Hineinziehen) */
+let zug = null;
+$('spielfeld').addEventListener('pointerdown', (e) => {
+  const st = e.target.closest('.stueck');
+  if (!st || fertig || e.button > 0) return;
+  zug = { st, x: e.clientX, y: e.clientY, von: { wo: st.dataset.wo, nr: +st.dataset.nr }, aktiv: false, id: e.pointerId };
+});
+addEventListener('pointermove', (e) => {
+  if (!zug || e.pointerId !== zug.id) return;
+  if (!zug.aktiv) {
+    if (Math.hypot(e.clientX - zug.x, e.clientY - zug.y) < 6) return;
+    zug.aktiv = true;
+    uhrStarten();
+    const r = zug.st.getBoundingClientRect();
+    zug.dx = zug.x - r.left; zug.dy = zug.y - r.top;
+    zug.st.style.width = r.width + 'px'; zug.st.style.height = r.height + 'px';
+    zug.st.classList.add('fliegt');
+  }
+  e.preventDefault();
+  zug.st.style.left = (e.clientX - zug.dx) + 'px';
+  zug.st.style.top = (e.clientY - zug.dy) + 'px';
+  document.querySelectorAll('.zelle.ziel').forEach((z) => z.classList.remove('ziel'));
+  const unter = document.elementFromPoint(e.clientX, e.clientY);
+  const z = unter && unter.closest('.zelle'); if (z) z.classList.add('ziel');
+}, { passive: false });
+addEventListener('pointerup', (e) => {
+  if (!zug || e.pointerId !== zug.id) return;
+  const z = zug; zug = null;
+  if (!z.aktiv) return;                      // war nur ein Antippen, das erledigt „click“
+  geradeGezogen = true;
+  setTimeout(() => { geradeGezogen = false; }, 50);
+  const unter = document.elementFromPoint(e.clientX, e.clientY);
+  const zelle = unter && unter.closest('.zelle');
+  const abl = unter && unter.closest('[data-ablage]');
+  if (zelle) bewegen(z.von, { wo: 'platz', nr: +zelle.dataset.zelle });
+  else if (abl) bewegen(z.von, { wo: 'ablage', nr: 0 });
+  else zeichnen();                           // daneben: Teil springt zurück
+});
+addEventListener('pointercancel', () => { if (zug) { zug = null; zeichnen(); } });
+
+/* Pfeiltasten beim Tauschen */
+$('spielfeld').addEventListener('keydown', (e) => {
+  const k = e.target.closest('.teil'); if (!k) return;
+  const p = +k.dataset.platz, kk = n();
+  const ziel = { ArrowRight: p + 1, ArrowLeft: p - 1, ArrowDown: p + kk, ArrowUp: p - kk }[e.key];
+  if (ziel === undefined || ziel < 0 || ziel >= lage.length) return;
+  if ((e.key === 'ArrowRight' && ziel % kk === 0) || (e.key === 'ArrowLeft' && p % kk === 0)) return;
+  e.preventDefault();
+  fokus(`[data-platz="${ziel}"]`);
+});
+
+/* ---------- 8. Hilfe ---------- */
+$('vorlageKnopf').addEventListener('click', () => {
+  const v = $('vorlage'); if (!v) return;
+  const an = v.classList.toggle('an');
+  $('vorlageKnopf').setAttribute('aria-pressed', an);
+  $('vorlageKnopf').textContent = an ? T().vorlageAus : T().vorlage;
+});
+$('beispiel').addEventListener('click', () => {
+  if (!$('vorlage').classList.contains('an')) $('vorlageKnopf').click();
+  $('spielfeld').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+$('tippKnopf').addEventListener('click', () => {
+  if (fertig) return;
+  const platz = lage.findIndex((t, p) => t !== p);
+  if (platz < 0) return;
+  uhrStarten();
+  hilfen++;
+  const imFeld = lage.indexOf(platz);
+  const von = imFeld >= 0 ? { wo: 'platz', nr: imFeld } : { wo: 'ablage', nr: ablage.indexOf(platz) };
+  if (modus() === 'ziehen' && lage[platz] >= 0 && von.wo === 'ablage') {
+    // Platz ist von einem falschen Teil belegt: das kommt nach außen
+    ablage.push(lage[platz]); lage[platz] = -1;
+  }
+  bewegen(von, { wo: 'platz', nr: platz }, false);
+  const k = document.querySelector(`[data-platz="${platz}"], [data-zelle="${platz}"] .stueck`);
+  if (k) { k.classList.add('blitz'); k.focus(); }
+});
+
+$('richtigKnopf').addEventListener('click', () => {
+  hilfen++;
+  zahlenZeigen();
+  document.querySelectorAll('.teil, .zelle .stueck').forEach((k) => {
+    const platz = k.dataset.platz !== undefined ? +k.dataset.platz : +k.dataset.nr;
+    if (lage[platz] === platz) k.classList.add('richtig-zeigen');
+  });
+  setTimeout(() => document.querySelectorAll('.richtig-zeigen').forEach((k) => k.classList.remove('richtig-zeigen')), 2500);
+});
+
+/* ---------- 9. Auswahl, Neu, Fertig ---------- */
+document.querySelector('.seite').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bild]'); if (b) { bildNr = +b.dataset.bild; neuesSpiel(); return; }
+  const s = e.target.closest('[data-stufe]'); if (s) { stufe = +s.dataset.stufe; neuesSpiel(); }
+});
+$('neuKnopf').addEventListener('click', neuesSpiel);
+$('naechstes').addEventListener('click', () => { $('fertig').classList.remove('an'); bildNr = (bildNr + 1) % BILDER.length; neuesSpiel(); });
+$('nochmal').addEventListener('click', () => { $('fertig').classList.remove('an'); neuesSpiel(); });
+document.querySelectorAll('[data-sprache]').forEach((b) => b.addEventListener('click', () => {
+  sprache = b.dataset.sprache;
+  localStorage.setItem('kikiSprache', sprache);
+  texteSetzen();
+}));
+let groesseUhr;
+addEventListener('resize', () => { clearTimeout(groesseUhr); groesseUhr = setTimeout(() => { if (modus() === 'ziehen' && !zug) zeichnen(); }, 150); });
+
+neuesSpiel();
+</script>
+</body>
+</html>
