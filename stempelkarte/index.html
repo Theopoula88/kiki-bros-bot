@@ -95,7 +95,10 @@ const TEXTE = {
         tipp: '<strong>Πώς γίνεται:</strong> Τύπωσέ την, κόψε στη διακεκομμένη γραμμή στη μέση και βάλε μια σφραγίδα στο επόμενο κουτάκι για κάθε μικρό σου κατόρθωμα. Τα κουτάκια είναι τετράγωνα και μεγάλα, για να χωράει άνετα η σφραγίδα σας. 💜' },
 };
 
-let sprache = localStorage.getItem('kikiSprache');
+// Sprache: zuerst aus dem Link (?sprache=en), sonst die zuletzt gewählte, sonst Deutsch
+let sprache = new URLSearchParams(location.search).get('sprache');
+if (TEXTE[sprache]) localStorage.setItem('kikiSprache', sprache);
+else sprache = localStorage.getItem('kikiSprache');
 if (!TEXTE[sprache]) sprache = 'de';
 
 function karteHtml(nr, T) {
