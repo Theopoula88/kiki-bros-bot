@@ -343,7 +343,7 @@ const SEITE = {
     'herz-p': 'That is what we would like to give you, whether you find something here or just drop by. We are so glad you are here!',
     'tea-h2': 'Behind kiki.bros.bot 🌳',
     'tea-p1': 'Hi! I\'m <strong>Tea</strong> and I created kiki.bros.bot. Kiki, Joti, Mick, Biskoti, Joanna, Percy and I are our family\'s avatars. Everything you find here I developed myself, with lots of love for detail and a good portion of AI magic. ✨',
-    'tea-p2': 'With us, everything is a family affair: we sew with all our hearts, design games and calendars and sell everything here in the shop. <em class="platzhalter">[A few personal sentences from you here]</em>',
+    'tea-p2': 'With us, everything is a family affair: we sew with all our hearts, design games and calendars and sell everything here in the shop. I am so happy about every single visit here and every order. Thank you for being here and for being part of our little family project! 💜',
     'insta-h2': 'Come and visit us on Instagram! 📸',
     'insta-p': 'That is where we show new things first, and lots of everyday life with Kiki & co.',
     // Bildbeschreibungen
@@ -390,7 +390,7 @@ const SEITE = {
     'herz-p': 'Αυτό θέλουμε να σου δώσουμε, είτε βρεις κάτι εδώ είτε απλώς περνάς για μια ματιά. Χαιρόμαστε πολύ που είσαι εδώ!',
     'tea-h2': 'Πίσω από το kiki.bros.bot 🌳',
     'tea-p1': 'Γεια! Είμαι η <strong>Tea</strong> και δημιούργησα το kiki.bros.bot. Η Kiki, ο Joti, ο Mick, ο Biskoti, η Joanna, ο Percy κι εγώ είμαστε τα άβαταρ της οικογένειάς μας. Όλα όσα βρίσκεις εδώ τα ανέπτυξα μόνη μου, με πολλή αγάπη για τη λεπτομέρεια και μια γερή δόση μαγείας ΤΝ. ✨',
-    'tea-p2': 'Σε εμάς όλα είναι οικογενειακή υπόθεση: ράβουμε με πολλή καρδιά, σχεδιάζουμε παιχνίδια και ημερολόγια και τα πουλάμε όλα εδώ στο κατάστημα. <em class="platzhalter">[Εδώ λίγες προσωπικές προτάσεις από σένα]</em>',
+    'tea-p2': 'Σε εμάς όλα είναι οικογενειακή υπόθεση: ράβουμε με πολλή καρδιά, σχεδιάζουμε παιχνίδια και ημερολόγια και τα πουλάμε όλα εδώ στο κατάστημα. Χαίρομαι πάρα πολύ για κάθε επίσκεψη εδώ και για κάθε παραγγελία. Σε ευχαριστώ που είσαι εδώ και που στηρίζεις το μικρό οικογενειακό μας έργο! 💜',
     'insta-h2': 'Έλα να μας βρεις στο Instagram! 📸',
     'insta-p': 'Εκεί δείχνουμε πρώτα τα καινούργια, και πολλή καθημερινότητα με την Kiki και την παρέα της.',
     'alt-kiki': 'Η Kiki με μπλε και ξανθές μπούκλες, λιλά φούτερ και ένα πολύχρωμο γλειφιτζούρι',
