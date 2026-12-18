@@ -63,11 +63,11 @@ Einen Knopf „Zum Shop“ gibt es absichtlich **nicht**: Wer die App gekauft ha
 - **Beschlagener Spiegel:** Über Bild 1 liegt eine Zeichenfläche (`<canvas>`) mit einem hellen Nebel in Flieder und Mint und vielen Wassertröpfchen. Die Fläche ist in ein Raster aus 14 Spalten aufgeteilt. Die Felder werden in zufälliger Reihenfolge mit weichen Kreisen „freigewischt“, gleichmäßig über die 2 Minuten verteilt. Am Ende blendet der Rest des Nebels aus, und man sieht das ganze Bild.
 - Dazu steigen laufend Schaumbläschen 🫧 auf, und Glitzer ✨ blitzt auf.
 - **Uhr:** Ein großer Ring zählt herunter (m:ss). In den letzten 10 Sekunden wird die Zahl pink und pocht, in den letzten 5 Sekunden tickt es.
-- **Mund mit 4 Ecken:** oben links, oben rechts, unten links, unten rechts, je **30 Sekunden**. Die aktive Ecke wackelt und füllt sich mintgrün. Fertige Ecken bekommen ein ✅.
+- **Mund mit 2 Feldern:** **Linke Seite** und **Rechte Seite**, je **1 Minute** (`SEITENZEIT = 60000`). Absichtlich nur links und rechts, damit Kinder nicht durcheinanderkommen. Das aktive Feld wackelt und füllt sich mintgrün. Ein fertiges Feld bekommt ein ✅.
 - **Ansagen** (Sprechblase und Vorlesen):
-  - Start (Kiki): „Los geht’s! Wir fangen oben links an.“
-  - bei 30, 60 und 90 Sekunden (Biskoti): die nächste Ecke, mit Gong
-  - in jeder Ecke nach 12 und nach 21 Sekunden: ein Tipp (kleine Kreise, hinten nicht vergessen, innen putzen, „Piep piep, das glänzt schon!“)
+  - Start (Kiki): „Los geht’s! Wir fangen auf der linken Seite an.“
+  - nach 1 Minute (Biskoti, mit Gong): „Jetzt putzt du auf der rechten Seite!“
+  - auf jeder Seite nach 15, 30 und 45 Sekunden: ein Tipp (kleine Kreise, hinten nicht vergessen, innen putzen, oben und unten putzen, „Piep piep, das glänzt schon!“)
   - 10 Sekunden vor Schluss: „Noch 10 Sekunden, Endspurt!“
   - Ende (Kiki): „Blitzblank! Jetzt ausspucken. Super gemacht!“, dazu Fanfare und Konfetti
 - Nach jedem fertigen Durchgang gibt es **einen Putz-Stern**. Die Sterne werden gezählt und auf der Startseite angezeigt.
@@ -150,6 +150,6 @@ Alle Texte stehen in `index.html` im Abschnitt **`TEXTE`**, getrennt nach `de`, 
 
 > Baue eine Zahnputz-App für Kinder als **eine einzige HTML-Datei** (HTML, CSS und JavaScript, ohne Bibliotheken und ohne Internet). Sprachen: Deutsch, Englisch und Griechisch, umschaltbar oben und per `?sprache=`. Alle Sätze werden in einer Sprechblase angezeigt **und** mit `speechSynthesis` in der richtigen Sprache vorgelesen. Fehlt die Stimme, wird nicht vorgelesen, und ein Hinweis erklärt, wie man sie in Windows dazuholt. Oben immer sichtbar: Sprache, großer Knopf „Vorlesen an/aus“, „Ton an/aus“, „Musik an/aus“ (leise, selbst erzeugte Melodie mit Web Audio) und ein großer Knopf „❓ Hilfe“, der passende Erklärungen zeigt, vorliest und das Spiel solange anhält. Kein Shop-Knopf.
 > Startseite mit zwei großen Karten:
-> 1. **Putz-Timer** (Bild 1): 2 Minuten. Über dem Bild liegt ein beschlagener Spiegel (Canvas), der gleichmäßig in zufälliger Rasterreihenfolge freigewischt wird. Großer Countdown-Ring. Ein Mund mit 4 Ecken (oben links, oben rechts, unten links, unten rechts, je 30 Sekunden), die aktive Ecke leuchtet. Ansagen von Biskoti und Kiki beim Eckenwechsel, Tipps zwischendurch, „Noch 10 Sekunden“, Ende mit Fanfare, Konfetti und einem Putz-Stern.
+> 1. **Putz-Timer** (Bild 1): 2 Minuten. Über dem Bild liegt ein beschlagener Spiegel (Canvas), der gleichmäßig in zufälliger Rasterreihenfolge freigewischt wird. Großer Countdown-Ring. Ein Mund mit nur 2 Feldern (linke Seite, rechte Seite, je 1 Minute), das aktive Feld leuchtet. Nach 1 Minute sagt Biskoti „Jetzt putzt du auf der rechten Seite!“, Tipps zwischendurch, „Noch 10 Sekunden“, Ende mit Fanfare, Konfetti und einem Putz-Stern.
 > 2. **Zuckermonster-Jagd** (Bild 2): 45 Sekunden. Monster 🦠 (1 Punkt) und 👾 (2 Wischer, 3 Punkte) flitzen über das Bild und werden mit Maus oder Finger **weggewischt** (Drüberfahren genügt, Zahnbürsten-Mauszeiger). Lolli 🍭 nicht berühren (−2). Goldene Zahnbürste 🪥 räumt alles ab. Combos, wachsendes Tempo, Endspurt, 3 Tempo-Stufen, Sterne und Rekord am Ende.
 > Auf jeder Spielseite große Knöpfe „✖ Beenden“ und „⏸ Pause“, am Ende „🔁 Nochmal“ und „🏠 Startseite“. Bilder immer ganz zeigen, nie abschneiden. Farben Flieder, Mint und Türkis. Figuren: Kiki, Mick und Biskoti (genau so geschrieben).

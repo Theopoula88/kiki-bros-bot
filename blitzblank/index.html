@@ -8,7 +8,7 @@
 <!--
   Blitzblank mit Kiki & Biskoti von kiki.bros.bot, Zahnputz-App mit zwei Teilen in einer Datei:
   • PUTZ-TIMER (Bild: Kiki und Biskoti): 2 Minuten putzen. Der beschlagene Spiegel wird immer klarer,
-    Biskoti sagt alle 30 Sekunden die nächste Ecke an (oben links, oben rechts, unten links, unten rechts).
+    Biskoti sagt an, welche Seite dran ist: erst 1 Minute die linke Seite, dann 1 Minute die rechte Seite.
   • ZUCKERMONSTER-JAGD (Bild: Mick, Kiki und Biskoti): Zuckermonster schnell antippen, den Lolli nicht!
     Die goldene Zahnbürste putzt alle Monster auf einmal weg. 3 Tempo-Stufen, 45 Sekunden pro Runde.
   Vorlesen mit der Computerstimme (DE/EN/EL), Ton an/aus, großer Hilfe-Knopf, „Beenden“ jederzeit.
@@ -85,7 +85,7 @@
   .uhr.knapp .zahl { color: #e0457b; animation: pochen .5s infinite alternate; }
   @keyframes pochen { to { scale: 1.1; } }
   .mund { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border-radius: 50% 50% 46% 46% / 30% 30% 40% 40%; background: #ffd9e3; border: 4px solid #f4a3b8; }
-  .zone { --f: 0; position: relative; overflow: hidden; border-radius: 14px; background: #fff; padding: 12px 6px; text-align: center; font-weight: 800; font-size: 1rem; color: var(--leise); }
+  .zone { --f: 0; position: relative; overflow: hidden; border-radius: 14px; background: #fff; padding: 22px 6px; text-align: center; font-weight: 800; font-size: 1rem; color: var(--leise); }
   .zone::before { content: ""; position: absolute; inset: 0; width: calc(var(--f) * 100%); background: var(--mint); z-index: 0; }
   .zone span { position: relative; z-index: 1; }
   .zone .zahn { display: block; font-size: 1.6rem; }
@@ -253,11 +253,11 @@ const TEXTE = {
     hinweis: '👇 Such dir aus: Putz-Timer oder Spiel!', los: '▶ Los geht’s!',
     bild1: 'Kiki und Biskoti putzen Zähne am Waschbecken', bild2: 'Mick, Kiki und Biskoti putzen zusammen Zähne',
     timerTitel: '🪥 Putz-Timer', timerText: '2 Minuten putzen mit Kiki und Biskoti. Der beschlagene Spiegel wird immer klarer. Biskoti sagt dir, wo du putzt!',
-    spielTitel: '👾 Zuckermonster-Jagd', spielText: 'Mit Mick, Kiki und Biskoti: Tipp die Zuckermonster weg, bevor sie an die Zähne kommen!',
+    spielTitel: '👾 Zuckermonster-Jagd', spielText: 'Mit Mick, Kiki und Biskoti: Wisch die Zuckermonster weg, bevor sie an die Zähne kommen!',
     stufe: '⭐ Tempo fürs Spiel:', vorleseAn: '🗣️ Vorlesen an', vorleseAus: '🤐 Vorlesen aus', stimmeFehlt: '🗣️ Auf diesem Gerät gibt es noch keine deutsche Vorlese-Stimme. So holst du sie in Windows dazu: Einstellungen → Zeit und Sprache → Sprache → Stimmen hinzufügen → Deutsch. Auf dem Handy ist sie meistens schon da.', tonAn: '🔊 Ton an', tonAus: '🔇 Ton aus', musikAn: '🎵 Musik an', musikAus: '🎵 Musik aus',
     beenden: '✖ Beenden', pause: '⏸ Pause', weiter: '▶ Weiter', nochmal: '🔁 Nochmal', zurAuswahl: '🏠 Startseite',
     sterne: (n) => `⭐ Gesammelte Putz-Sterne: ${n}`,
-    zonen: ['Oben links', 'Oben rechts', 'Unten links', 'Unten rechts'],
+    zonen: ['Linke Seite', 'Rechte Seite'],
     zeit: '⏱️ Zeit', punkte: '⭐ Punkte', erwischt: '🦠 Weggeputzt',
     anleitung: 'Wisch mit der Maus oder dem Finger über 🦠, wie mit einer Zahnbürste. 👾 musst du 2-mal wegwischen. Den Lolli 🍭 nicht berühren! Die goldene Zahnbürste 🪥 putzt alle weg.',
     combo: (n) => `Combo ×${n}!`,
@@ -267,15 +267,15 @@ const TEXTE = {
     hilfeStart: ['🪥 Putz-Timer: Drück auf „Los geht’s“ und putz 2 Minuten lang. Der Spiegel wird dabei immer klarer.',
       '👾 Zuckermonster-Jagd: Wisch die Monster mit der Maus oder dem Finger schnell weg. Unten kannst du das Tempo aussuchen.',
       '🗣️ Vorlesen und 🔊 Ton machst du oben an oder aus. Die Sprache wählst du mit DE, EN oder ΕΛ.'],
-    hilfeTimer: ['🦷 Biskoti sagt dir, wo du putzt: oben links, oben rechts, unten links, unten rechts. Jede Ecke 30 Sekunden.',
+    hilfeTimer: ['🦷 Biskoti sagt dir, wo du putzt: erst die linke Seite, dann die rechte Seite. Jede Seite 1 Minute.',
       '🌀 Putz in kleinen Kreisen, außen und innen.', '⏸ Mit „Pause“ hältst du die Uhr an.', '✖ Mit „Beenden“ kommst du jederzeit zurück.'],
     hilfeSpiel: ['🦠 Wisch mit der Maus oder dem Finger über die Zuckermonster, wie mit einer Zahnbürste. Antippen geht auch.', '👾 Das lila Monster musst du 2-mal wegwischen. Es gibt 3 Punkte.',
       '🍭 Den Lolli nicht berühren, das kostet 2 Punkte!', '⏳ Wartest du zu lange, hauen die Monster ab.', '🪥 Die goldene Zahnbürste putzt alle Monster auf einmal weg.',
       '⚡ Wischst du ganz schnell mehrere weg, gibt es eine Combo und Extrapunkte.', '✖ Mit „Beenden“ kommst du jederzeit zurück.'],
     tS: {
-      start: ['kiki', 'Los geht’s! Wir fangen oben links an.'],
-      zone: [null, ['biskoti', 'Jetzt oben rechts!'], ['biskoti', 'Und jetzt unten links!'], ['biskoti', 'Zum Schluss unten rechts!']],
-      tipps: [['kiki', 'Kleine Kreise, wie ein Karussell!'], ['biskoti', 'Die Zähne ganz hinten nicht vergessen!'], ['kiki', 'Auch innen putzen, da wo die Zunge ist!'], ['biskoti', 'Piep piep, das glänzt schon!']],
+      start: ['kiki', 'Los geht’s! Wir fangen auf der linken Seite an.'],
+      zone: [null, ['biskoti', 'Jetzt putzt du auf der rechten Seite!']],
+      tipps: [['kiki', 'Kleine Kreise, wie ein Karussell!'], ['biskoti', 'Die Zähne ganz hinten nicht vergessen!'], ['kiki', 'Auch innen putzen, da wo die Zunge ist!'], ['biskoti', 'Piep piep, das glänzt schon!'], ['kiki', 'Oben und unten putzen!']],
       zehn: ['biskoti', 'Noch 10 Sekunden, Endspurt!'], ende: ['kiki', 'Blitzblank! Jetzt ausspucken. Super gemacht!'],
     },
     sS: {
@@ -289,11 +289,11 @@ const TEXTE = {
     hinweis: '👇 Pick one: brushing timer or game!', los: '▶ Let’s go!',
     bild1: 'Kiki and Biskoti brushing their teeth at the sink', bild2: 'Mick, Kiki and Biskoti brushing their teeth together',
     timerTitel: '🪥 Brushing Timer', timerText: 'Brush for 2 minutes with Kiki and Biskoti. The steamy mirror gets clearer and clearer. Biskoti tells you where to brush!',
-    spielTitel: '👾 Sugar Monster Hunt', spielText: 'With Mick, Kiki and Biskoti: tap the sugar monsters away before they reach the teeth!',
+    spielTitel: '👾 Sugar Monster Hunt', spielText: 'With Mick, Kiki and Biskoti: wipe the sugar monsters away before they reach the teeth!',
     stufe: '⭐ Game speed:', vorleseAn: '🗣️ Read aloud on', vorleseAus: '🤐 Read aloud off', stimmeFehlt: '🗣️ This device has no English reading voice yet. To add it on Windows: Settings → Time & language → Speech → Add voices → English. Phones usually have it already.', tonAn: '🔊 Sound on', tonAus: '🔇 Sound off', musikAn: '🎵 Music on', musikAus: '🎵 Music off',
     beenden: '✖ Stop', pause: '⏸ Pause', weiter: '▶ Go on', nochmal: '🔁 Again', zurAuswahl: '🏠 Home',
     sterne: (n) => `⭐ Brushing stars collected: ${n}`,
-    zonen: ['Top left', 'Top right', 'Bottom left', 'Bottom right'],
+    zonen: ['Left side', 'Right side'],
     zeit: '⏱️ Time', punkte: '⭐ Points', erwischt: '🦠 Brushed away',
     anleitung: 'Wipe over 🦠 with the mouse or your finger, like a toothbrush. 👾 needs 2 wipes. Don’t touch the lolly 🍭! The golden toothbrush 🪥 brushes them all away.',
     combo: (n) => `Combo ×${n}!`,
@@ -303,15 +303,15 @@ const TEXTE = {
     hilfeStart: ['🪥 Brushing timer: press “Let’s go” and brush for 2 minutes. The mirror gets clearer while you brush.',
       '👾 Sugar monster hunt: wipe the monsters away quickly with the mouse or your finger. You can pick the speed below.',
       '🗣️ Turn read aloud and 🔊 sound on or off at the top. Choose the language with DE, EN or ΕΛ.'],
-    hilfeTimer: ['🦷 Biskoti tells you where to brush: top left, top right, bottom left, bottom right. 30 seconds for each corner.',
+    hilfeTimer: ['🦷 Biskoti tells you where to brush: first the left side, then the right side. One minute for each side.',
       '🌀 Brush in small circles, outside and inside.', '⏸ “Pause” stops the clock.', '✖ “Stop” takes you back at any time.'],
     hilfeSpiel: ['🦠 Wipe over the sugar monsters with the mouse or your finger, like a toothbrush. Tapping works too.', '👾 You have to wipe the purple monster away twice. It gives 3 points.',
       '🍭 Don’t touch the lolly, it costs 2 points!', '⏳ If you wait too long, the monsters run away.', '🪥 The golden toothbrush brushes away all monsters at once.',
       '⚡ Wipe away several very fast for a combo and extra points.', '✖ “Stop” takes you back at any time.'],
     tS: {
-      start: ['kiki', 'Let’s go! We start at the top left.'],
-      zone: [null, ['biskoti', 'Now the top right!'], ['biskoti', 'And now the bottom left!'], ['biskoti', 'Last one, the bottom right!']],
-      tipps: [['kiki', 'Small circles, like a merry-go-round!'], ['biskoti', 'Don’t forget the teeth at the very back!'], ['kiki', 'Brush the inside too, where your tongue is!'], ['biskoti', 'Beep beep, they are shining already!']],
+      start: ['kiki', 'Let’s go! We start on the left side.'],
+      zone: [null, ['biskoti', 'Now brush the right side!']],
+      tipps: [['kiki', 'Small circles, like a merry-go-round!'], ['biskoti', 'Don’t forget the teeth at the very back!'], ['kiki', 'Brush the inside too, where your tongue is!'], ['biskoti', 'Beep beep, they are shining already!'], ['kiki', 'Brush the top and the bottom!']],
       zehn: ['biskoti', '10 more seconds, final sprint!'], ende: ['kiki', 'Sparkly clean! Now spit it out. Great job!'],
     },
     sS: {
@@ -325,11 +325,11 @@ const TEXTE = {
     hinweis: '👇 Διάλεξε: χρονόμετρο ή παιχνίδι!', los: '▶ Ξεκινάμε!',
     bild1: 'Η Kiki και ο Biskoti βουρτσίζουν τα δόντια τους στον νιπτήρα', bild2: 'Ο Mick, η Kiki και ο Biskoti βουρτσίζουν μαζί τα δόντια τους',
     timerTitel: '🪥 Χρονόμετρο βουρτσίσματος', timerText: 'Βούρτσισε 2 λεπτά με την Kiki και τον Biskoti. Ο θολός καθρέφτης γίνεται όλο και πιο καθαρός. Ο Biskoti σου λέει πού να βουρτσίσεις!',
-    spielTitel: '👾 Κυνήγι τερατακιών ζάχαρης', spielText: 'Με τον Mick, την Kiki και τον Biskoti: πάτησε τα τερατάκια ζάχαρης πριν φτάσουν στα δόντια!',
+    spielTitel: '👾 Κυνήγι τερατακιών ζάχαρης', spielText: 'Με τον Mick, την Kiki και τον Biskoti: σκούπισε τα τερατάκια ζάχαρης πριν φτάσουν στα δόντια!',
     stufe: '⭐ Ταχύτητα παιχνιδιού:', vorleseAn: '🗣️ Ανάγνωση ανοιχτή', vorleseAus: '🤐 Ανάγνωση κλειστή', stimmeFehlt: '🗣️ Σε αυτή τη συσκευή δεν υπάρχει ακόμα ελληνική φωνή ανάγνωσης. Στα Windows: Ρυθμίσεις → Ώρα και γλώσσα → Ομιλία → Προσθήκη φωνών → Ελληνικά. Στα κινητά υπάρχει συνήθως ήδη.', tonAn: '🔊 Ήχος ανοιχτός', tonAus: '🔇 Ήχος κλειστός', musikAn: '🎵 Μουσική ανοιχτή', musikAus: '🎵 Μουσική κλειστή',
     beenden: '✖ Τέλος', pause: '⏸ Παύση', weiter: '▶ Συνέχεια', nochmal: '🔁 Ξανά', zurAuswahl: '🏠 Αρχική σελίδα',
     sterne: (n) => `⭐ Αστέρια βουρτσίσματος: ${n}`,
-    zonen: ['Πάνω αριστερά', 'Πάνω δεξιά', 'Κάτω αριστερά', 'Κάτω δεξιά'],
+    zonen: ['Αριστερή πλευρά', 'Δεξιά πλευρά'],
     zeit: '⏱️ Χρόνος', punkte: '⭐ Πόντοι', erwischt: '🦠 Καθαρίστηκαν',
     anleitung: 'Σκούπισε το 🦠 με το ποντίκι ή με το δάχτυλο, σαν οδοντόβουρτσα. Το 👾 θέλει 2 σκουπίσματα. Μην αγγίζεις το γλειφιτζούρι 🍭! Η χρυσή οδοντόβουρτσα 🪥 τα καθαρίζει όλα.',
     combo: (n) => `Κόμπο ×${n}!`,
@@ -339,15 +339,15 @@ const TEXTE = {
     hilfeStart: ['🪥 Χρονόμετρο: Πάτησε «Ξεκινάμε!» και βούρτσισε 2 λεπτά. Ο καθρέφτης καθαρίζει όσο βουρτσίζεις.',
       '👾 Κυνήγι τερατακιών: Σκούπισε γρήγορα τα τερατάκια με το ποντίκι ή με το δάχτυλο. Κάτω διαλέγεις την ταχύτητα.',
       '🗣️ Την ανάγνωση και τον 🔊 ήχο τα ανοίγεις ή τα κλείνεις επάνω. Τη γλώσσα τη διαλέγεις με DE, EN ή ΕΛ.'],
-    hilfeTimer: ['🦷 Ο Biskoti σου λέει πού να βουρτσίσεις: πάνω αριστερά, πάνω δεξιά, κάτω αριστερά, κάτω δεξιά. 30 δευτερόλεπτα για κάθε γωνία.',
+    hilfeTimer: ['🦷 Ο Biskoti σου λέει πού να βουρτσίσεις: πρώτα την αριστερή πλευρά, μετά τη δεξιά. Ένα λεπτό για κάθε πλευρά.',
       '🌀 Βούρτσισε με μικρούς κύκλους, απ’ έξω και από μέσα.', '⏸ Με την «Παύση» σταματάει το ρολόι.', '✖ Με το «Τέλος» γυρίζεις πίσω όποτε θέλεις.'],
     hilfeSpiel: ['🦠 Σκούπισε τα τερατάκια ζάχαρης με το ποντίκι ή με το δάχτυλο, σαν οδοντόβουρτσα. Μπορείς και να τα πατήσεις.', '👾 Το μωβ τερατάκι πρέπει να το σκουπίσεις 2 φορές. Δίνει 3 πόντους.',
       '🍭 Μην αγγίζεις το γλειφιτζούρι, κοστίζει 2 πόντους!', '⏳ Αν περιμένεις πολύ, τα τερατάκια το σκάνε.', '🪥 Η χρυσή οδοντόβουρτσα καθαρίζει όλα τα τερατάκια μαζί.',
       '⚡ Αν σκουπίζεις πολλά πολύ γρήγορα, κάνεις κόμπο και παίρνεις έξτρα πόντους.', '✖ Με το «Τέλος» γυρίζεις πίσω όποτε θέλεις.'],
     tS: {
-      start: ['kiki', 'Ξεκινάμε! Πρώτα πάνω αριστερά.'],
-      zone: [null, ['biskoti', 'Τώρα πάνω δεξιά!'], ['biskoti', 'Και τώρα κάτω αριστερά!'], ['biskoti', 'Στο τέλος κάτω δεξιά!']],
-      tipps: [['kiki', 'Μικρούς κύκλους, σαν καρουζέλ!'], ['biskoti', 'Μην ξεχάσεις τα δόντια πίσω πίσω!'], ['kiki', 'Βούρτσισε και από μέσα, εκεί που είναι η γλώσσα!'], ['biskoti', 'Μπιπ μπιπ, ήδη λάμπουν!']],
+      start: ['kiki', 'Ξεκινάμε! Πρώτα η αριστερή πλευρά.'],
+      zone: [null, ['biskoti', 'Τώρα βούρτσισε τη δεξιά πλευρά!']],
+      tipps: [['kiki', 'Μικρούς κύκλους, σαν καρουζέλ!'], ['biskoti', 'Μην ξεχάσεις τα δόντια πίσω πίσω!'], ['kiki', 'Βούρτσισε και από μέσα, εκεί που είναι η γλώσσα!'], ['biskoti', 'Μπιπ μπιπ, ήδη λάμπουν!'], ['kiki', 'Βούρτσισε πάνω και κάτω!']],
       zehn: ['biskoti', 'Άλλα 10 δευτερόλεπτα, πάμε δυνατά!'], ende: ['kiki', 'Αστράφτουν! Τώρα φτύσε. Μπράβο σου!'],
     },
     sS: {
@@ -360,6 +360,7 @@ const TEXTE = {
 
 /* ---------- 2. Zahlen ---------- */
 const PUTZZEIT = 120000;    // 2 Minuten
+const SEITENZEIT = 60000;   // 1 Minute links, 1 Minute rechts
 const SPIELZEIT = 45000;    // eine Runde Zuckermonster-Jagd
 // leben = so lange bleibt ein Monster (ms), takt = so oft kommt ein neues (ms)
 const STUFEN = [
@@ -523,9 +524,9 @@ function konfetti() {
 let tVergangen = 0, tGesagt = new Set(), nctx, loecher = 0, reihenfolge = [], zelleW = 0, zelleH = 0, schaumUhr = 0, letzteSekunde = 0;
 
 function mundZeigen() {
-  const zone = modus === 'timer' ? Math.min(3, Math.floor(tVergangen / 30000)) : -1;
+  const zone = modus === 'timer' ? Math.min(1, Math.floor(tVergangen / SEITENZEIT)) : -1;
   $('mund').innerHTML = T().zonen.map((name, i) => {
-    const f = modus !== 'timer' ? 0 : i < zone ? 1 : i > zone ? 0 : (tVergangen - i * 30000) / 30000;
+    const f = modus !== 'timer' ? 0 : i < zone ? 1 : i > zone ? 0 : (tVergangen - i * SEITENZEIT) / SEITENZEIT;
     const klasse = i === zone && laeuft ? 'aktiv' : (f >= 1 || (modus === 'timer' && !laeuft && tVergangen >= PUTZZEIT)) ? 'fertig' : '';
     return `<div class="zone ${klasse}" style="--f:${Math.min(1, f).toFixed(3)}"><span class="zahn">${klasse === 'fertig' ? '✅' : '🦷'}</span><span>${name}</span></div>`;
   }).join('');
@@ -601,10 +602,10 @@ function timerSchritt(dt) {
   if (nctx) nebelWischen();
   schaumUhr -= dt;
   if (schaumUhr <= 0) { schaumblase(); schaumUhr = zufall(250, 450); }
-  for (let z = 1; z < 4; z++) einmal('zone' + z, z * 30000, () => { klang('gong'); sagen(T().tS.zone[z], 3500); });
-  for (let z = 0; z < 4; z++) {
-    einmal('tippA' + z, z * 30000 + 12000, () => sagen(T().tS.tipps[(z * 2) % 4], 3200));
-    einmal('tippB' + z, z * 30000 + 21000, () => sagen(T().tS.tipps[(z * 2 + 1) % 4], 3200));
+  einmal('seite1', SEITENZEIT, () => { klang('gong'); sagen(T().tS.zone[1], 4000); });
+  // Tipps zwischendurch: in jeder Seite nach 15, 30 und 45 Sekunden
+  for (let z = 0; z < 2; z++) for (let k = 0; k < 3; k++) {
+    einmal(`tipp${z}${k}`, z * SEITENZEIT + (k + 1) * 15000, () => sagen(T().tS.tipps[(z * 3 + k) % T().tS.tipps.length], 3200));
   }
   einmal('zehn', PUTZZEIT - 10000, () => sagen(T().tS.zehn, 3200));
   const rest = Math.ceil((PUTZZEIT - tVergangen) / 1000);
