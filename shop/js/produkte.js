@@ -155,7 +155,7 @@ const PRODUKTE = [
     id: 'spielbretter', kat: 'printables', icon: '🎲', kopf: 'joti',
     name: 'Spielbretter zum Ausdrucken',
     preis: 2.90,
-    text: 'Drei Spiele auf Papier: „Die große Lolli-Reise“ mit Schokoladenweg und kleiner Geschichte (A3 oder zweimal A4), Würfel Ärger und Tic Tac Toe. Mit Figuren und Würfel zum Basteln. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    text: 'Drei Spiele auf Papier: „Die große Lolli-Reise“ mit Schokoladenweg und kleiner Geschichte (A3 oder zweimal A4), Würfel Ärger und Tic Tac Toe. Mit Kegelfiguren zum Rollen, Figuren zum Aufstellen und Würfel zum Basteln. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-spielbretter.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/spielbretter)
   },
   {
