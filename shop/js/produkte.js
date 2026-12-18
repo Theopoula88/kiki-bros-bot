@@ -59,6 +59,13 @@ const PRODUKTE = [
     vorschau: '../solitaer-savas/',
   },
   {
+    id: 'profi-puzzle', kat: 'spiele', icon: '🧩', kopf: 'kiki-dutt',
+    name: 'Kikis Profi Puzzle',
+    preis: 3.90,
+    text: '6 Familienbilder zum Puzzeln mit 36, 64 oder 100 Teilen. Teile tauschen oder vom Rand ins Feld ziehen, mit Hilfe-Knöpfen. Auf Handy, Tablet und Laptop.',
+    vorschau: '../profi-puzzle/',
+  },
+  {
     id: 'tic-tac-toe', kat: 'spiele', icon: '⭕', kopf: 'mick-2',
     name: 'Tic-Tac-Toe mit Figuren',
     preis: 1.90,

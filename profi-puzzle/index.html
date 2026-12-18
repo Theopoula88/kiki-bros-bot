@@ -92,6 +92,11 @@
   .stueck.eingerastet::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
     font-size: calc(var(--sh) * .55); font-weight: 900; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.5);
     background: rgba(47,191,113,.45); box-shadow: inset 0 0 0 4px #2fbf71; animation: einrasten 1.6s ease forwards; }
+  /* Auch beim Tauschen: grüner Haken, wenn ein Teil an die richtige Stelle kommt */
+  .teil.eingerastet { container-type: size; }
+  .teil.eingerastet::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 55cqh; font-weight: 900; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.5);
+    background: rgba(47,191,113,.45); box-shadow: inset 0 0 0 4px #2fbf71; animation: einrasten 1.6s ease forwards; }
   @keyframes einrasten { 0% { opacity: 0; transform: scale(1.25); } 20% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
   .stueck.fliegt { position: fixed; z-index: 50; pointer-events: none; box-shadow: 0 8px 22px rgba(0,0,0,.35); transform: scale(1.06); }
 
@@ -253,6 +258,7 @@ let bildNr = 0, stufe = 0;
 let lage = [], ablage = [], gewaehlt = null;   // gewaehlt: {wo:'platz'|'ablage', nr}
 let zuege = 0, hilfen = 0, start = 0, uhr = null, fertig = false, ar = 1;
 let eingerastet = -1;   // Platz, auf dem gerade ein Teil richtig eingerastet ist (für das grüne Häkchen)
+let eingerastetTausch = [];   // beim Tauschen: Plätze, auf denen gerade ein Teil richtig gelandet ist
 const modus = () => spielart;
 const n = () => STUFEN[stufe].n;
 const bildUrl = () => `bilder/${bildNr + 1}.jpg`;
@@ -319,7 +325,7 @@ function zeichnen() {
 function zeichnenTauschen() {
   $('spielfeld').innerHTML = `<div class="rahmen" style="--ar:${ar}">
     <div class="brett" role="grid" style="grid-template-columns:repeat(${n()},1fr);aspect-ratio:${ar}">
-    ${lage.map((teil, platz) => `<button type="button" class="teil${istGewaehlt('platz', platz) ? ' gewaehlt' : ''}" data-platz="${platz}" role="gridcell"
+    ${lage.map((teil, platz) => `<button type="button" class="teil${istGewaehlt('platz', platz) ? ' gewaehlt' : ''}${eingerastetTausch.includes(platz) ? ' eingerastet' : ''}" data-platz="${platz}" role="gridcell"
       aria-label="${T().teil(platz + 1, teil === platz)}" aria-pressed="${istGewaehlt('platz', platz)}" style="${hintergrund(teil)}"></button>`).join('')}
     </div>${vorlageHtml()}</div>`;
 }
@@ -395,8 +401,9 @@ function bewegen(von, nach, zaehlen = true) {
   if (zaehlen) zuege++;
   gewaehlt = null;
   eingerastet = modus() === 'ziehen' && nach.wo === 'platz' && teil === nach.nr ? nach.nr : -1;
+  eingerastetTausch = modus() === 'tauschen' ? [nach.nr, von.nr].filter((p) => lage[p] === p) : [];
   zeichnen();
-  eingerastet = -1;
+  eingerastet = -1; eingerastetTausch = [];
   pruefen();
 }
 
