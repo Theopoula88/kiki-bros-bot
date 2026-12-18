@@ -56,7 +56,13 @@
   .leiste { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
   .leiste .wert { background: #fff; border-radius: 14px; padding: 6px 12px; box-shadow: 0 2px 8px rgba(112,73,184,.1); font-weight: 600; }
   .leiste .wert b { color: var(--lila); font-size: 1.15rem; margin-left: 4px; }
-  .zurueck { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 7px 13px; font-weight: 700; }
+  .zurueck { border: 0; background: var(--lila); color: #fff; border-radius: 999px; padding: 9px 16px; font-weight: 800; box-shadow: 0 3px 0 #4e2f8a; }
+  .zurueck:hover { background: #5d3aa0; }
+  .karte { position: relative; }
+  .karte.weiter { border-color: #f5c842; animation: winken 1.2s ease-in-out infinite alternate; }
+  .karte.weiter::after { content: attr(data-weiter); position: absolute; top: -12px; right: 14px; background: #f5c842; color: #5a4300; font-weight: 800; border-radius: 999px; padding: 5px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  @keyframes winken { to { box-shadow: 0 0 0 6px rgba(245,200,66,.45), 0 4px 18px rgba(112,73,184,.12); } }
+  @media (prefers-reduced-motion: reduce) { .karte.weiter { animation: none; } }
   .hilfeknopf { border: 0; border-radius: 999px; padding: 9px 15px; font-weight: 700; background: var(--gelb); color: #5a4300; margin-left: auto; }
   .hilfeknopf:disabled { opacity: .5; cursor: default; }
   .anleitung { color: var(--leise); margin-bottom: 8px; }
@@ -65,6 +71,7 @@
     border: 4px solid var(--lila); background: #fdf6e3 center / cover no-repeat; user-select: none; -webkit-user-select: none; }
   .feld::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.72); pointer-events: none; }
   .feld.eier { touch-action: none; cursor: none; }
+  .feld.sortieren { touch-action: none; overscroll-behavior: contain; }   /* am Handy: Spielfeld steht fest, die Seite rutscht beim Ziehen nicht mit */
   .feld.chaos::before { background: rgba(255,255,255,.84); }   /* ruhiger Hintergrund, damit man die Hühner gut sieht */
   .feld .ding { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
   .feld .ding.gold { filter: sepia(1) saturate(6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 6px #ffd23f); }
@@ -218,6 +225,7 @@
   <section id="spielseite" hidden>
     <div class="leiste">
       <button type="button" class="zurueck" id="zurueck" data-t="zurueck"></button>
+      <div class="wert"><span data-t="stufe"></span> <b id="stufeAnzeige"></b></div>
       <div class="wert"><span data-t="punkte"></span><b id="punkte">0</b></div>
       <div class="wert"><span data-t="zeit"></span><b id="zeit">0</b></div>
       <div class="wert" id="drittesWert"><span id="drittesName"></span><b id="drittes"></b></div>
@@ -237,6 +245,8 @@
     <div class="koepfe" aria-hidden="true"><img src="bilder/kiki.jpg" alt=""><img src="bilder/joti.jpg" alt=""><img src="bilder/mick.jpg" alt=""><img src="bilder/biskoti.jpg" alt=""></div>
     <h2 id="endeTitel"></h2>
     <p id="endeText"></p>
+    <button type="button" id="naechstesLevel"></button>
+    <button type="button" id="weiterZu"></button>
     <button type="button" id="nochmal" data-t="nochmal"></button>
     <button type="button" class="zart" id="auswahl" data-t="auswahl"></button>
   </div>
@@ -271,11 +281,13 @@ const TEXTE = {
     stufe: '⭐ Stufe:', vorleseAn: '🗣️ Vorlesen an', vorleseAus: '🤐 Vorlesen aus', los: '▶ Spielen', hinweis: '👇 Tippe auf „Spielen“, dann geht es los!', tonAn: '🔊 Ton an', tonAus: '🔇 Ton aus',
     eierTitel: 'Eier-Alarm', eierText: 'Fang mit Kikis Korb die Eier und Küken. Goldene Eier geben viele Punkte. Aber Vorsicht vor dem Gummistiefel!',
     chaosTitel: 'Hühnerchaos', chaosText: 'Die Hühner sind ausgebüxt! Tippe sie an, dann flattern sie zurück in den Stall. Der Hahn ist richtig frech. Biskoti hilft beim Scheuchen!',
-    zurueck: '← Zurück', punkte: 'Punkte', zeit: 'Zeit', herzen: 'Herzen', imStall: 'Im Stall', stall: 'Stall',
+    zurueck: '🏠 Zur Startseite', punkte: 'Punkte', zeit: 'Zeit', herzen: 'Herzen', imStall: 'Im Stall', stall: 'Stall',
     hilfe: (n) => `🎧 Biskoti hilft (${n})`,
     eierAnleitung: 'Bewege Kiki mit dem Finger, der Maus oder den Pfeiltasten. Ei 1 Punkt, Küken 2, Huhn 3, goldenes Ei 5. Der Gummistiefel kostet ein Herz.',
     chaosAnleitung: 'Tippe die Hühner an, dann fliegen sie in den Stall. Den Hahn musst du zweimal antippen. Eier liegen lassen? Nein, schnell einsammeln!',
-    nochmal: 'Nochmal spielen', auswahl: 'Anderes Spiel',
+    nochmal: '🔄 Nochmal spielen', auswahl: '🏠 Zur Startseite', naechstesLevel: (s) => `⭐ Nächstes Level: ${s}`, naechstes: '⭐ Als Nächstes',
+    weiterZu: (n) => `▶ Weiter zu ${n}`, alleLevel: (n) => `Du hast alle 3 Level geschafft! Gleich geht es weiter mit ${n}.`,
+    alleFertig: 'Du hast alle 3 Level geschafft! Du bist ein echter Hühnerprofi! 🏆',
     eierEnde: (p, best) => `Du hast ${p} ${p === 1 ? 'Punkt' : 'Punkte'} gesammelt.${best ? ' Das ist dein neuer Rekord! 🏆' : ''}`,
     chaosGewonnen: (p, best) => `Alle Hühner sind wieder im Stall. Du hast ${p} ${p === 1 ? 'Punkt' : 'Punkte'}.${best ? ' Neuer Rekord! 🏆' : ''}`,
     chaosZeitUm: (d, g) => `Die Zeit ist um. ${d} von ${g} Tieren sind im Stall. Probier es gleich nochmal!`,
@@ -299,11 +311,13 @@ const TEXTE = {
     stufe: '⭐ Level:', vorleseAn: '🗣️ Read aloud on', vorleseAus: '🤐 Read aloud off', los: '▶ Play', hinweis: '👇 Tap "Play" to start!', tonAn: '🔊 Sound on', tonAus: '🔇 Sound off',
     eierTitel: 'Egg Alarm', eierText: "Catch the eggs and chicks with Kiki's basket. Golden eggs give lots of points. But watch out for the rubber boot!",
     chaosTitel: 'Chicken Chaos', chaosText: 'The chickens have escaped! Tap them and they flutter back into the coop. The rooster is really cheeky. Biskoti helps shoo them!',
-    zurueck: '← Back', punkte: 'Points', zeit: 'Time', herzen: 'Hearts', imStall: 'In the coop', stall: 'Coop',
+    zurueck: '🏠 Back to start', punkte: 'Points', zeit: 'Time', herzen: 'Hearts', imStall: 'In the coop', stall: 'Coop',
     hilfe: (n) => `🎧 Biskoti helps (${n})`,
     eierAnleitung: 'Move Kiki with your finger, the mouse or the arrow keys. Egg 1 point, chick 2, chicken 3, golden egg 5. The rubber boot costs a heart.',
     chaosAnleitung: 'Tap the chickens and they fly into the coop. The rooster needs two taps. Eggs on the ground? Collect them quickly!',
-    nochmal: 'Play again', auswahl: 'Other game',
+    nochmal: '🔄 Play again', auswahl: '🏠 Back to start', naechstesLevel: (s) => `⭐ Next level: ${s}`, naechstes: '⭐ Up next',
+    weiterZu: (n) => `▶ On to ${n}`, alleLevel: (n) => `You finished all 3 levels! Next up: ${n}.`,
+    alleFertig: 'You finished all 3 levels! You are a real chicken pro! 🏆',
     eierEnde: (p, best) => `You collected ${p} point${p === 1 ? '' : 's'}.${best ? ' That is your new record! 🏆' : ''}`,
     chaosGewonnen: (p, best) => `All the chickens are back in the coop. You have ${p} point${p === 1 ? '' : 's'}.${best ? ' New record! 🏆' : ''}`,
     chaosZeitUm: (d, g) => `Time is up. ${d} of ${g} animals are in the coop. Try again right away!`,
@@ -327,11 +341,13 @@ const TEXTE = {
     stufe: '⭐ Επίπεδο:', vorleseAn: '🗣️ Ανάγνωση ανοιχτή', vorleseAus: '🤐 Ανάγνωση κλειστή', los: '▶ Παίξε', hinweis: '👇 Πάτησε «Παίξε» για να ξεκινήσεις!', tonAn: '🔊 Ήχος ανοιχτός', tonAus: '🔇 Ήχος κλειστός',
     eierTitel: 'Συναγερμός αυγών', eierText: 'Πιάσε τα αυγά και τα κοτοπουλάκια με το καλάθι της Kiki. Τα χρυσά αυγά δίνουν πολλούς πόντους. Πρόσεχε όμως τη γαλότσα!',
     chaosTitel: 'Χάος με τις κότες', chaosText: 'Οι κότες το έσκασαν! Πάτησέ τες και πετάνε πίσω στο κοτέτσι. Ο κόκορας είναι πολύ πονηρός. Ο Biskoti βοηθά να τις κυνηγήσει!',
-    zurueck: '← Πίσω', punkte: 'Πόντοι', zeit: 'Χρόνος', herzen: 'Καρδιές', imStall: 'Στο κοτέτσι', stall: 'Κοτέτσι',
+    zurueck: '🏠 Στην αρχή', punkte: 'Πόντοι', zeit: 'Χρόνος', herzen: 'Καρδιές', imStall: 'Στο κοτέτσι', stall: 'Κοτέτσι',
     hilfe: (n) => `🎧 Ο Biskoti βοηθά (${n})`,
     eierAnleitung: 'Κούνησε την Kiki με το δάχτυλο, το ποντίκι ή τα βελάκια. Αυγό 1 πόντος, κοτοπουλάκι 2, κότα 3, χρυσό αυγό 5. Η γαλότσα σου παίρνει μια καρδιά.',
     chaosAnleitung: 'Πάτησε τις κότες και πετάνε στο κοτέτσι. Τον κόκορα πρέπει να τον πατήσεις δύο φορές. Αυγά στο χώμα; Μάζεψέ τα γρήγορα!',
-    nochmal: 'Παίξε ξανά', auswahl: 'Άλλο παιχνίδι',
+    nochmal: '🔄 Παίξε ξανά', auswahl: '🏠 Στην αρχή', naechstesLevel: (s) => `⭐ Επόμενο επίπεδο: ${s}`, naechstes: '⭐ Επόμενο',
+    weiterZu: (n) => `▶ Συνέχεια: ${n}`, alleLevel: (n) => `Τα κατάφερες και στα 3 επίπεδα! Σε λίγο συνεχίζουμε με: ${n}.`,
+    alleFertig: 'Τα κατάφερες και στα 3 επίπεδα! Είσαι πραγματικός πρωταθλητής με τις κότες! 🏆',
     eierEnde: (p, best) => `Μάζεψες ${p} ${p === 1 ? 'πόντο' : 'πόντους'}.${best ? ' Αυτό είναι το νέο σου ρεκόρ! 🏆' : ''}`,
     chaosGewonnen: (p, best) => `Όλες οι κότες γύρισαν στο κοτέτσι. Έχεις ${p} ${p === 1 ? 'πόντο' : 'πόντους'}.${best ? ' Νέο ρεκόρ! 🏆' : ''}`,
     chaosZeitUm: (d, g) => `Ο χρόνος τελείωσε. ${d} από ${g} ζώα είναι στο κοτέτσι. Δοκίμασε ξανά!`,
@@ -365,6 +381,8 @@ function texteSetzen() {
   document.querySelectorAll('[data-t]').forEach((e) => { const w = T()[e.dataset.t]; if (typeof w === 'string') e.textContent = w; });
   document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
   $('stufen').innerHTML = STUFEN.map((s, i) => `<button type="button" class="pille" data-stufe="${i}" aria-pressed="${i === stufe}">${s[sprache]}</button>`).join('');
+  $('stufeAnzeige').textContent = STUFEN[stufe][sprache];
+  document.querySelectorAll('.karte').forEach((k) => { k.dataset.weiter = T().naechstes; });
   $('tonKnopf').textContent = ton ? T().tonAn : T().tonAus;
   $('tonKnopf').setAttribute('aria-pressed', ton);
   $('vorleseKnopf').textContent = vorlesen ? T().vorleseAn : T().vorleseAus;
@@ -453,6 +471,8 @@ function feldMessen() { W = $('feld').clientWidth; H = $('feld').clientHeight; }
 
 function spielStarten(welches) {
   spiel = welches;
+  clearTimeout(autoWeiter);
+  document.querySelectorAll('.karte.weiter').forEach((k) => k.classList.remove('weiter'));
   $('start').hidden = true; $('spielseite').hidden = false;
   $('ende').classList.remove('an');
   const feld = $('feld');
@@ -466,7 +486,9 @@ function spielStarten(welches) {
   laeuft = true; letzte = performance.now();
   cancelAnimationFrame(raf); raf = requestAnimationFrame(schleife);
   feld.focus({ preventScroll: true });
-  $('spielseite').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  // Beim Sortieren das ganze Feld mit den Körben zeigen (am Handy steht das Feld fest und lässt sich nicht verschieben)
+  if (welches === 'sortieren') feld.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  else $('spielseite').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 function schleife(t) {
@@ -495,6 +517,10 @@ function hilfeKnopfZeigen() {
   $('hilfeKnopf').disabled = hilfenRest <= 0;
 }
 
+const REIHENFOLGE = ['eier', 'chaos', 'sortieren'];
+const spielName = (s) => ({ eier: T().eierTitel, chaos: T().chaosTitel, sortieren: T().sortTitel })[s];
+let autoWeiter = 0;
+
 function spielEnde(grund) {
   laeuft = false;
   const key = `kikiHuhnRekord_${spiel}_${stufe}`;
@@ -514,10 +540,25 @@ function spielEnde(grund) {
   } else {
     titel = T().zeitUm; text = T().chaosZeitUm(imStall, gesamt);
   }
+  // Gewonnen? Beim Eier-Alarm zählt: Zeit ist um und noch Herzen übrig.
+  const gewonnen = spiel === 'eier' ? grund !== 'herzen' : grund === 'gewonnen';
+  const letzteStufe = stufe === STUFEN.length - 1;
+  const naechstesSpiel = REIHENFOLGE[REIHENFOLGE.indexOf(spiel) + 1] || null;
+  const allesGeschafft = gewonnen && letzteStufe;
+  if (allesGeschafft) text += ' ' + (naechstesSpiel ? T().alleLevel(spielName(naechstesSpiel)) : T().alleFertig);
   $('endeTitel').textContent = titel; $('endeText').textContent = text;
+  $('naechstesLevel').hidden = !(gewonnen && !letzteStufe);
+  if (gewonnen && !letzteStufe) $('naechstesLevel').textContent = T().naechstesLevel(STUFEN[stufe + 1][sprache]);
+  $('weiterZu').hidden = !(allesGeschafft && naechstesSpiel);
+  if (naechstesSpiel) $('weiterZu').textContent = T().weiterZu(spielName(naechstesSpiel));
+  $('nochmal').hidden = allesGeschafft;
+  $('nochmal').classList.toggle('zart', gewonnen && !letzteStufe);
+  const ersterKnopf = ['naechstesLevel', 'weiterZu', 'nochmal', 'auswahl'].find((id) => !$(id).hidden);
+  // Alle 3 Level geschafft: nach dem Vorlesen automatisch zur Startseite, das nächste Spiel leuchtet
+  if (allesGeschafft) autoWeiter = setTimeout(() => zurAuswahl(naechstesSpiel, true), 9000);
   parade();
   setTimeout(() => { const sauber = (t) => t.replace(/[^\p{L}\p{N}\s.,!?;]/gu, '').trim(); const t1 = sauber(titel); sprechen(`${t1}${/[.!?;]$/.test(t1) ? '' : '.'} ${sauber(text)}`, 'kiki', true); }, 1300);                                     // nach jedem Spiel: Tierparade mit Kikeriki
-  setTimeout(() => { $('ende').classList.add('an'); $('nochmal').focus(); }, 1600);
+  setTimeout(() => { $('ende').classList.add('an'); $(ersterKnopf).focus(); }, 1600);
 }
 
 
@@ -997,17 +1038,23 @@ function eiZurueck(e) {
   e.el.style.left = ''; e.el.style.top = '';
 }
 $('feld').addEventListener('pointerdown', (ev) => {
-  const el = ev.target.closest('.sortei');
-  if (!el || spiel !== 'sortieren' || !laeuft) return;
+  if (spiel !== 'sortieren' || !laeuft || ev.target.closest('.korb3')) return;
+  // Getroffenes Ei, sonst das nächste Ei in Fingernähe (rollende Eier sind am Handy schwer genau zu treffen)
+  let el = ev.target.closest('.sortei');
+  if (!el) {
+    let best = 55;
+    sortEier.forEach((x) => { if (x.gezogen) return; const r = x.el.getBoundingClientRect(); const d = Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2)); if (d < best) { best = d; el = x.el; } });
+  }
+  if (!el) return;
   const e = sortEier.find((x) => x.el === el); if (!e) return;
   ev.preventDefault();
   const r = el.getBoundingClientRect();
-  eiZug = { e, dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId };
+  eiZug = { e, dx: r.width / 2, dy: r.height / 2, id: ev.pointerId };   // das Ei hängt mittig am Finger
   eiZug0 = { x: ev.clientX, y: ev.clientY };
   e.gezogen = true;
   el.classList.add('fliegt3');
   el.style.transform = 'none';
-  el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+  el.style.left = (ev.clientX - eiZug.dx) + 'px'; el.style.top = (ev.clientY - eiZug.dy) + 'px';
 });
 addEventListener('pointermove', (ev) => {
   if (!eiZug || ev.pointerId !== eiZug.id) return;
@@ -1037,6 +1084,8 @@ function eiLoslassen(ev) {
   } else eiZurueck(e);
 }
 addEventListener('pointerup', eiLoslassen);
+// Zusätzliche Sicherheit für ältere Handys: solange ein Ei gezogen wird, darf die Seite nicht scrollen
+addEventListener('touchmove', (ev) => { if (eiZug || (spiel === 'sortieren' && laeuft && ev.target.closest && ev.target.closest('#feld'))) ev.preventDefault(); }, { passive: false });
 addEventListener('pointercancel', () => { if (eiZug) { const { e } = eiZug; eiZug = null; eiZurueck(e); } });
 
 $('feld').addEventListener('pointerdown', (e) => {
@@ -1087,15 +1136,23 @@ $('vorleseKnopf').addEventListener('click', () => {
   texteSetzen(); if (vorlesen) sprechen(T().vorleseAn.replace('🗣️ ', ''), 'kiki', true);
 });
 $('tonKnopf').addEventListener('click', () => { ton = !ton; localStorage.setItem('kikiTon', ton ? 'an' : 'aus'); texteSetzen(); if (ton) klang('piep'); });
-function zurAuswahl() {
-  if (window.speechSynthesis) speechSynthesis.cancel();
+function zurAuswahl(naechstes = null, vorlesenLassen = false) {
+  clearTimeout(autoWeiter);
+  if (window.speechSynthesis && !vorlesenLassen) speechSynthesis.cancel();
   laeuft = false; spiel = null; cancelAnimationFrame(raf);
   $('ende').classList.remove('an');
   $('spielseite').hidden = true; $('start').hidden = false;
+  document.querySelectorAll('.karte').forEach((k) => k.classList.toggle('weiter', k.dataset.spiel === naechstes));
+  if (naechstes) stufe = 0;   // das nächste Spiel fängt wieder bei „Leicht“ an
   texteSetzen();
+  const karte = naechstes && document.querySelector(`.karte[data-spiel="${naechstes}"]`);
+  if (karte) { karte.scrollIntoView({ block: 'center', behavior: 'smooth' }); karte.focus({ preventScroll: true }); }
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-$('zurueck').addEventListener('click', zurAuswahl);
-$('auswahl').addEventListener('click', zurAuswahl);
+$('zurueck').addEventListener('click', () => zurAuswahl());
+$('auswahl').addEventListener('click', () => zurAuswahl());
+$('naechstesLevel').addEventListener('click', () => { stufe++; spielStarten(spiel); });
+$('weiterZu').addEventListener('click', () => zurAuswahl(REIHENFOLGE[REIHENFOLGE.indexOf(spiel) + 1], false));
 $('nochmal').addEventListener('click', () => spielStarten(spiel));
 document.querySelectorAll('[data-sprache]').forEach((b) => b.addEventListener('click', () => {
   sprache = b.dataset.sprache; localStorage.setItem('kikiSprache', sprache); texteSetzen();
