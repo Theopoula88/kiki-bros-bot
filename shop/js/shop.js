@@ -274,7 +274,7 @@ function kategorieZeichnen() {
     const vorschauLink = (p.vorschauJeMotiv && mot.length && p.vorschauJeMotiv[mot[0].id]) || p.vorschau;
     const vorschau = p.vorschau && !gratis ? `<a class="knopf zart klein" data-vorschau href="${vorschauLink}" target="_blank" rel="noopener">${t('ansehen')}</a>` : '';
     return `
-      <article class="produkt" data-produkt="${p.id}">
+      <article class="produkt" id="${p.id}" data-produkt="${p.id}">
         ${p.bald ? `<span class="etikett">${t('etikettBald')}</span>` : ''}${gratis ? `<span class="etikett gratis">${t('etikettGeschenk')}</span>` : ''}
         <div class="bild" aria-hidden="true">${mot.length ? `<img class="kopf" src="${mot[0].bild}" alt="">` : produktBild(p)}</div>
         <h3>${sicher(produktName(p))}</h3>
@@ -298,6 +298,10 @@ function kategorieZeichnen() {
         <strong>${t('leerTitel')}</strong><br>
         ${t('leerText', `<a href="${SHOP.instagram}" target="_blank" rel="noopener">Instagram</a>`)}
       </div>`}`;
+
+  // Kurzer Link mit #artikel (z. B. shop/tante-joanna/): direkt zu dieser Ware springen
+  const sprung = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (sprung) setTimeout(() => window.scrollTo({ top: sprung.getBoundingClientRect().top + window.scrollY - 130 }), 60);
 
   ziel.addEventListener('click', (e) => {
     // Motiv-Knopf angetippt: auswählen und groß zeigen

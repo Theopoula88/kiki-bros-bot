@@ -516,3 +516,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @keyframes wackeln { 30% { transform: scale(1.03); } 60% { transform: scale(.99); } }
 @media (prefers-reduced-motion: reduce) { .werkstatt-ausgabe.neu { animation: none; } }
 .werkstatt-waren { margin-top: 1.3rem; }
+
+/* Kurzer Link (z. B. shop/tante-joanna/): Ware nicht unter der Menüleiste verstecken */
+.produkt { scroll-margin-top: 140px; }
