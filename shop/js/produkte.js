@@ -52,6 +52,13 @@ const PRODUKTE = [
     vorschau: '../solitaer/',
   },
   {
+    id: 'solitaer-savas', kat: 'spiele', icon: '🃏', kopf: 'savas',
+    name: 'Solitär mit Savas und Alfi',
+    preis: 3.90,
+    text: 'Das klassische Kartenspiel mit griechischer Musik. Auf der Rückseite jeder Karte sind Savas und Alfi am Meer.',
+    vorschau: '../solitaer-savas/',
+  },
+  {
     id: 'tic-tac-toe', kat: 'spiele', icon: '⭕', kopf: 'mick-2',
     name: 'Tic-Tac-Toe mit Figuren',
     preis: 1.90,
@@ -362,6 +369,7 @@ const MOTIVE = [
   { id: 'alfi',               name: 'Alfi',              bild: 'bilder/koepfe/alfi.webp' },
   { id: 'percy',              name: 'Percy',             bild: 'bilder/koepfe/percy.webp' },
   { id: 'tea',                name: 'Tea',               bild: 'bilder/koepfe/tea.webp' },
+  { id: 'savas',              name: 'Savas',             bild: 'bilder/koepfe/savas.webp' },
   // Die vier Fassungen des Finanzplaners (finanzplaner-kiki/)
   { id: 'fp-kiki-lila',       name: 'Kiki lila',         bild: 'bilder/koepfe/kiki-flieder.webp' },
   { id: 'fp-kiki-blau',       name: 'Kiki blau',         bild: 'bilder/koepfe/kiki.webp' },
