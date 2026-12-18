@@ -16,7 +16,7 @@ const katBild = (k) => (k.bild ? `<img src="${k.bild}" alt="">` : k.icon);
 function produktBild(p) {
   const kat = KATEGORIEN.find((k) => k.id === p.kat) || {};
   if (p.bild) return `<img src="${p.bild}" alt="">`;
-  if (p.kopfBild) return `<img class="kopf" src="${p.kopfBild}" alt="">`; // eigener runder Kopf (z. B. Luisa)
+  if (p.kopfBild) return `<img class="kopf" src="${p.kopfBild}" alt="">`; // eigener runder Kopf (z. B. Tante Joanna Hampelmann)
   const k = typeof MOTIVE !== 'undefined' && MOTIVE.find((m) => m.id === p.kopf);
   if (k) return `<img class="kopf" src="${k.bild}" alt="">`;
   if (kat.bild) return `<img class="kopf" src="${kat.bild}" alt="">`;
