@@ -152,6 +152,13 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-bastelbogen.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat)
   },
   {
+    id: 'hampelfrau-luisa', kat: 'basteln', icon: '🤸', kopfBild: 'bilder/luisa.webp',
+    name: 'Hampelfrau Luisa',
+    preis: 2.90,
+    text: 'Eine große Hampelfrau zum Basteln mit Zugfaden: Luisa mit blau-blonden Locken, pinker Sonnenbrille und Sternen-Schlafanzug. Fertig ca. 31 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-hampelfrau-luisa.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
+  },
+  {
     id: 'biskoti-sucht', kat: 'basteln', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,
