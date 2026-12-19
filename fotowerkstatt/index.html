@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jotis Fotowerkstatt, kiki.bros.bot</title>
 <meta name="theme-color" content="#0a6f6f">
+<!-- Handy-App: Steckbrief, Symbole (Joti mit Hammer) -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="app/favicon-32.png">
+<link rel="apple-touch-icon" href="app/apple-symbol-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fotowerkstatt">
 <!--
   Jotis Fotowerkstatt von kiki.bros.bot (Idee von Joti)
   Aus einem Bild wird ein Puzzle. Erst dreht man am Puzzlerad, dann baut Joti daraus das Puzzle. Ein Beispielbild von Kiki ist dabei,
@@ -65,6 +72,9 @@
   .zauberfeld .gross { font-size: 2rem; }
   .zauberfeld strong { color: var(--tuerkis); font-size: 1.02rem; }
   .zauberfeld small { color: var(--leise); }
+  .appknopf { margin-top: 10px; width: 100%; border: 0; border-radius: 999px; padding: 11px 14px; font-weight: 700; background: var(--lila); color: #fff; }
+  .appknopf[hidden], .apphilfe[hidden] { display: none; }
+  .apphilfe { margin-top: 6px; font-size: .9rem; line-height: 1.4; background: #f1eafb; border-radius: 10px; padding: 8px 10px; }
   .schutz { margin-top: 8px; font-size: .85rem; color: var(--leise); line-height: 1.4; background: #f3f8f6; border-radius: 10px; padding: 8px 10px; }
   .meldung { margin-top: 6px; font-size: .9rem; color: #a3264a; font-weight: 600; }
   .meldung:empty { display: none; }
@@ -246,6 +256,8 @@
     <input type="file" id="fotoWahl" accept="image/*" multiple hidden>
     <p class="meldung" id="meldung" role="alert"></p>
     <p class="schutz" data-t="schutz"></p>
+    <button type="button" class="appknopf" id="appKnopf" data-t="appKnopf" hidden></button>
+    <p class="apphilfe" id="appHilfe" hidden></p>
 
     <h2 data-t="artTitel"></h2>
     <div class="arten" id="arten" role="group"></div>
@@ -348,6 +360,9 @@ const STUFEN = [
 const TEXTE = {
   de: { titel: 'Jotis Fotowerkstatt', untertitel: 'Joti macht aus deinem Lieblingsfoto ein Puzzle', zumShop: '🛍️ Zum Shop', sprung: 'Zum Spiel springen',
     bildWaehlen: '🖼️ Bild aussuchen', fotoKnopf: 'Eigenes Foto in die Werkstatt bringen', fotoKlein: 'Antippen oder Foto hierher ziehen',
+    appKnopf: '📲 Als App aufs Handy holen',
+    appHilfeIos: 'Auf dem iPhone oder iPad: unten auf das Teilen-Symbol tippen (Viereck mit Pfeil nach oben), dann „Zum Home-Bildschirm“.',
+    appHilfeAndere: 'Im Browser oben rechts auf ⋮ tippen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
     schutz: '🔒 Deine Fotos bleiben auf deinem Gerät. Sie werden nicht hochgeladen und nicht gespeichert. Wenn du die Seite schließt, sind sie wieder weg.',
     hauen: '🔨 Hau aufs Rad!', drehtipp: 'Oder dreh das Rad mit dem Finger', ueberspringen: '⏩ Gleich losspielen',
     sagtKiki: 'Kiki hat mir ihr Foto gebracht! Hau aufs Rad, dann mache ich ein Puzzle daraus.',
@@ -372,6 +387,9 @@ const TEXTE = {
     gewaehlt: 'Teil ausgewählt. Tippe jetzt den Platz an.', gelegt: (r, g) => `Gelegt. ${r} von ${g} Teilen liegen richtig.` },
   en: { titel: "Joti's Photo Workshop", untertitel: 'Joti turns your favourite photo into a puzzle', zumShop: '🛍️ To the shop', sprung: 'Skip to the game',
     bildWaehlen: '🖼️ Choose a picture', fotoKnopf: 'Bring your own photo to the workshop', fotoKlein: 'Tap here or drag a photo in',
+    appKnopf: '📲 Get it as an app on your phone',
+    appHilfeIos: 'On iPhone or iPad: tap the share symbol at the bottom (square with an arrow pointing up), then “Add to Home Screen”.',
+    appHilfeAndere: 'In the browser, tap ⋮ at the top right, then “Install app” or “Add to Home screen”.',
     schutz: '🔒 Your photos stay on your device. They are not uploaded and not saved. When you close the page, they are gone.',
     hauen: '🔨 Hit the wheel!', drehtipp: 'Or turn the wheel with your finger', ueberspringen: '⏩ Start playing right away',
     sagtKiki: 'Kiki brought me her photo! Hit the wheel and I will turn it into a puzzle.',
@@ -396,6 +414,9 @@ const TEXTE = {
     gewaehlt: 'Piece selected. Now tap its place.', gelegt: (r, g) => `Placed. ${r} of ${g} pieces are in the right place.` },
   el: { titel: 'Το φωτο-εργαστήρι του Joti', untertitel: 'Ο Joti κάνει την αγαπημένη σου φωτογραφία παζλ', zumShop: '🛍️ Στο κατάστημα', sprung: 'Μετάβαση στο παιχνίδι',
     bildWaehlen: '🖼️ Διάλεξε εικόνα', fotoKnopf: 'Φέρε τη δική σου φωτογραφία στο εργαστήρι', fotoKlein: 'Πάτησε εδώ ή σύρε μια φωτογραφία μέσα',
+    appKnopf: '📲 Βάλ’ το ως εφαρμογή στο κινητό',
+    appHilfeIos: 'Σε iPhone ή iPad: πάτησε κάτω το σύμβολο κοινοποίησης (τετράγωνο με βέλος προς τα πάνω) και μετά «Προσθήκη στην οθόνη Αφετηρίας».',
+    appHilfeAndere: 'Στον browser πάτησε πάνω δεξιά το ⋮ και μετά «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη».',
     schutz: '🔒 Οι φωτογραφίες σου μένουν στη συσκευή σου. Δεν ανεβαίνουν πουθενά και δεν αποθηκεύονται. Όταν κλείσεις τη σελίδα, χάνονται.',
     hauen: '🔨 Χτύπα τη ρόδα!', drehtipp: 'Ή γύρισε τη ρόδα με το δάχτυλο', ueberspringen: '⏩ Παίξε αμέσως',
     sagtKiki: 'Η Kiki μου έφερε τη φωτογραφία της! Χτύπα τη ρόδα και θα τη φτιάξω παζλ.',
@@ -1039,10 +1060,35 @@ document.querySelectorAll('[data-sprache]').forEach((b) => b.addEventListener('c
   sprache = b.dataset.sprache;
   localStorage.setItem('kikiSprache', sprache);
   $('fertig').classList.remove('an');
+  $('appHilfe').hidden = true;
   neuesSpiel();   // nach dem Sprachwechsel geht es wieder bei Joti mit dem Hammer los
 }));
 let groesseUhr;
 addEventListener('resize', () => { clearTimeout(groesseUhr); groesseUhr = setTimeout(() => { if (!zug && !$('spielfeld').hidden) zeichnen(); }, 150); });
+
+/* ---------- 12. Als App aufs Handy ----------
+   Offline-Speicher anmelden (sw.js). Danach startet das Spiel auch ohne Internet.
+   Der Knopf „Als App aufs Handy holen“ erscheint nur im Browser, nicht in der fertigen App. */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Speicher läuft das Spiel trotzdem */ });
+}
+const istApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const istIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let appAngebot = null;   // Android/Chrome: der Browser bietet das Installieren selbst an
+if (!istApp) $('appKnopf').hidden = false;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); appAngebot = e; });
+addEventListener('appinstalled', () => { $('appKnopf').hidden = true; $('appHilfe').hidden = true; });
+$('appKnopf').addEventListener('click', async () => {
+  if (appAngebot) {                       // Android: Installieren-Fenster des Browsers zeigen
+    appAngebot.prompt();
+    await appAngebot.userChoice.catch(() => {});
+    appAngebot = null;
+    return;
+  }
+  // iPhone und andere: kurz erklären, wie es geht
+  $('appHilfe').textContent = istIos ? T().appHilfeIos : T().appHilfeAndere;
+  $('appHilfe').hidden = !$('appHilfe').hidden;
+});
 
 neuesSpiel();
 </script>
