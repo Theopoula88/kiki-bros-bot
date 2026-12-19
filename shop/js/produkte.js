@@ -155,22 +155,29 @@ const PRODUKTE = [
     id: 'hampelmann-joanna', kat: 'basteln', icon: '🤸', kopfBild: 'bilder/joanna-hampelmann.webp',
     name: 'Tante Joanna Hampelmann',
     preis: 2.90,
-    text: 'Tante Joanna zum Basteln: ein großer Hampelmann mit blonden Locken, Blüte im Haar, Spitzenbluse und lila Satinhose. Fertig ca. 42 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    text: 'Tante Joanna zum Basteln: ein großer Hampelmann mit blonden Locken, Blüte im Haar, Spitzenbluse und lila Satinhose. Fertig ca. 44 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-hampelmann-joanna.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
   },
   {
     id: 'kiki-figur-1', kat: 'basteln', icon: '🤸', kopfBild: 'bilder/kiki-figur-1.webp',
     name: 'Kiki Figur 1',
     preis: 2.90,
-    text: 'Kiki zum Basteln: eine große Figur mit beweglichen Armen und Beinen, blau-grünen Locken, lila Strickpulli mit Glitzerherz und pinker Cargohose. Fertig ca. 40 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    text: 'Kiki zum Basteln: eine große Figur mit beweglichen Armen und Beinen, blau-grünen Locken, lila Strickpulli mit Glitzerherz und pinker Cargohose. Fertig ca. 45 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-kiki-figur-1.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
   },
   {
     id: 'kiki-figur-2', kat: 'basteln', icon: '🤸', kopfBild: 'bilder/kiki-figur-2.webp',
     name: 'Kiki Figur 2',
     preis: 2.90,
-    text: 'Kiki zum Basteln: eine große Figur mit beweglichen Armen, Beinen und Schuhen, blau-grünen Locken, blauem Kapuzenpulli mit Glitzerherz und pinker Cargohose. Fertig ca. 38 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    text: 'Kiki zum Basteln: eine große Figur mit beweglichen Armen, Beinen und Schuhen, blau-grünen Locken, blauem Kapuzenpulli mit Glitzerherz und pinker Cargohose. Fertig ca. 40 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-kiki-figur-2.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
+  },
+  {
+    id: 'kiki-figur-3', kat: 'basteln', icon: '🤸', kopfBild: 'bilder/kiki-figur-3.webp',
+    name: 'Kiki Figur 3',
+    preis: 2.90,
+    text: 'Kiki zum Basteln: eine große Figur mit beweglichen Armen und Beinen, blau-grünen Locken mit Blüten, Jeans-Latzhose mit Herz und rosa Schleifen, pinker Cargohose und Turnschuhen. Fertig ca. 43 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-kiki-figur-3.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
   },
   {
     id: 'biskoti-sucht', kat: 'basteln', icon: '🔍', kopf: 'biskoti',
