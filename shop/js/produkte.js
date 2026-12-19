@@ -166,6 +166,13 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-kiki-figur-1.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
   },
   {
+    id: 'kiki-figur-2', kat: 'basteln', icon: '🤸', kopfBild: 'bilder/kiki-figur-2.webp',
+    name: 'Kiki Figur 2',
+    preis: 2.90,
+    text: 'Kiki zum Basteln: eine große Figur mit beweglichen Armen, Beinen und Schuhen, blau-grünen Locken, blauem Kapuzenpulli mit Glitzerherz und pinker Cargohose. Fertig ca. 38 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-kiki-figur-2.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
+  },
+  {
     id: 'biskoti-sucht', kat: 'basteln', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,
