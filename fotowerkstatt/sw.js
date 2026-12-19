@@ -6,7 +6,7 @@
    dann holen sich die Handys beim nächsten Öffnen mit Internet den neuen Stand.
    Eigene Fotos laufen NICHT hier durch, sie bleiben nur im Browser.
    ===================================================================== */
-const VERSION = 'fotowerkstatt-v1';
+const VERSION = 'fotowerkstatt-v2';
 const DATEIEN = [
   './', './index.html', './manifest.json',
   './bilder/kiki.webp', './bilder/joti.webp',
