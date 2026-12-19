@@ -187,6 +187,13 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-biskoti-figur-1.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
   },
   {
+    id: 'biskoti-figur-2', kat: 'basteln', icon: '🤖', kopfBild: 'bilder/biskoti-figur-2.webp',
+    name: 'Biskoti Figur 2',
+    preis: 2.90,
+    text: 'Biskoti als Jungen-Roboter zum Basteln: mit dunkelblauen Kopfhörern, Jeans-Latzhose mit leuchtendem Herz, Jeans-Shorts und blauen Schuhen. Arme beweglich, Beinteil mit Shorts in einem Stück. Fertig ca. 46 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-biskoti-figur-2.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
+  },
+  {
     id: 'biskoti-sucht', kat: 'basteln', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,
