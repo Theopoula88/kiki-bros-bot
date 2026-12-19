@@ -198,6 +198,26 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 .produkt .preis { font-size: 1.4rem; font-weight: 900; color: var(--akzent-dunkel); }
 .produkt .steuer { font-size: .75rem; color: var(--text-leise); }
 .produkt .aktionen { display: flex; gap: .5rem; flex-wrap: wrap; }
+/* halbe Kachel: Set zum Sonderpreis, geht über die ganze Breite, ist aber nur halb so hoch */
+.produkt.halb {
+  grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 1.4rem; padding: 1.1rem 1.4rem;
+  background: linear-gradient(135deg, #fff, var(--flieder-hell));
+}
+.produkt.halb .set-koepfe { display: flex; flex-shrink: 0; padding-top: .8rem; }
+.produkt.halb .set-kopf {
+  width: 78px; height: 78px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: var(--schatten);
+  margin-left: -14px; display: grid; place-items: center; font-size: 2rem;
+}
+.produkt.halb .set-kopf:first-child { margin-left: 0; }
+.produkt.halb .set-kopf img { width: 100%; height: 100%; object-fit: cover; }
+.produkt.halb .set-text { flex: 1; display: flex; flex-direction: column; gap: .3rem; }
+.produkt.halb .set-kasse { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; text-align: right; flex: 0 0 210px; }
+.produkt.halb .alt-preis { text-decoration: line-through; color: var(--text-leise); font-size: .95rem; }
+@media (max-width: 760px) {
+  .produkt.halb { flex-direction: column; align-items: stretch; text-align: center; }
+  .produkt.halb .set-koepfe { justify-content: center; }
+  .produkt.halb .set-kasse { align-items: center; text-align: center; }
+}
 .etikett {
   position: absolute; top: 1rem; left: 1rem; background: var(--akzent-dunkel); color: #fff;
   font-size: .75rem; font-weight: 800; padding: .2rem .7rem; border-radius: 999px;

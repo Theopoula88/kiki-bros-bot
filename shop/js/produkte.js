@@ -194,6 +194,21 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-biskoti-figur-2.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
   },
   {
+    id: 'biskoti-figur-3', kat: 'basteln', icon: '🤖', kopfBild: 'bilder/biskoti-figur-3.webp',
+    name: 'Biskoti Figur 3',
+    preis: 2.90,
+    text: 'Biskoti als Mädchen-Roboter zum Basteln: mit rosa Kopfhörern, rosa Herz, kleiner Schleife, Jeans-Latzhose und Jeanshose mit Pfoten. Arme und Beine beweglich. Fertig ca. 43 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-biskoti-figur-3.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
+  },
+  {
+    // halbe Kachel: alle 3 Biskoti-Figuren zusammen, 1 € günstiger als einzeln (3 × 2,90 € = 8,70 €)
+    id: 'biskoti-set', kat: 'basteln', icon: '🤖', halb: true,
+    set: ['biskoti-figur-1', 'biskoti-figur-2', 'biskoti-figur-3'],
+    name: 'Biskoti Bastelset: alle 3 Figuren',
+    preis: 7.70,
+    text: 'Biskoti Figur 1, 2 und 3 zusammen zum Sonderpreis, 1 € günstiger als einzeln. Alle Bastelbögen auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+  },
+  {
     id: 'biskoti-sucht', kat: 'basteln', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,

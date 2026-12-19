@@ -247,6 +247,27 @@ function kachelnZeichnen() {
 }
 
 /* ---------- Kategorieseite ---------- */
+// Halbe Kachel für ein Set (z. B. alle 3 Biskoti-Figuren zum Sonderpreis)
+function setKachel(p) {
+  const teile = (p.set || []).map((id) => PRODUKTE.find((x) => x.id === id)).filter(Boolean);
+  const einzeln = teile.reduce((s, x) => s + x.preis, 0);
+  const koepfe = teile.map((x) => `<span class="set-kopf">${produktBild(x)}</span>`).join('');
+  return `
+      <article class="produkt halb" id="${p.id}" data-produkt="${p.id}">
+        <span class="etikett">${t('etikettSet')}</span>
+        <div class="set-koepfe" aria-hidden="true">${koepfe}</div>
+        <div class="set-text">
+          <h3>${sicher(produktName(p))}</h3>
+          <p>${sicher(produktText(p))}</p>
+        </div>
+        <div class="set-kasse">
+          <span class="alt-preis">${t('statt', euro(einzeln))}</span>
+          <span class="preis">${euro(p.preis)}</span>
+          <span class="steuer">${steuerText() + t('keinVersand')}</span>
+          <button class="knopf klein" data-kaufen="${p.id}">${t('alleInKorb')}</button>
+        </div>
+      </article>`;
+}
 function kategorieZeichnen() {
   const ziel = document.getElementById('kategorie');
   if (!ziel) return;
@@ -257,6 +278,7 @@ function kategorieZeichnen() {
   const waren = PRODUKTE.filter((p) => p.kat === kat.id);
 
   const karten = waren.map((p) => {
+    if (p.halb) return setKachel(p);
     const gratis = p.preis === 0;
     let knopf;
     if (p.bald) knopf = `<button class="knopf klein" disabled>${t('baldErhaeltlich')}</button>`;
