@@ -138,6 +138,14 @@ const PRODUKTE = [
     vorschau: '../blitzblank/',
   },
   {
+    // Jotis eigene Idee. Kurzer Link zum Spiel: …/kiki-bros-bot/jotis-fotowerkstatt/
+    id: 'jotis-fotowerkstatt', kat: 'spiele', icon: '📷', kopf: 'joti',
+    name: 'Jotis Fotowerkstatt',
+    preis: 3.90,
+    text: 'Jotis Idee: Mach aus deinem eigenen Foto ein Puzzle! Kind, Baby oder Hund: Foto aussuchen, Joti haut mit dem Hammer aufs Zahnrad, und los geht es. Kachelfeld, Teile drumherum oder echte Puzzleteile, 16 bis 64 Teile. Deine Fotos bleiben auf deinem Gerät.',
+    vorschau: '../jotis-fotowerkstatt/',
+  },
+  {
     id: 'wochenplaner-digital', kat: 'wochenplaner', icon: '🗓️', kopf: 'kiki-zwinkern',
     name: 'Wochenplaner digital',
     preis: 4.90,
