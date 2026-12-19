@@ -182,6 +182,18 @@
         "blitzblank/vorschau-server.ps1"
       ],
       "port": 5197
+    },
+    {
+      "name": "fotowerkstatt",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "fotowerkstatt/vorschau-server.ps1"
+      ],
+      "port": 5198
     }
   ]
 }

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jotis Fotowerkstatt, kiki.bros.bot</title>
+<meta name="theme-color" content="#0a6f6f">
+<!--
+  Jotis Fotowerkstatt von kiki.bros.bot (Idee von Joti)
+  Aus einem Bild wird ein Puzzle. Erst dreht man am Puzzlerad, dann baut Joti daraus das Puzzle. Ein Beispielbild von Kiki ist dabei,
+  dazu kann man EIGENE FOTOS hineinzaubern (Kinder, Baby, Hund …).
+
+  WICHTIG, DATENSCHUTZ: Eigene Fotos werden NICHT hochgeladen.
+  Der Browser liest das Foto nur auf dem eigenen Gerät und zerschneidet es dort.
+  Nichts geht an einen Server, nichts wird gespeichert. Seite zu = Fotos weg.
+
+  Zwei Spielarten, in beiden wird jedes Teil einzeln gezogen und rastet richtig ein (grüner Haken):
+  • KACHELFELD: Alle Teile liegen gemischt im Feld. Ein Teil an seinen Platz ziehen, das Teil dort rutscht auf den freien Platz.
+  • DRUMHERUM: Das Feld ist leer, die Teile liegen drumherum und werden hineingezogen.
+  BESONDERS SCHWER (Knopf bei Schwierigkeit, für alle Spielarten): Die Teile liegen verdreht und werden durch Antippen gedreht.
+  • PUZZLETEILE: wie Drumherum, aber die Teile haben echte Nasen und Löcher (SVG-Umriss, Foto daran ausgeschnitten).
+  Kiki-Bild tauschen: bilder/kiki.webp ersetzen.
+  Sprache: oben DE / EN / ΕΛ, oder per Link ?sprache=en bzw. ?sprache=el
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --lila: #7049b8; --lila-hell: #f1eafb; --tuerkis: #0a6f6f; --mint: #d4f1e8; --mint-dunkel: #2f9e86; --text: #3a2f5c; --leise: #665a8a; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%), radial-gradient(circle at 100% 0, #c8eee1 0, transparent 50%), #f3f8f6; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--tuerkis); outline-offset: 2px; }
+  .sprunglink { position: absolute; left: -999px; top: 8px; background: var(--lila); color: #fff; padding: 8px 14px; border-radius: 999px; z-index: 10; }
+  .sprunglink:focus { left: 8px; }
+  .nur-vorlesen { position: absolute; left: -9999px; }
+
+  header { max-width: 1200px; margin: 0 auto; padding: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .symbol { width: 56px; height: 56px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.8rem; border: 3px solid var(--mint-dunkel); flex: none; }
+  h1 { font-size: 1.5rem; color: var(--tuerkis); }
+  header p { color: var(--leise); }
+  .oben-rechts { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sprache { display: flex; gap: 4px; }
+  .sprache button, .pille { border: 1px solid #cfe5dd; background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; color: var(--text); }
+  .sprache button[aria-pressed="true"], .pille[aria-pressed="true"] { background: var(--tuerkis); color: #fff; border-color: var(--tuerkis); }
+  .zumshop { background: var(--lila); color: #fff; text-decoration: none; border-radius: 999px; padding: 7px 14px; font-weight: 700; }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 0 14px 40px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .seite { background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 4px 18px rgba(10,111,111,.12); }
+  .seite h2 { font-size: 1.05rem; margin: 4px 0 8px; color: var(--tuerkis); }
+  .seite h2:not(:first-child) { margin-top: 16px; }
+
+  /* Bilderauswahl: Kiki + eigene Fotos */
+  .bilder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .bildkachel { position: relative; }
+  .bildkachel > button:first-child { width: 100%; border: 3px solid transparent; border-radius: 10px; padding: 0; aspect-ratio: 1; overflow: hidden; background: var(--mint); display: block; }
+  .bildkachel > button[aria-pressed="true"] { border-color: var(--tuerkis); }
+  .bildkachel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .weg { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: #c0395a; color: #fff;
+    font-weight: 900; font-size: .8rem; line-height: 1; display: grid; place-items: center; padding: 0; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+
+  /* Das Zauberfeld für eigene Fotos */
+  .zauberfeld { margin-top: 10px; width: 100%; border: 3px dashed var(--mint-dunkel); border-radius: 16px; background: linear-gradient(135deg, #e9f8f2, #f4eefc);
+    padding: 16px 10px; text-align: center; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 4px; transition: background .2s, transform .2s; }
+  .zauberfeld:hover, .zauberfeld.drueber { background: linear-gradient(135deg, #cdf0e3, #e6d9f8); }
+  .zauberfeld.drueber { transform: scale(1.02); border-style: solid; }
+  .zauberfeld .gross { font-size: 2rem; }
+  .zauberfeld strong { color: var(--tuerkis); font-size: 1.02rem; }
+  .zauberfeld small { color: var(--leise); }
+  .schutz { margin-top: 8px; font-size: .85rem; color: var(--leise); line-height: 1.4; background: #f3f8f6; border-radius: 10px; padding: 8px 10px; }
+  .meldung { margin-top: 6px; font-size: .9rem; color: #a3264a; font-weight: 600; }
+  .meldung:empty { display: none; }
+
+  .stufen, .arten { display: flex; flex-direction: column; gap: 6px; }
+  .stufen .pille, .arten .pille { text-align: left; }
+  .pille.schwer { margin-top: 6px; width: 100%; text-align: left; border-color: #f5c842; background: #fff8dc; }
+  .pille.schwer[aria-pressed="true"] { background: #f5c842; color: #5a4300; border-color: #c99a1c; }
+  .hilfe { display: flex; flex-direction: column; gap: 6px; }
+  .hilfe button { border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 700; background: #ffe9a8; color: #5a4300; text-align: left; }
+  .hilfe button[aria-pressed="true"] { background: #f5c842; }
+  .neu { margin-top: 16px; width: 100%; border: 0; border-radius: 999px; padding: 11px; font-weight: 700; background: var(--tuerkis); color: #fff; }
+
+  .spiel { min-width: 0; }
+  .leiste { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .beispiel { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; padding: 6px 10px 6px 6px; box-shadow: 0 2px 8px rgba(10,111,111,.1);
+    border: 0; color: var(--text); text-align: left; }
+  .beispiel img { height: 74px; width: auto; max-width: 110px; object-fit: contain; border-radius: 8px; border: 2px solid var(--tuerkis); display: block; }
+  .beispiel strong { display: block; font-size: .95rem; color: var(--tuerkis); }
+  .beispiel small { color: var(--leise); }
+  .anfang { border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; background: var(--lila); color: #fff; box-shadow: 0 2px 8px rgba(10,111,111,.15); }
+  .zahlen { display: flex; gap: 8px; flex-wrap: wrap; }
+  .zahlen div { background: #fff; border-radius: 14px; padding: 6px 12px; box-shadow: 0 2px 8px rgba(10,111,111,.1); }
+  .zahlen b { font-size: 1.15rem; color: var(--tuerkis); margin-left: 4px; }
+  .anleitung { margin-bottom: 10px; color: var(--leise); }
+
+  /* Spielart TAUSCHEN */
+  .rahmen { position: relative; margin: 0 auto; width: min(100%, 680px, calc((100vh - 230px) * var(--ar, 1))); min-width: min(100%, 300px); }
+  .brett { display: grid; gap: 2px; background: #bfe3d6; border: 4px solid var(--tuerkis); border-radius: 14px; overflow: hidden; touch-action: manipulation; }
+  .teil { border: 0; border-radius: 0; padding: 0; background-repeat: no-repeat; position: relative; }
+  .teil.gewaehlt { outline: 4px solid #f5c842; outline-offset: -4px; z-index: 2; }
+
+  /* Spielart HINEINZIEHEN */
+  .ziehfeld { display: grid; grid-template-columns: var(--seite) var(--feld) var(--seite); grid-template-areas: "links mitte rechts" "unten unten unten";
+    gap: 10px; justify-content: center; align-items: start; }
+  .ablage { display: flex; flex-wrap: wrap; gap: var(--lu, 3px); align-content: flex-start; min-height: 20px;
+    background: rgba(255,255,255,.55); border: 2px dashed #bfe3d6; border-radius: 12px; padding: var(--rand, 4px); }
+  .ablage.links { grid-area: links; width: var(--seite); }
+  .ablage.rechts { grid-area: rechts; width: var(--seite); }
+  .ablage.unten { grid-area: unten; }
+  .ziehfeld .rahmen { grid-area: mitte; width: var(--feld); min-width: 0; margin: 0; }
+  .ziehfeld.kachel { grid-template-columns: var(--feld); grid-template-areas: "mitte"; }   /* Kachelfeld: keine Teile außen */
+  .leerbrett { display: grid; gap: 0; background: #fff; border: 4px solid var(--tuerkis); border-radius: 10px; }
+  .zelle { width: var(--sw); height: var(--sh); outline: 1px dashed #cde8de; outline-offset: -1px; position: relative; }
+  .zelle.ziel { background: #fff3c4; }
+  .stueck { width: var(--sw); height: var(--sh); border: 0; padding: 0; background-repeat: no-repeat; display: block; flex: none;
+    touch-action: none; box-shadow: 0 1px 4px rgba(0,0,0,.25); position: relative; }
+  .zelle .stueck { box-shadow: none; }
+  /* Puzzleteile: der Knopf ist nur ein unsichtbarer Platzhalter, sichtbar ist der Umriss mit dem Foto */
+  .stueck.form { background: none; box-shadow: none; overflow: visible; pointer-events: none; }
+  .stueck.form .umriss { position: absolute; pointer-events: visiblePainted; overflow: visible; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+  .zelle .stueck.form .umriss { filter: none; }
+  .stueck.form.fliegt .umriss { filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); pointer-events: none; }   /* sonst findet das Spiel beim Loslassen das Teil statt des Platzes */
+  .stueck.form.gewaehlt { outline: none; }
+  .stueck.form.gewaehlt .umriss { filter: drop-shadow(0 0 3px #f5c842) drop-shadow(0 0 3px #f5c842); }
+  .stueck.gewaehlt { outline: 4px solid #f5c842; outline-offset: -4px; z-index: 2; }
+  .stueck.fest { cursor: default; touch-action: auto; }
+  .stueck.eingerastet::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: calc(var(--sh) * .55); font-weight: 900; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.5);
+    background: rgba(47,191,113,.45); box-shadow: inset 0 0 0 4px #2fbf71; animation: einrasten 1.6s ease forwards; }
+  @keyframes einrasten { 0% { opacity: 0; transform: scale(1.25); } 20% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
+  .stueck { transform: rotate(var(--dreh, 0deg)); transition: transform .2s ease; }
+  .stueck.fliegt { position: fixed; z-index: 50; pointer-events: none; box-shadow: 0 8px 22px rgba(0,0,0,.35); transform: rotate(var(--dreh, 0deg)) scale(1.06); transition: none; }
+
+  /* Hilfe-Anzeigen */
+  .richtig-zeigen::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px #2fbf71; background: rgba(47,191,113,.18); }
+  .blitz { animation: blitz .9s ease; z-index: 3; }
+  @keyframes blitz { 0%, 100% { filter: none; } 40% { filter: brightness(1.5); box-shadow: 0 0 0 4px #f5c842; } }
+  .vorlage { position: absolute; inset: 0; border: 4px solid #f5c842; border-radius: 14px; background-size: 100% 100%; display: none; z-index: 5; cursor: pointer; }
+  .vorlage.an { display: block; }
+  .vorlage span { position: absolute; left: 8px; bottom: 8px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: .9rem; }
+
+  /* ---------- Jotis Werkstatt: Hammer, Puzzlerad, Foto ---------- */
+  .werkstatt { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 4px 18px rgba(10,111,111,.14);
+    display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 18px 24px; align-items: center;
+    background-image: radial-gradient(circle at 15% 20%, #e9f8f2 0, transparent 40%), radial-gradient(circle at 90% 90%, #f1eafb 0, transparent 45%); }
+  .werkstatt[hidden], #spielfeld[hidden] { display: none; }
+  .meister { position: relative; width: 170px; text-align: center; }
+  .meister img { width: 130px; height: 130px; border-radius: 22px; border: 4px solid var(--tuerkis); display: block; margin: 0 auto; object-fit: cover; }
+  .meister.arbeitet img { animation: wackeln .35s ease; }
+  @keyframes wackeln { 30% { transform: translateY(-6px) rotate(-3deg); } 60% { transform: translateY(2px) rotate(2deg); } }
+  /* Hammer: Drehpunkt ist das Griffende unten. Ruhe = nach links gekippt, Schlag = fast senkrecht auf den Radrand */
+  .radplatz { position: relative; margin-left: 90px; }
+  .hammer { position: absolute; left: -80px; top: 42px; width: 80px; height: 110px; z-index: 3; cursor: pointer;
+    transform-origin: 40px 108px; transform: rotate(-40deg); filter: drop-shadow(0 4px 3px rgba(0,0,0,.3)); }
+  /* Ein echter Schlag: langsam hoch ausholen, kurz halten, blitzschnell runter, Rückprall, zurück */
+  .hammer.haut { animation: hauen .9s linear; }
+  @keyframes hauen {
+    0%   { transform: translate(0, 0) rotate(-40deg); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+    35%  { transform: translate(-8px, -26px) rotate(-88deg); }
+    46%  { transform: translate(-8px, -28px) rotate(-92deg); animation-timing-function: cubic-bezier(.7, 0, 1, .6); }
+    60%  { transform: translate(6px, 4px) rotate(22deg); animation-timing-function: ease-out; }
+    67%  { transform: translate(4px, 0) rotate(8deg); animation-timing-function: ease-in; }
+    73%  { transform: translate(6px, 4px) rotate(20deg); animation-timing-function: ease-in-out; }
+    100% { transform: translate(0, 0) rotate(-40deg); } }
+  .radbox.getroffen { animation: getroffen .25s ease; }
+  @keyframes getroffen { 30% { transform: translate(4px, 3px) scale(.98); } 60% { transform: translate(-2px, -1px); } }
+  .bums { position: absolute; left: -6px; top: 40px; font-size: 2.4rem; opacity: 0; pointer-events: none; z-index: 4; }
+  .bums.knall { animation: knall .45s ease-out; }
+  @keyframes knall { 0% { opacity: 1; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.4); } }
+  .sprechblase { margin-top: 12px; background: var(--mint); border-radius: 16px; padding: 10px 12px; font-weight: 600; font-size: .95rem; position: relative; line-height: 1.35; }
+  .sprechblase::before { content: ""; position: absolute; top: -10px; left: 50%; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: var(--mint); }
+
+  .maschine { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .radbox { --fort: 0; position: relative; width: 210px; height: 210px; border-radius: 50%; padding: 10px; touch-action: none; cursor: grab;
+    background: conic-gradient(#f5c842 calc(var(--fort) * 360deg), #e6e0f0 0); }
+  .radbox:active { cursor: grabbing; }
+  .rad { width: 100%; height: 100%; display: block; transition: none; }
+  .rad.sanft { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .funke { position: absolute; pointer-events: none; font-size: 1.4rem; animation: funke .8s ease-out forwards; }
+  @keyframes funke { from { opacity: 1; transform: translate(0, 0) scale(.6); } to { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(1.3); } }
+  .hauknopf { border: 0; border-radius: 999px; padding: 12px 20px; font-weight: 800; font-size: 1.05rem; background: #f5c842; color: #5a4300; box-shadow: 0 3px 0 #c99a1c; }
+  .hauknopf:active { transform: translateY(2px); box-shadow: 0 1px 0 #c99a1c; }
+  .drehtipp { font-size: .85rem; color: var(--leise); text-align: center; }
+
+  .fotobox { position: relative; width: min(100%, 260px); flex: none; border-radius: 14px; border: 4px solid var(--tuerkis); overflow: visible; background: #fff; }
+  .fotobox img { width: 100%; height: 100%; display: block; border-radius: 10px; object-fit: fill; }
+  .schnittlinien { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background-image: linear-gradient(to right, rgba(255,255,255,.95) 2px, transparent 2px), linear-gradient(to bottom, rgba(255,255,255,.95) 2px, transparent 2px);
+    background-size: calc(100% / var(--n)) calc(100% / var(--n)); background-position: -1px -1px; }
+  .flugteil { position: absolute; background-repeat: no-repeat; transition: transform .9s cubic-bezier(.2, .8, .3, 1), opacity .9s ease; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .ueberspringen { flex-basis: 100%; text-align: right; border: 0; background: none; color: var(--leise); text-decoration: underline; font-size: .9rem; justify-self: end; }
+  #spielfeld.auftauchen { animation: auftauchen .5s ease; }
+  @keyframes auftauchen { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+
+  /* Foto über die ganze Seite ziehen */
+  .ganzeseite { position: fixed; inset: 0; background: rgba(10,111,111,.35); display: none; place-items: center; z-index: 70; pointer-events: none; }
+  .ganzeseite.an { display: grid; }
+  .ganzeseite div { background: #fff; border-radius: 22px; padding: 22px 28px; font-size: 1.3rem; font-weight: 700; color: var(--tuerkis); border: 4px dashed var(--mint-dunkel); }
+
+  .fertig { position: fixed; inset: 0; background: rgba(58,47,92,.45); display: none; place-items: center; padding: 16px; z-index: 60; }
+  .fertig.an { display: grid; }
+  .fertig > div { background: #fff; border-radius: 22px; padding: 22px; max-width: 380px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .fertig h2 { color: var(--tuerkis); font-size: 1.6rem; margin-bottom: 8px; }
+  .fertig p { margin-bottom: 14px; line-height: 1.5; }
+  .fertig button { border: 0; border-radius: 999px; padding: 11px 18px; font-weight: 700; background: var(--tuerkis); color: #fff; margin: 4px; }
+  .fertig button.zart { background: var(--mint); color: var(--tuerkis); }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .seite { order: 2; }
+    .bilder { grid-template-columns: repeat(6, 1fr); }
+    .hilfe, .stufen, .arten { flex-direction: row; flex-wrap: wrap; }
+  }
+  @media (max-width: 480px) {   /* Handy: Rad und Hammer etwas kleiner, damit der Hammer beim Ausholen nicht aus dem Bild ragt */
+    .radplatz { transform: scale(.82); transform-origin: 100% 50%; margin-top: -18px; margin-bottom: -18px; }
+  }
+  @media (max-width: 640px) {
+    .ziehfeld { grid-template-columns: var(--feld); grid-template-areas: "mitte" "unten"; }
+    .ablage.links, .ablage.rechts { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .blitz { animation: none; outline: 4px solid #f5c842; } .stueck.fliegt { transform: rotate(var(--dreh, 0deg)); } .stueck { transition: none; } .zauberfeld { transition: none; }
+    .meister.arbeitet img, .hammer.haut, .radbox.getroffen, .bums.knall, .funke, #spielfeld.auftauchen { animation: none; } .rad.sanft, .flugteil { transition: none; } }
+</style>
+</head>
+<body>
+<a class="sprunglink" href="#spiel" data-t="sprung"></a>
+<header>
+  <div class="symbol" aria-hidden="true">🛠️</div>
+  <div><h1 data-t="titel"></h1><p data-t="untertitel"></p></div>
+  <div class="oben-rechts">
+    <div class="sprache" role="group" aria-label="Sprache / Language / Γλώσσα">
+      <button data-sprache="de" lang="de">DE</button><button data-sprache="en" lang="en">EN</button><button data-sprache="el" lang="el">ΕΛ</button>
+    </div>
+    <a class="zumshop" href="../shop/" data-t="zumShop"></a>
+  </div>
+</header>
+
+<main>
+  <aside class="seite">
+    <h2 data-t="bildWaehlen"></h2>
+    <div class="bilder" id="bilder" role="group"></div>
+
+    <button type="button" class="zauberfeld" id="zauberfeld">
+      <span class="gross" aria-hidden="true">📷✨</span>
+      <strong data-t="fotoKnopf"></strong>
+      <small data-t="fotoKlein"></small>
+    </button>
+    <input type="file" id="fotoWahl" accept="image/*" multiple hidden>
+    <p class="meldung" id="meldung" role="alert"></p>
+    <p class="schutz" data-t="schutz"></p>
+
+    <h2 data-t="artTitel"></h2>
+    <div class="arten" id="arten" role="group"></div>
+    <h2 data-t="stufe"></h2>
+    <div class="stufen" id="stufen" role="group"></div>
+    <button type="button" class="pille schwer" id="drehKnopf" aria-pressed="false" data-t="drehKnopf"></button>
+    <h2 data-t="hilfeTitel"></h2>
+    <div class="hilfe">
+      <button type="button" id="vorlageKnopf" aria-pressed="false"></button>
+      <button type="button" id="tippKnopf" data-t="tipp"></button>
+      <button type="button" id="richtigKnopf" data-t="richtig"></button>
+    </div>
+    <button type="button" class="neu" id="neuKnopf" data-t="neu"></button>
+  </aside>
+
+  <section class="spiel" id="spiel" tabindex="-1">
+    <div class="leiste">
+      <button type="button" class="beispiel" id="beispiel">
+        <img id="beispielBild" src="bilder/kiki.webp" alt="">
+        <span><strong data-t="beispiel"></strong><small data-t="beispielKlein"></small></span>
+      </button>
+      <button type="button" class="anfang" id="anfangKnopf" data-t="anfang"></button>
+      <div class="zahlen">
+        <div><span data-t="zuege"></span><b id="zuege">0</b></div>
+        <div><span data-t="zeit"></span><b id="zeit">0:00</b></div>
+        <div><span data-t="richtigZahl"></span><b id="richtigZahl">0</b></div>
+        <div><span data-t="hilfen"></span><b id="hilfen">0</b></div>
+      </div>
+    </div>
+    <p class="anleitung" id="anleitung"></p>
+
+    <!-- Jotis Werkstatt: erscheint vor jedem neuen Puzzle -->
+    <div class="werkstatt" id="werkstatt">
+      <div class="meister" id="meister">
+        <img src="bilder/joti.webp" alt="Joti">
+        <p class="sprechblase" id="sprechblase" aria-live="polite"></p>
+      </div>
+      <div class="maschine">
+        <div class="radplatz">
+          <!-- Der Hammer steht links neben dem Zahnrad und haut oben links auf den Rand -->
+          <svg class="hammer" id="hammer" viewBox="0 0 80 110" aria-hidden="true">
+            <rect x="35" y="26" width="10" height="82" rx="4" fill="#b07a45" stroke="#6b4423" stroke-width="2"/>
+            <rect x="35" y="88" width="10" height="20" rx="4" fill="#7049b8"/>
+            <rect x="6" y="4" width="68" height="28" rx="6" fill="#9aa5ad" stroke="#4d5a63" stroke-width="3"/>
+            <rect x="62" y="4" width="12" height="28" rx="4" fill="#c7d0d6" stroke="#4d5a63" stroke-width="3"/>
+            <rect x="30" y="4" width="20" height="28" fill="#0a6f6f" opacity=".85"/>
+          </svg>
+          <div class="radbox" id="radbox" role="img">
+            <svg class="rad" id="rad" viewBox="0 0 200 200" aria-hidden="true">
+              <defs><radialGradient id="metall" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#2f9e86"/><stop offset="1" stop-color="#0a5656"/></radialGradient></defs>
+              <path id="zaehne" fill="url(#metall)" stroke="#063f3f" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="100" cy="100" r="68" fill="#c8eee1" stroke="#063f3f" stroke-width="3"/>
+              <g id="radloecher"></g>
+              <circle cx="100" cy="100" r="27" fill="#fff" stroke="#063f3f" stroke-width="4"/>
+              <text x="100" y="111" text-anchor="middle" font-size="30">🧩</text>
+            </svg>
+          </div>
+          <span class="bums" id="bums" aria-hidden="true">💥</span>
+        </div>
+        <button type="button" class="hauknopf" id="hauKnopf" data-t="hauen"></button>
+        <p class="drehtipp" data-t="drehtipp"></p>
+      </div>
+      <div class="fotobox" id="fotobox">
+        <img id="fotoboxBild" src="bilder/kiki.webp" alt="">
+        <div class="schnittlinien" id="schnittlinien"></div>
+      </div>
+      <button type="button" class="ueberspringen" id="ueberspringen" data-t="ueberspringen"></button>
+    </div>
+
+    <div id="spielfeld"></div>
+    <p class="nur-vorlesen" id="ansage" aria-live="polite"></p>
+  </section>
+</main>
+
+<div class="ganzeseite" id="ganzeseite" aria-hidden="true"><div data-t="loslassen"></div></div>
+
+<div class="fertig" id="fertig" role="dialog" aria-modal="true" aria-labelledby="fertigTitel">
+  <div>
+    <h2 id="fertigTitel" data-t="geschafft"></h2>
+    <p id="fertigText"></p>
+    <button type="button" id="nochmal" data-t="anfang"></button>
+    <button type="button" id="eigenesKnopf" data-t="eigenesPuzzeln"></button>
+    <button type="button" class="zart" id="naechstes" data-t="naechstes"></button>
+  </div>
+</div>
+
+<script>
+/* ---------- 1. Bilder, Spielarten und Stufen ----------
+   Das erste Bild ist immer Kiki. Eigene Fotos kommen dahinter dazu (nur im Browser, nirgendwo gespeichert). */
+const KIKI = { src: 'bilder/kiki.webp', de: 'Kiki im Mintpullover', en: 'Kiki in her mint jumper', el: 'Η Kiki με το πουλόβερ στο χρώμα της μέντας' };
+const bilder = [KIKI];
+const ARTEN = ['tauschen', 'ziehen', 'puzzle']; // 'tauschen' = Kachelfeld, 'ziehen' = Teile drumherum, 'puzzle' = echte Puzzleteile
+const STUFEN = [
+  { n: 4, de: 'Mittel · 16 Teile', en: 'Medium · 16 pieces', el: 'Μέτριο · 16 κομμάτια' },
+  { n: 6, de: 'Schwer · 36 Teile', en: 'Hard · 36 pieces', el: 'Δύσκολο · 36 κομμάτια' },
+  { n: 8, de: 'Sehr schwer · 64 Teile', en: 'Very hard · 64 pieces', el: 'Πολύ δύσκολο · 64 κομμάτια' },
+];
+
+/* ---------- 2. Texte in drei Sprachen ---------- */
+const TEXTE = {
+  de: { titel: 'Jotis Fotowerkstatt', untertitel: 'Joti macht aus deinem Lieblingsfoto ein Puzzle', zumShop: '🛍️ Zum Shop', sprung: 'Zum Spiel springen',
+    bildWaehlen: '🖼️ Bild aussuchen', fotoKnopf: 'Eigenes Foto in die Werkstatt bringen', fotoKlein: 'Antippen oder Foto hierher ziehen',
+    schutz: '🔒 Deine Fotos bleiben auf deinem Gerät. Sie werden nicht hochgeladen und nicht gespeichert. Wenn du die Seite schließt, sind sie wieder weg.',
+    hauen: '🔨 Hau aufs Rad!', drehtipp: 'Oder dreh das Rad mit dem Finger', ueberspringen: '⏩ Gleich losspielen',
+    sagtKiki: 'Kiki hat mir ihr Foto gebracht! Hau aufs Rad, dann mache ich ein Puzzle daraus.',
+    sagtEigen: 'Oh, ein neues Foto! Hau aufs Rad, dann mache ich ein Puzzle daraus.',
+    sagtArbeit: ['Klopf, klopf …', 'Es rattert schon!', 'Noch ein bisschen …', 'Gleich fertig!'],
+    sagtFertig: 'Tadaa! Dein Puzzle ist fertig. Viel Spaß!', radLabel: (p) => `Puzzlerad, zu ${p} Prozent gedreht`,
+    loslassen: '✨ Foto hier loslassen', eigenesFoto: (i) => `Dein Foto ${i}`, wegnehmen: (i) => `Dein Foto ${i} wegnehmen`,
+    fehler: 'Dieses Foto kann ich leider nicht öffnen. Probier bitte ein anderes (JPG oder PNG).',
+    artTitel: '🎲 Spielart', tauschen: '🧱 Kachelfeld', ziehen: '✋ Teile drumherum', puzzle: '🧩 Echte Puzzleteile',
+    drehKnopf: '🔄 Besonders schwer: Teile verdreht',
+    drehHinweis: ' Besonders schwer: Die Teile liegen verdreht. Tippe ein Teil an, dann dreht es sich.',
+    stufe: '⭐ Schwierigkeit', hilfeTitel: '💡 Hilfe', vorlage: '👀 Vorlage groß ansehen', vorlageAus: '👀 Vorlage ausblenden',
+    tipp: '🧩 Ein Teil richtig legen', richtig: '✅ Richtige Teile zeigen', neu: '🔀 Neu mischen',
+    beispiel: 'So soll es aussehen', beispielKlein: 'Antippen = groß ansehen',
+    zuege: 'Züge', zeit: 'Zeit', richtigZahl: 'Richtig', hilfen: 'Hilfen', vorlageSchild: 'So sieht es fertig aus',
+    anleitungTauschen: 'Alle Teile liegen gemischt im Feld. Zieh ein Teil an seinen richtigen Platz. Liegt es richtig, rastet es mit einem grünen Häkchen ein und bleibt fest.',
+    anleitungPuzzle: 'Echte Puzzleteile mit Nasen und Löchern liegen um das Feld herum. Zieh jedes Teil an seinen Platz. Liegt es richtig, rastet es mit einem grünen Häkchen ein.',
+    anleitungZiehen: 'Zieh die Teile von außen in das Feld. Oder: erst ein Teil antippen, dann den Platz im Feld. Liegt ein Teil richtig, rastet es mit einem grünen Häkchen ein.',
+    geschafft: 'Geschafft! 🎉', naechstes: '➡️ Nächstes Bild', eigenesPuzzeln: '📷 Eigenes Foto puzzeln', anfang: '🔨 Zurück zum Anfang',
+    fertigText: (z, t, h) => `Du hast ${z} ${z === 1 ? 'Zug' : 'Züge'} gebraucht, in ${t}${h ? `, mit ${h} Hilfe${h === 1 ? '' : 'n'}` : ', ganz ohne Hilfe'}.`,
+    teil: (nr, liegt) => `Teil ${nr}${liegt ? ', liegt richtig' : ''}`, platz: (nr) => `Platz ${nr}, leer`,
+    gewaehlt: 'Teil ausgewählt. Tippe jetzt den Platz an.', gelegt: (r, g) => `Gelegt. ${r} von ${g} Teilen liegen richtig.` },
+  en: { titel: "Joti's Photo Workshop", untertitel: 'Joti turns your favourite photo into a puzzle', zumShop: '🛍️ To the shop', sprung: 'Skip to the game',
+    bildWaehlen: '🖼️ Choose a picture', fotoKnopf: 'Bring your own photo to the workshop', fotoKlein: 'Tap here or drag a photo in',
+    schutz: '🔒 Your photos stay on your device. They are not uploaded and not saved. When you close the page, they are gone.',
+    hauen: '🔨 Hit the wheel!', drehtipp: 'Or turn the wheel with your finger', ueberspringen: '⏩ Start playing right away',
+    sagtKiki: 'Kiki brought me her photo! Hit the wheel and I will turn it into a puzzle.',
+    sagtEigen: 'Oh, a new photo! Hit the wheel and I will turn it into a puzzle.',
+    sagtArbeit: ['Knock, knock …', 'It is rattling!', 'A little more …', 'Almost done!'],
+    sagtFertig: 'Ta-da! Your puzzle is ready. Have fun!', radLabel: (p) => `Puzzle wheel, turned ${p} percent`,
+    loslassen: '✨ Drop your photo here', eigenesFoto: (i) => `Your photo ${i}`, wegnehmen: (i) => `Remove your photo ${i}`,
+    fehler: 'Sorry, this photo cannot be opened. Please try another one (JPG or PNG).',
+    artTitel: '🎲 Game type', tauschen: '🧱 Tile board', ziehen: '✋ Pieces around', puzzle: '🧩 Jigsaw pieces',
+    drehKnopf: '🔄 Extra hard: pieces turned',
+    drehHinweis: ' Extra hard: the pieces are turned. Tap a piece to turn it.',
+    stufe: '⭐ Difficulty', hilfeTitel: '💡 Help', vorlage: '👀 Show the picture big', vorlageAus: '👀 Hide the picture',
+    tipp: '🧩 Place one piece', richtig: '✅ Show correct pieces', neu: '🔀 Shuffle again',
+    beispiel: 'This is how it should look', beispielKlein: 'Tap to see it big',
+    zuege: 'Moves', zeit: 'Time', richtigZahl: 'Correct', hilfen: 'Help used', vorlageSchild: 'This is how it looks when finished',
+    anleitungTauschen: 'All the pieces lie mixed up in the frame. Drag a piece to its right spot. When it is right, it locks in with a green tick and stays put.',
+    anleitungPuzzle: 'Real jigsaw pieces with knobs and holes lie around the frame. Drag each piece to its place. When it is right, it locks in with a green tick.',
+    anleitungZiehen: 'Drag the pieces from the outside into the frame. Or tap a piece first, then its place in the frame. When a piece is in the right spot, it locks in with a green tick.',
+    geschafft: 'You did it! 🎉', naechstes: '➡️ Next picture', eigenesPuzzeln: '📷 Puzzle your own photo', anfang: '🔨 Back to the start',
+    fertigText: (z, t, h) => `You needed ${z} move${z === 1 ? '' : 's'} in ${t}${h ? `, with ${h} help${h === 1 ? '' : 's'}` : ', without any help'}.`,
+    teil: (nr, liegt) => `Piece ${nr}${liegt ? ', in the right place' : ''}`, platz: (nr) => `Place ${nr}, empty`,
+    gewaehlt: 'Piece selected. Now tap its place.', gelegt: (r, g) => `Placed. ${r} of ${g} pieces are in the right place.` },
+  el: { titel: 'Το φωτο-εργαστήρι του Joti', untertitel: 'Ο Joti κάνει την αγαπημένη σου φωτογραφία παζλ', zumShop: '🛍️ Στο κατάστημα', sprung: 'Μετάβαση στο παιχνίδι',
+    bildWaehlen: '🖼️ Διάλεξε εικόνα', fotoKnopf: 'Φέρε τη δική σου φωτογραφία στο εργαστήρι', fotoKlein: 'Πάτησε εδώ ή σύρε μια φωτογραφία μέσα',
+    schutz: '🔒 Οι φωτογραφίες σου μένουν στη συσκευή σου. Δεν ανεβαίνουν πουθενά και δεν αποθηκεύονται. Όταν κλείσεις τη σελίδα, χάνονται.',
+    hauen: '🔨 Χτύπα τη ρόδα!', drehtipp: 'Ή γύρισε τη ρόδα με το δάχτυλο', ueberspringen: '⏩ Παίξε αμέσως',
+    sagtKiki: 'Η Kiki μου έφερε τη φωτογραφία της! Χτύπα τη ρόδα και θα τη φτιάξω παζλ.',
+    sagtEigen: 'Α, μια καινούρια φωτογραφία! Χτύπα τη ρόδα και θα τη φτιάξω παζλ.',
+    sagtArbeit: ['Τακ, τακ …', 'Κάτι τρίζει!', 'Λίγο ακόμα …', 'Σχεδόν έτοιμο!'],
+    sagtFertig: 'Τα-ντα! Το παζλ σου είναι έτοιμο. Καλή διασκέδαση!', radLabel: (p) => `Ρόδα του παζλ, γύρισε ${p} τοις εκατό`,
+    loslassen: '✨ Άφησε τη φωτογραφία εδώ', eigenesFoto: (i) => `Η φωτογραφία σου ${i}`, wegnehmen: (i) => `Αφαίρεσε τη φωτογραφία σου ${i}`,
+    fehler: 'Δυστυχώς αυτή η φωτογραφία δεν ανοίγει. Δοκίμασε μια άλλη (JPG ή PNG).',
+    artTitel: '🎲 Τρόπος παιχνιδιού', tauschen: '🧱 Πλακάκια', ziehen: '✋ Κομμάτια γύρω γύρω', puzzle: '🧩 Κομμάτια παζλ',
+    drehKnopf: '🔄 Πολύ δύσκολο: γυρισμένα κομμάτια',
+    drehHinweis: ' Πολύ δύσκολο: τα κομμάτια είναι γυρισμένα. Πάτησε ένα κομμάτι για να γυρίσει.',
+    stufe: '⭐ Δυσκολία', hilfeTitel: '💡 Βοήθεια', vorlage: '👀 Δες την εικόνα μεγάλη', vorlageAus: '👀 Κρύψε την εικόνα',
+    tipp: '🧩 Βάλε ένα κομμάτι σωστά', richtig: '✅ Δείξε τα σωστά κομμάτια', neu: '🔀 Ανακάτεψε ξανά',
+    beispiel: 'Έτσι πρέπει να είναι', beispielKlein: 'Πάτησε για μεγάλη εικόνα',
+    zuege: 'Κινήσεις', zeit: 'Χρόνος', richtigZahl: 'Σωστά', hilfen: 'Βοήθειες', vorlageSchild: 'Έτσι είναι όταν τελειώσει',
+    anleitungTauschen: 'Όλα τα κομμάτια είναι ανακατεμένα μέσα στο πλαίσιο. Σύρε ένα κομμάτι στη σωστή του θέση. Όταν μπει σωστά, κουμπώνει με ένα πράσινο τικ και μένει εκεί.',
+    anleitungPuzzle: 'Αληθινά κομμάτια παζλ με προεξοχές και εσοχές βρίσκονται γύρω από το πλαίσιο. Σύρε κάθε κομμάτι στη θέση του. Όταν μπει σωστά, κουμπώνει με ένα πράσινο τικ.',
+    anleitungZiehen: 'Σύρε τα κομμάτια από έξω μέσα στο πλαίσιο. Ή πάτησε πρώτα ένα κομμάτι και μετά τη θέση του. Όταν ένα κομμάτι μπει σωστά, κουμπώνει με ένα πράσινο τικ.',
+    geschafft: 'Τα κατάφερες! 🎉', naechstes: '➡️ Επόμενη εικόνα', eigenesPuzzeln: '📷 Κάνε παζλ τη δική σου φωτογραφία', anfang: '🔨 Πίσω στην αρχή',
+    fertigText: (z, t, h) => `Χρειάστηκες ${z} ${z === 1 ? 'κίνηση' : 'κινήσεις'} σε ${t}${h ? `, με ${h} ${h === 1 ? 'βοήθεια' : 'βοήθειες'}` : ', χωρίς καμία βοήθεια'}.`,
+    teil: (nr, liegt) => `Κομμάτι ${nr}${liegt ? ', στη σωστή θέση' : ''}`, platz: (nr) => `Θέση ${nr}, άδεια`,
+    gewaehlt: 'Επέλεξες κομμάτι. Τώρα πάτησε τη θέση.', gelegt: (r, g) => `Μπήκε. ${r} από ${g} κομμάτια είναι σωστά.` },
+};
+
+/* ---------- 3. Sprache ---------- */
+let sprache = new URLSearchParams(location.search).get('sprache');
+if (TEXTE[sprache]) localStorage.setItem('kikiSprache', sprache);
+else sprache = localStorage.getItem('kikiSprache');
+if (!TEXTE[sprache]) sprache = 'de';
+const T = () => TEXTE[sprache];
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 4. Spielzustand ----------
+   lage[platz] = welches Teil dort liegt, oder -1 wenn der Platz leer ist
+   ablage      = Teile, die noch außen liegen (nur beim Hineinziehen) */
+let bildNr = 0, stufe = 0, art = 'ziehen';
+let lage = [], ablage = [], gewaehlt = null;   // gewaehlt: {wo:'platz'|'ablage', nr}
+let zuege = 0, hilfen = 0, start = 0, uhr = null, fertig = false, ar = 1;
+let kanten = { h: [], v: [] };   // Puzzleteile: für jede innere Kante, ob die Nase nach unten/rechts (+1) oder oben/links (-1) zeigt
+const drumherumArt = () => art !== 'tauschen';
+let gedreht = false;   // Besonders schwer: Teile liegen verdreht
+let dreh = [];         // dreh[teil] = 0, 90, 180 oder 270 Grad
+// Ein Teil liegt richtig, wenn es auf seinem Platz liegt UND richtig herum ist
+const passt = (t, p) => t === p && !dreh[t];
+// Quadratische Teile kann man in Vierteln drehen, längliche nur auf den Kopf stellen
+const drehSchritt = () => (Math.abs(ar - 1) < 0.05 ? 90 : 180);
+let eingerastet = [];   // Plätze, die gerade frisch eingerastet sind (kurzer grüner Blitz)
+const modus = () => art;
+const n = () => STUFEN[stufe].n;
+const bildUrl = () => bilder[bildNr].src;
+const bildName = (i) => i === 0 ? KIKI[sprache] : T().eigenesFoto(i);
+
+function texteSetzen() {
+  document.documentElement.lang = sprache;
+  document.title = `${T().titel}, kiki.bros.bot`;
+  document.querySelectorAll('[data-t]').forEach((e) => { const w = T()[e.dataset.t]; if (typeof w === 'string') e.textContent = w; });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  $('bilder').setAttribute('aria-label', T().bildWaehlen);
+  $('bilder').innerHTML = bilder.map((b, i) => `<div class="bildkachel">
+      <button type="button" data-bild="${i}" aria-pressed="${i === bildNr}" title="${bildName(i)}"><img src="${b.src}" alt="${bildName(i)}"></button>
+      ${i > 0 ? `<button type="button" class="weg" data-weg="${i}" aria-label="${T().wegnehmen(i)}" title="${T().wegnehmen(i)}">✕</button>` : ''}
+    </div>`).join('');
+  $('arten').setAttribute('aria-label', T().artTitel);
+  $('arten').innerHTML = ARTEN.map((a) => `<button type="button" class="pille" data-art="${a}" aria-pressed="${a === art}">${T()[a]}</button>`).join('');
+  $('stufen').setAttribute('aria-label', T().stufe);
+  $('stufen').innerHTML = STUFEN.map((s, i) => `<button type="button" class="pille" data-stufe="${i}" aria-pressed="${i === stufe}">${s[sprache]}</button>`).join('');
+  $('anleitung').textContent = T()[{ tauschen: 'anleitungTauschen', ziehen: 'anleitungZiehen', puzzle: 'anleitungPuzzle' }[art]] + (gedreht ? T().drehHinweis : '');
+  $('drehKnopf').setAttribute('aria-pressed', gedreht);
+  $('beispielBild').alt = bildName(bildNr);
+  werkstattTexte();
+  naechstesBeschriften();
+  zeichnen();
+}
+
+// Nur ein Bild da (Kiki)? Dann bietet der Knopf im Fertig-Fenster an, ein eigenes Foto zu puzzeln.
+function naechstesBeschriften() { $('naechstes').hidden = bilder.length < 2; }   // „Nächstes Bild“ nur, wenn es eins gibt
+
+/* ---------- 5. Neues Spiel ---------- */
+function gemischt(anzahl) {
+  const a = [...Array(anzahl).keys()];
+  for (let i = anzahl - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function neuesSpiel() {
+  const anzahl = n() ** 2;
+  if (modus() === 'tauschen') {
+    do { lage = gemischt(anzahl); } while (lage.filter((t, p) => t === p).length > anzahl / 8);
+    ablage = [];
+  } else {
+    lage = Array(anzahl).fill(-1);
+    ablage = gemischt(anzahl);
+  }
+  const zufall = () => (Math.random() < 0.5 ? -1 : 1);
+  kanten = { h: Array.from({ length: anzahl }, zufall), v: Array.from({ length: anzahl }, zufall) };
+  const schritte = 360 / drehSchritt();
+  dreh = Array.from({ length: anzahl }, () => (gedreht ? Math.floor(Math.random() * schritte) * drehSchritt() : 0));
+  gewaehlt = null; zuege = 0; hilfen = 0; fertig = false; start = 0;
+  clearInterval(uhr); uhr = null;
+  $('beispielBild').src = bildUrl();
+  ar = bilder[bildNr].ar || 1;
+  const bild = new Image();
+  bild.onload = () => { ar = bild.naturalWidth / bild.naturalHeight; bilder[bildNr].ar = ar; zeichnen(); werkstattBild(); };
+  bild.src = bildUrl();
+  werkstattStarten();
+  texteSetzen();
+}
+
+/* ---------- 6. Zeichnen ---------- */
+const hintergrund = (teil) => {
+  const x = (teil % n()) / (n() - 1) * 100, y = Math.floor(teil / n()) / (n() - 1) * 100;
+  return `background-image:url('${bildUrl()}');background-size:${n() * 100}% ${n() * 100}%;background-position:${x}% ${y}%`;
+};
+const istGewaehlt = (wo, nr) => gewaehlt && gewaehlt.wo === wo && gewaehlt.nr === nr;
+const vorlageHtml = () => `<div class="vorlage" id="vorlage" aria-hidden="true" style="background-image:url('${bildUrl()}')"><span>${T().vorlageSchild}</span></div>`;
+
+function zeichnen() {
+  const vorlageAn = $('vorlage') && $('vorlage').classList.contains('an');
+  zeichnenZiehen();   // beide Spielarten: Teile werden einzeln gezogen
+  if (vorlageAn) $('vorlage').classList.add('an');
+  $('vorlageKnopf').textContent = vorlageAn ? T().vorlageAus : T().vorlage;
+  $('vorlageKnopf').setAttribute('aria-pressed', !!vorlageAn);
+  zahlenZeigen();
+}
+
+function zeichnenTauschen() {
+  $('spielfeld').innerHTML = `<div class="rahmen" style="--ar:${ar}">
+    <div class="brett" role="grid" style="grid-template-columns:repeat(${n()},1fr);aspect-ratio:${ar}">
+    ${lage.map((teil, platz) => `<button type="button" class="teil${istGewaehlt('platz', platz) ? ' gewaehlt' : ''}" data-platz="${platz}" role="gridcell"
+      aria-label="${T().teil(platz + 1, teil === platz)}" aria-pressed="${istGewaehlt('platz', platz)}" style="${hintergrund(teil)}"></button>`).join('')}
+    </div>${vorlageHtml()}</div>`;
+}
+
+// Größe der Teile beim Hineinziehen: Feld in der Mitte, links und rechts je zwei Reihen Teile
+function teilGroesse() {
+  const breit = $('spiel').clientWidth;
+  const hoch = Math.max(320, innerHeight - 260);
+  const k = n();
+  let sw;
+  // Kachelfeld: keine Teile außen. Drumherum: je 2 Teile links und rechts. Puzzleteile brauchen wegen der Nasen mehr Abstand.
+  const seiten = art === 'tauschen' ? 0 : art === 'puzzle' ? 3.5 : 4;   // Puzzleteile: nur 1 Reihe je Seite
+  if (breit > 640) sw = Math.min((breit - (art === 'puzzle' ? 110 : 70)) / (k + seiten), hoch / k * ar, seiten ? 130 : 170);
+  else sw = Math.min((breit - 12) / k, 100);
+  sw = Math.floor(sw);
+  return { sw, sh: Math.floor(sw / ar) };
+}
+
+/* Echte Puzzleteile: Umriss mit Nasen und Löchern.
+   Eine Nase ist eine feste Form (Bezier-Kurven), gezeichnet entlang einer Kante von A nach B.
+   s = +1 Nase nach außen, -1 Loch nach innen, 0 gerade Kante (Rand des Bildes).
+   Die Form ist spiegelgleich, deshalb passt sie genau, egal von welcher Seite man die Kante zeichnet. */
+const NASE = [['L', [0.36, 0]], ['C', [0.42, 0], [0.43, 0.05], [0.4, 0.1]], ['C', [0.34, 0.19], [0.37, 0.3], [0.5, 0.3]],
+  ['C', [0.63, 0.3], [0.66, 0.19], [0.6, 0.1]], ['C', [0.57, 0.05], [0.58, 0], [0.64, 0]], ['L', [1, 0]]];
+function kante(a, b, aussen, s, m) {
+  if (!s) return `L${b[0]},${b[1]} `;
+  const pkt = ([u, v]) => `${(a[0] + u * (b[0] - a[0]) + v * s * m * aussen[0]).toFixed(1)},${(a[1] + u * (b[1] - a[1]) + v * s * m * aussen[1]).toFixed(1)}`;
+  return NASE.map(([art, ...p]) => art + p.map(pkt).join(' ')).join(' ') + ' ';
+}
+function teilPfad(teil, sw, sh, pad) {
+  const k = n(), r = Math.floor(teil / k), c = teil % k, m = Math.min(sw, sh);
+  const oben = r === 0 ? 0 : -kanten.h[(r - 1) * k + c];
+  const rechts = c === k - 1 ? 0 : kanten.v[r * k + c];
+  const unten = r === k - 1 ? 0 : kanten.h[r * k + c];
+  const links = c === 0 ? 0 : -kanten.v[r * k + c - 1];
+  const ol = [pad, pad], or = [pad + sw, pad], ur = [pad + sw, pad + sh], ul = [pad, pad + sh];
+  return `M${ol[0]},${ol[1]} ` + kante(ol, or, [0, -1], oben, m) + kante(or, ur, [1, 0], rechts, m)
+    + kante(ur, ul, [0, 1], unten, m) + kante(ul, ol, [-1, 0], links, m) + 'Z';
+}
+function formSvg(teil, sw, sh, pad) {
+  const k = n(), r = Math.floor(teil / k), c = teil % k, d = teilPfad(teil, sw, sh, pad);
+  return `<svg class="umriss" width="${sw + 2 * pad}" height="${sh + 2 * pad}" style="left:${-pad}px;top:${-pad}px" aria-hidden="true">
+    <defs><clipPath id="form${teil}"><path d="${d}"/></clipPath></defs>
+    <image href="${bildUrl()}" x="${pad - c * sw}" y="${pad - r * sh}" width="${k * sw}" height="${k * sh}" preserveAspectRatio="none" clip-path="url(#form${teil})"/>
+    <path d="${d}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/></svg>`;
+}
+
+function zeichnenZiehen() {
+  const { sw, sh } = teilGroesse();
+  const drumherum = drumherumArt();
+  const form = art === 'puzzle';
+  const pad = form ? Math.ceil(Math.min(sw, sh) * 0.32) : 0;   // so weit stehen die Nasen über
+  const lu = form ? pad * 2 : 3, rand = form ? pad + 4 : 4;      // Abstand der Teile in der Ablage
+  const reihen = form ? 1 : 2;   // Puzzleteile brauchen wegen der Nasen mehr Platz: links und rechts nur je eine Reihe
+  const seite = sw * reihen + lu * (reihen - 1) + rand * 2 + 4;
+  // so viele Teile je Seite, dass die Seitenreihe etwa so hoch ist wie das Feld
+  const proReihe = form ? Math.max(1, Math.floor((n() * sh + lu) / (sh + lu))) : n();
+  const seiteZahl = drumherum && innerWidth > 640 && $('spiel').clientWidth > 640 ? proReihe * reihen : 0;
+  const stueck = (teil, wo, nr) => {
+    const fest = wo === 'platz' && passt(teil, nr);
+    return `<button type="button" class="stueck${form ? ' form' : ''}${fest ? ' fest' : ''}${fest && eingerastet.includes(nr) ? ' eingerastet' : ''}${istGewaehlt(wo, nr) ? ' gewaehlt' : ''}" data-teil="${teil}" data-wo="${wo}" data-nr="${nr}"
+    aria-label="${T().teil(teil + 1, fest)}" ${fest ? 'aria-disabled="true" tabindex="-1"' : `aria-pressed="${istGewaehlt(wo, nr)}"`} style="--dreh:${dreh[teil] || 0}deg;${form ? '' : hintergrund(teil)}">${form ? formSvg(teil, sw, sh, pad) : ''}</button>`;
+  };
+  const ablageStuecke = ablage.map((teil, i) => stueck(teil, 'ablage', i));
+  const links = ablageStuecke.slice(0, seiteZahl).join('');
+  const rechts = ablageStuecke.slice(seiteZahl, seiteZahl * 2).join('');
+  const unten = ablageStuecke.slice(seiteZahl * 2).join('');
+  $('spielfeld').innerHTML = `<div class="ziehfeld${drumherum ? '' : ' kachel'}" style="--sw:${sw}px;--sh:${sh}px;--feld:${sw * n() + 8}px;--seite:${seite}px;--lu:${lu}px;--rand:${rand}px">
+    ${drumherum ? `<div class="ablage links" data-ablage="1">${links}</div>` : ''}
+    <div class="rahmen"><div class="leerbrett" role="grid" style="grid-template-columns:repeat(${n()},${sw}px)">
+      ${lage.map((teil, platz) => `<div class="zelle" data-zelle="${platz}" role="gridcell" ${teil < 0 ? `tabindex="0" aria-label="${T().platz(platz + 1)}"` : ''}>${teil >= 0 ? stueck(teil, 'platz', platz) : ''}</div>`).join('')}
+    </div>${vorlageHtml()}</div>
+    ${drumherum ? `<div class="ablage rechts" data-ablage="1">${rechts}</div>
+    <div class="ablage unten" data-ablage="1">${unten}</div>` : ''}
+  </div>`;
+}
+
+function zahlenZeigen() {
+  $('zuege').textContent = zuege;
+  $('hilfen').textContent = hilfen;
+  $('richtigZahl').textContent = `${lage.filter(passt).length}/${lage.length}`;
+  const s = start ? Math.floor((Date.now() - start) / 1000) : 0;
+  $('zeit').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function uhrStarten() {
+  if (start) return;
+  start = Date.now();
+  uhr = setInterval(zahlenZeigen, 1000);
+}
+
+/* ---------- 7. Teile bewegen ---------- */
+function teilVon(ort) { return ort.wo === 'platz' ? lage[ort.nr] : ablage[ort.nr]; }
+
+function bewegen(von, nach, zaehlen = true) {
+  const teil = teilVon(von);
+  gewaehlt = null;
+  if (teil === undefined || teil < 0) { zeichnen(); return; }
+  if (nach.wo === 'ablage') {
+    if (von.wo === 'ablage') { zeichnen(); return; }
+    lage[von.nr] = -1; ablage.push(teil);
+  } else {
+    if (von.wo === 'platz' && von.nr === nach.nr) { zeichnen(); return; }
+    if (passt(lage[nach.nr], nach.nr)) { zeichnen(); return; }   // eingerastete Teile bleiben fest
+    const dort = lage[nach.nr];
+    if (von.wo === 'platz') { lage[von.nr] = dort; }
+    else { ablage.splice(von.nr, 1); if (dort >= 0) ablage.push(dort); }
+    lage[nach.nr] = teil;
+  }
+  if (zaehlen) zuege++;
+  eingerastet = [];
+  if (nach.wo === 'platz' && passt(teil, nach.nr)) eingerastet.push(nach.nr);
+  if (von.wo === 'platz' && passt(lage[von.nr], von.nr)) eingerastet.push(von.nr);
+  zeichnen();
+  eingerastet = [];
+  pruefen();
+}
+
+function pruefen() {
+  const richtig = lage.filter(passt).length;
+  $('ansage').textContent = T().gelegt(richtig, lage.length);
+  if (richtig === lage.length && !fertig) {
+    fertig = true;
+    clearInterval(uhr);
+    zahlenZeigen();
+    $('fertigText').textContent = T().fertigText(zuege, $('zeit').textContent, hilfen);
+    setTimeout(() => { $('fertig').classList.add('an'); $('nochmal').focus(); }, 400);
+  }
+}
+
+function fokus(sel) { const e = document.querySelector(sel); if (e) e.focus(); }
+
+/* Antippen (Maus, Finger, Tastatur): erst auswählen, dann Ziel antippen */
+let geradeGezogen = false;
+$('spielfeld').addEventListener('click', (e) => {
+  if (geradeGezogen) { geradeGezogen = false; return; }
+  if (fertig) return;
+  if (e.target.closest('.vorlage')) { $('vorlageKnopf').click(); return; }
+  uhrStarten();
+  const st = e.target.closest('.stueck');
+  const zelle = e.target.closest('.zelle');
+  const abl = e.target.closest('[data-ablage]');
+  if (st && st.classList.contains('fest')) return;
+  if (st && gedreht && dreh[+st.dataset.teil]) { drehen(st); return; }   // verdrehtes Teil: Antippen dreht es
+  if (st) {
+    const ort = { wo: st.dataset.wo, nr: +st.dataset.nr };
+    if (gewaehlt && ort.wo === 'platz' && !(gewaehlt.wo === 'platz' && gewaehlt.nr === ort.nr)) { bewegen(gewaehlt, ort); fokus(`[data-zelle="${ort.nr}"] .stueck`); return; }
+    gewaehlt = istGewaehlt(ort.wo, ort.nr) ? null : ort;
+    zeichnen();
+    if (gewaehlt) $('ansage').textContent = T().gewaehlt;
+    fokus(`.stueck[data-wo="${ort.wo}"][data-nr="${ort.nr}"]`);
+  } else if (zelle && gewaehlt) {
+    const platz = +zelle.dataset.zelle;
+    bewegen(gewaehlt, { wo: 'platz', nr: platz });
+    fokus(`[data-zelle="${platz}"] .stueck`);
+  } else if (abl && gewaehlt && gewaehlt.wo === 'platz') {
+    bewegen(gewaehlt, { wo: 'ablage', nr: 0 });
+  }
+});
+$('spielfeld').addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('zelle')) { e.preventDefault(); e.target.click(); }
+  if ((e.key === 'r' || e.key === 'R') && e.target.classList.contains('stueck') && !e.target.classList.contains('fest')) drehen(e.target);   // Taste R dreht
+});
+
+// Ein Teil um einen Schritt weiterdrehen. Liegt es danach richtig auf seinem Platz, rastet es ein.
+function drehen(st) {
+  const teil = +st.dataset.teil, wo = st.dataset.wo, nr = +st.dataset.nr;
+  dreh[teil] = (dreh[teil] + drehSchritt()) % 360;
+  zuege++;
+  st.style.setProperty('--dreh', (dreh[teil] === 0 ? 360 : dreh[teil]) + 'deg');   // sanft weiterdrehen, nicht zurück
+  setTimeout(() => {
+    eingerastet = wo === 'platz' && passt(teil, nr) ? [nr] : [];
+    zeichnen();
+    eingerastet = [];
+    pruefen();
+    fokus(`.stueck[data-wo="${wo}"][data-nr="${nr}"]`);
+  }, 220);
+}
+
+/* Ziehen mit Finger oder Maus (in beiden Spielarten) */
+let zug = null;
+$('spielfeld').addEventListener('pointerdown', (e) => {
+  if (document.querySelector('.stueck.fliegt')) { zug = null; zeichnen(); return; }
+  const st = e.target.closest('.stueck');
+  if (!st || st.classList.contains('fest') || fertig || e.button > 0) return;
+  zug = { st, x: e.clientX, y: e.clientY, von: { wo: st.dataset.wo, nr: +st.dataset.nr }, aktiv: false, id: e.pointerId };
+});
+addEventListener('pointermove', (e) => {
+  if (!zug || e.pointerId !== zug.id) return;
+  if (!zug.aktiv) {
+    if (Math.hypot(e.clientX - zug.x, e.clientY - zug.y) < 6) return;
+    zug.aktiv = true;
+    uhrStarten();
+    const r = zug.st.getBoundingClientRect();
+    zug.dx = zug.x - r.left; zug.dy = zug.y - r.top;
+    zug.st.style.width = r.width + 'px'; zug.st.style.height = r.height + 'px';
+    zug.st.classList.add('fliegt');
+    // Handy/Tablet: zieht man ein Teil an den oberen oder unteren Rand, scrollt die Seite mit
+    zug.scroller = setInterval(() => {
+      if (!zug) return;
+      const rand = 70;
+      if (zug.y < rand) scrollBy(0, -14); else if (zug.y > innerHeight - rand) scrollBy(0, 14);
+    }, 30);
+  }
+  zug.y = e.clientY;
+  e.preventDefault();
+  zug.st.style.left = (e.clientX - zug.dx) + 'px';
+  zug.st.style.top = (e.clientY - zug.dy) + 'px';
+  document.querySelectorAll('.zelle.ziel').forEach((z) => z.classList.remove('ziel'));
+  const unter = document.elementFromPoint(e.clientX, e.clientY);
+  const z = unter && unter.closest('.zelle'); if (z) z.classList.add('ziel');
+}, { passive: false });
+addEventListener('pointerup', (e) => {
+  if (!zug || e.pointerId !== zug.id) return;
+  const z = zug; zug = null;
+  clearInterval(z.scroller);
+  if (!z.aktiv) return;
+  geradeGezogen = true;
+  setTimeout(() => { geradeGezogen = false; }, 50);
+  const unter = document.elementFromPoint(e.clientX, e.clientY);
+  const zelle = unter && unter.closest('.zelle');
+  const abl = unter && unter.closest('[data-ablage]');
+  if (zelle) bewegen(z.von, { wo: 'platz', nr: +zelle.dataset.zelle });
+  else if (abl) bewegen(z.von, { wo: 'ablage', nr: 0 });
+  else zeichnen();
+});
+addEventListener('pointercancel', () => { if (zug) { clearInterval(zug.scroller); zug = null; zeichnen(); } });
+addEventListener('blur', () => { if (zug) { clearInterval(zug.scroller); zug = null; zeichnen(); } });
+document.addEventListener('mouseleave', () => { if (zug && zug.aktiv) { clearInterval(zug.scroller); zug = null; zeichnen(); } });
+
+/* Pfeiltasten beim Tauschen */
+$('spielfeld').addEventListener('keydown', (e) => {
+  const k = e.target.closest('.teil'); if (!k) return;
+  const p = +k.dataset.platz, kk = n();
+  const ziel = { ArrowRight: p + 1, ArrowLeft: p - 1, ArrowDown: p + kk, ArrowUp: p - kk }[e.key];
+  if (ziel === undefined || ziel < 0 || ziel >= lage.length) return;
+  if ((e.key === 'ArrowRight' && ziel % kk === 0) || (e.key === 'ArrowLeft' && p % kk === 0)) return;
+  e.preventDefault();
+  fokus(`[data-platz="${ziel}"]`);
+});
+
+/* ---------- 8. Hilfe ---------- */
+$('vorlageKnopf').addEventListener('click', () => {
+  const v = $('vorlage'); if (!v) return;
+  const an = v.classList.toggle('an');
+  $('vorlageKnopf').setAttribute('aria-pressed', an);
+  $('vorlageKnopf').textContent = an ? T().vorlageAus : T().vorlage;
+});
+$('beispiel').addEventListener('click', () => {
+  if (!$('vorlage').classList.contains('an')) $('vorlageKnopf').click();
+  $('spielfeld').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+$('tippKnopf').addEventListener('click', () => {
+  if (fertig || $('spielfeld').hidden) return;   // erst wenn Joti das Puzzle fertig hat
+  const platz = lage.findIndex((t, p) => !passt(t, p));
+  if (platz < 0) return;
+  uhrStarten();
+  hilfen++;
+  const imFeld = lage.indexOf(platz);
+  const von = imFeld >= 0 ? { wo: 'platz', nr: imFeld } : { wo: 'ablage', nr: ablage.indexOf(platz) };
+  dreh[platz] = 0;   // der Tipp dreht das Teil auch gleich richtig herum
+  if (lage[platz] === platz) { eingerastet = [platz]; zeichnen(); eingerastet = []; pruefen(); }
+  else {
+    if (drumherumArt() && lage[platz] >= 0 && von.wo === 'ablage') {
+      ablage.push(lage[platz]); lage[platz] = -1;
+    }
+    bewegen(von, { wo: 'platz', nr: platz }, false);
+  }
+  const k = document.querySelector(`[data-platz="${platz}"], [data-zelle="${platz}"] .stueck`);
+  if (k) { k.classList.add('blitz'); k.focus(); }
+});
+
+$('richtigKnopf').addEventListener('click', () => {
+  if ($('spielfeld').hidden) return;
+  hilfen++;
+  zahlenZeigen();
+  document.querySelectorAll('.teil, .zelle .stueck').forEach((k) => {
+    const platz = k.dataset.platz !== undefined ? +k.dataset.platz : +k.dataset.nr;
+    if (passt(lage[platz], platz)) k.classList.add('richtig-zeigen');
+  });
+  setTimeout(() => document.querySelectorAll('.richtig-zeigen').forEach((k) => k.classList.remove('richtig-zeigen')), 2500);
+});
+
+/* ---------- 9. Eigene Fotos hineinzaubern ----------
+   Das Foto wird NUR im Browser gelesen und verkleinert (damit das Spiel flüssig läuft).
+   Es geht an keinen Server und wird nirgendwo gespeichert. */
+function verkleinern(datei) {
+  return new Promise((fertigMachen, fehlschlag) => {
+    const roh = URL.createObjectURL(datei);
+    const img = new Image();
+    img.onload = () => {
+      const gross = 1400;
+      const f = Math.min(1, gross / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * f); c.height = Math.round(img.naturalHeight * f);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(roh);
+      c.toBlob((blob) => blob ? fertigMachen({ src: URL.createObjectURL(blob), ar: c.width / c.height }) : fehlschlag(), 'image/jpeg', 0.9);
+    };
+    img.onerror = () => { URL.revokeObjectURL(roh); fehlschlag(); };
+    img.src = roh;
+  });
+}
+
+async function fotosHinein(dateien) {
+  $('meldung').textContent = '';
+  const neu = [];
+  for (const d of dateien) {
+    if (!d.type.startsWith('image/')) { $('meldung').textContent = T().fehler; continue; }
+    try { neu.push(await verkleinern(d)); } catch { $('meldung').textContent = T().fehler; }
+  }
+  if (!neu.length) return;
+  bildNr = bilder.length;          // das erste neue Foto gleich spielen
+  bilder.push(...neu);
+  $('fertig').classList.remove('an');
+  neuesSpiel();
+  $('spiel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('zauberfeld').addEventListener('click', () => $('fotoWahl').click());
+$('fotoWahl').addEventListener('change', (e) => { fotosHinein([...e.target.files]); e.target.value = ''; });
+
+// Foto auf das Zauberfeld oder irgendwo auf die Seite ziehen
+let ziehTiefe = 0;
+const istDatei = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+addEventListener('dragenter', (e) => { if (!istDatei(e)) return; e.preventDefault(); ziehTiefe++; $('ganzeseite').classList.add('an'); $('zauberfeld').classList.add('drueber'); });
+addEventListener('dragover', (e) => { if (istDatei(e)) e.preventDefault(); });
+addEventListener('dragleave', () => { if (--ziehTiefe <= 0) { ziehTiefe = 0; $('ganzeseite').classList.remove('an'); $('zauberfeld').classList.remove('drueber'); } });
+addEventListener('drop', (e) => {
+  if (!istDatei(e)) return;
+  e.preventDefault(); ziehTiefe = 0;
+  $('ganzeseite').classList.remove('an'); $('zauberfeld').classList.remove('drueber');
+  fotosHinein([...e.dataTransfer.files]);
+});
+
+/* ---------- 10. Jotis Werkstatt ----------
+   Vor jedem neuen Puzzle: Joti haut mit dem Hammer aufs Puzzlerad (Knopf) oder man dreht das Rad selbst.
+   Nach einer ganzen Umdrehung zerfällt das Foto in Puzzleteile, dann geht das Spiel los. */
+const ZIEL = 360;   // so viele Grad muss das Rad gedreht werden
+let werk = { gesamt: 0, winkel: 0, fertig: true, letzte: null, funkenBei: 45 };
+
+// Das Zahnrad zeichnen: 12 Zähne außen, 6 Löcher in Flieder und Mint (wie das Einstellungs-Rädchen)
+(function radAnmalen() {
+  const zaehne = 12, aussen = 96, innen = 80, pkt = (r, grad) => {
+    const a = grad * Math.PI / 180; return `${(100 + r * Math.sin(a)).toFixed(1)},${(100 - r * Math.cos(a)).toFixed(1)}`;
+  };
+  let d = '';
+  for (let i = 0; i < zaehne; i++) {
+    const g = i * 360 / zaehne;   // ein Zahn: unten breit, oben etwas schmaler
+    d += `${i ? 'L' : 'M'}${pkt(innen, g)} L${pkt(aussen, g + 5)} L${pkt(aussen, g + 13)} L${pkt(innen, g + 18)} `;
+  }
+  $('zaehne').setAttribute('d', d + 'Z');
+  const farben = ['#d9c6f5', '#9fe0c9', '#b79be6', '#c8eee1', '#8c6cd1', '#2f9e86'];
+  $('radloecher').innerHTML = farben.map((f, i) => {
+    const [x, y] = pkt(47, i * 60).split(',');
+    return `<circle cx="${x}" cy="${y}" r="14" fill="${f}" stroke="#063f3f" stroke-width="3"/>`;
+  }).join('');
+})();
+
+function werkstattStarten() {
+  werk = { gesamt: 0, winkel: 0, fertig: false, letzte: null, funkenBei: 45 };
+  $('fotobox').querySelectorAll('.flugteil').forEach((t) => t.remove());
+  $('fotoboxBild').style.visibility = '';
+  $('rad').classList.remove('sanft');
+  $('rad').style.transform = 'rotate(0deg)';
+  $('radbox').style.setProperty('--fort', 0);
+  $('schnittlinien').style.opacity = 0;
+  $('werkstatt').hidden = false;
+  $('spielfeld').hidden = true;
+  werkstattBild();
+}
+
+function werkstattBild() {
+  $('fotoboxBild').src = bildUrl();
+  $('fotobox').style.aspectRatio = ar;
+  $('fotobox').style.setProperty('--n', n());
+}
+
+function werkstattTexte() {
+  const fort = Math.min(1, werk.gesamt / ZIEL);
+  let satz;
+  if (werk.fertig && werk.gesamt >= ZIEL) satz = T().sagtFertig;
+  else if (werk.gesamt > 0) satz = T().sagtArbeit[Math.min(3, Math.floor(fort * 4))];
+  else satz = bildNr === 0 ? T().sagtKiki : T().sagtEigen;
+  $('sprechblase').textContent = satz;
+  $('radbox').setAttribute('aria-label', T().radLabel(Math.round(fort * 100)));
+  $('fotoboxBild').alt = bildName(bildNr);
+}
+
+function funkenSpruehen() {
+  const box = $('radbox');
+  for (let i = 0; i < 3; i++) {
+    const f = document.createElement('span');
+    f.className = 'funke';
+    f.textContent = ['✨', '⭐', '💫'][i];
+    f.style.left = (40 + Math.random() * 120) + 'px';
+    f.style.top = (40 + Math.random() * 120) + 'px';
+    f.style.setProperty('--fx', (Math.random() * 160 - 80) + 'px');
+    f.style.setProperty('--fy', (-40 - Math.random() * 80) + 'px');
+    box.appendChild(f);
+    setTimeout(() => f.remove(), 850);
+  }
+}
+
+// Animation neu starten: Klasse weg, Browser kurz neu messen lassen, Klasse wieder dran.
+// getBoundingClientRect klappt auch beim Hammer (SVG), offsetWidth gibt es dort nicht.
+function neuAnimieren(el, klasse) {
+  el.classList.remove(klasse); el.getBoundingClientRect(); el.classList.add(klasse);
+  // Nach dem Ende die Klasse wieder abnehmen, dann startet der nächste Schlag sicher von vorn
+  el.addEventListener('animationend', function weg(e) { if (e.target === el) { el.classList.remove(klasse); el.removeEventListener('animationend', weg); } });
+}
+
+function radDrehen(grad, sanft) {
+  if (werk.fertig) return;
+  werk.winkel += grad;
+  if (grad > 0) werk.gesamt += grad;
+  $('rad').classList.toggle('sanft', sanft);
+  $('rad').style.transform = `rotate(${werk.winkel}deg)`;
+  const fort = Math.min(1, werk.gesamt / ZIEL);
+  $('radbox').style.setProperty('--fort', fort);
+  $('schnittlinien').style.opacity = fort;
+  if (werk.gesamt >= werk.funkenBei) { werk.funkenBei += 45; funkenSpruehen(); neuAnimieren($('meister'), 'arbeitet'); }
+  werkstattTexte();
+  if (fort >= 1) { werk.fertig = true; werkstattTexte(); setTimeout(zerschneiden, sanft ? 500 : 200); }
+}
+
+// Das Foto zerfällt in Puzzleteile, die auseinanderfliegen
+function zerschneiden() {
+  const k = n(), box = $('fotobox');
+  for (let i = 0; i < k * k; i++) {
+    const t = document.createElement('div');
+    t.className = 'flugteil';
+    t.style.cssText = `left:${(i % k) * 100 / k}%;top:${Math.floor(i / k) * 100 / k}%;width:${100 / k}%;height:${100 / k}%;${hintergrund(i)}`;
+    box.appendChild(t);
+  }
+  $('fotoboxBild').style.visibility = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    box.querySelectorAll('.flugteil').forEach((t) => {
+      t.style.transform = `translate(${Math.random() * 240 - 120}px, ${Math.random() * 160 - 80}px) rotate(${Math.random() * 90 - 45}deg)`;
+      t.style.opacity = '0';
+    });
+  }));
+  setTimeout(zumSpiel, 1000);
+}
+
+function zumSpiel() {
+  werk.fertig = true;
+  $('werkstatt').hidden = true;
+  $('spielfeld').hidden = false;
+  zeichnen();
+  neuAnimieren($('spielfeld'), 'auftauchen');
+}
+
+let hammerSchlaegt = false;   // während eines Schlags zählen weitere Klicks nicht, sonst ruckelt der Hammer nur
+$('hauKnopf').addEventListener('click', () => {
+  if (werk.fertig || hammerSchlaegt) return;
+  hammerSchlaegt = true;
+  setTimeout(() => { hammerSchlaegt = false; }, 900);
+  neuAnimieren($('hammer'), 'haut');
+  setTimeout(() => {   // Treffer: bei 60 % der Hammer-Bewegung (0,9 s)
+    neuAnimieren($('radbox'), 'getroffen');
+    neuAnimieren($('bums'), 'knall');
+    radDrehen(90, true);
+  }, 540);
+});
+$('ueberspringen').addEventListener('click', zumSpiel);
+$('hammer').addEventListener('click', () => $('hauKnopf').click());
+
+// Das Rad mit Finger oder Maus drehen
+const winkelVon = (e) => { const r = $('radbox').getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
+$('radbox').addEventListener('pointerdown', (e) => {
+  if (werk.fertig) return;
+  try { $('radbox').setPointerCapture(e.pointerId); } catch { /* manche Geräte erlauben das nicht, Drehen klappt trotzdem */ }
+  werk.letzte = winkelVon(e);
+});
+$('radbox').addEventListener('pointermove', (e) => {
+  if (werk.letzte === null || werk.fertig) return;
+  const a = winkelVon(e);
+  let d = a - werk.letzte;
+  if (d > Math.PI) d -= 2 * Math.PI;
+  if (d < -Math.PI) d += 2 * Math.PI;
+  werk.letzte = a;
+  radDrehen(d * 180 / Math.PI, false);
+});
+['pointerup', 'pointercancel'].forEach((art) => $('radbox').addEventListener(art, () => { werk.letzte = null; }));
+
+/* ---------- 11. Auswahl, Neu, Fertig ---------- */
+document.querySelector('.seite').addEventListener('click', (e) => {
+  const w = e.target.closest('[data-weg]');
+  if (w) {
+    const i = +w.dataset.weg;
+    URL.revokeObjectURL(bilder[i].src);
+    bilder.splice(i, 1);
+    if (bildNr === i) { bildNr = 0; neuesSpiel(); }
+    else { if (bildNr > i) bildNr--; texteSetzen(); }
+    return;
+  }
+  const b = e.target.closest('[data-bild]'); if (b) { bildNr = +b.dataset.bild; neuesSpiel(); return; }
+  const a = e.target.closest('[data-art]'); if (a) { art = a.dataset.art; neuesSpiel(); return; }
+  const s = e.target.closest('[data-stufe]'); if (s) { stufe = +s.dataset.stufe; neuesSpiel(); }
+});
+$('neuKnopf').addEventListener('click', neuesSpiel);
+$('drehKnopf').addEventListener('click', () => { gedreht = !gedreht; neuesSpiel(); });
+$('naechstes').addEventListener('click', () => { $('fertig').classList.remove('an'); bildNr = (bildNr + 1) % bilder.length; neuesSpiel(); });
+$('eigenesKnopf').addEventListener('click', () => { $('fertig').classList.remove('an'); $('fotoWahl').click(); });   // Fotoauswahl öffnen
+// Zurück zum Anfang: wieder Joti mit Hammer und Zahnrad (gleiches Bild)
+const zumAnfang = () => { $('fertig').classList.remove('an'); neuesSpiel(); $('spiel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('nochmal').addEventListener('click', zumAnfang);
+$('anfangKnopf').addEventListener('click', zumAnfang);
+document.querySelectorAll('[data-sprache]').forEach((b) => b.addEventListener('click', () => {
+  sprache = b.dataset.sprache;
+  localStorage.setItem('kikiSprache', sprache);
+  $('fertig').classList.remove('an');
+  neuesSpiel();   // nach dem Sprachwechsel geht es wieder bei Joti mit dem Hammer los
+}));
+let groesseUhr;
+addEventListener('resize', () => { clearTimeout(groesseUhr); groesseUhr = setTimeout(() => { if (!zug && !$('spielfeld').hidden) zeichnen(); }, 150); });
+
+neuesSpiel();
+</script>
+</body>
+</html>
