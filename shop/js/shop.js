@@ -230,7 +230,7 @@ function vorlesenUmschalten(knopf) {
 // Beim Verlassen der Seite das Vorlesen beenden
 addEventListener('pagehide', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
 
-/* ---------- Startseite: die 9 Kacheln ---------- */
+/* ---------- Startseite: die Kacheln ---------- */
 function kachelnZeichnen() {
   const ziel = document.getElementById('kacheln');
   if (!ziel) return;

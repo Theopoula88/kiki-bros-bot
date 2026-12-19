@@ -185,6 +185,7 @@ const DATEN = {
   en: {
     kat: {
       spiele: ['Digital Games', 'Fun for big & small'],
+      fotowerkstatt: ["Joti's Photo Workshop", 'Turn your photo into a puzzle'],
       wochenplaner: ['Planners & Calendars', 'Your week, sweetly sorted'],
       finanzplaner: ['Budget Planner', 'Keep track of your money'],
       basteln: ['Craft & Colour', 'Make, search, colour and solve puzzles'],
@@ -256,6 +257,7 @@ const DATEN = {
   el: {
     kat: {
       spiele: ['Ψηφιακά παιχνίδια', 'Διασκέδαση για μικρούς και μεγάλους'],
+      fotowerkstatt: ['Το φωτο-εργαστήρι του Joti', 'Κάνε τη φωτογραφία σου παζλ'],
       wochenplaner: ['Πλάνα & ημερολόγια', 'Η εβδομάδα σου, γλυκά οργανωμένη'],
       finanzplaner: ['Οικονομικός προγραμματιστής', 'Έχε πάντα την εικόνα'],
       basteln: ['Χειροτεχνία & ζωγραφική', 'Φτιάξε, ψάξε, ζωγράφισε και λύσε γρίφους'],

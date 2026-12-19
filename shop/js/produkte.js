@@ -21,10 +21,12 @@ const SHOP = {
   versandfreiAb: 50,
 };
 
-/* Die 9 Kacheln auf der Startseite (Reihenfolge = Reihenfolge im Shop)
+/* Die 10 Kacheln auf der Startseite (Reihenfolge = Reihenfolge im Shop)
    bild = runder Kopf in der Kachel (ohne bild wird das icon gezeigt) */
 const KATEGORIEN = [
   { id: 'spiele',       titel: 'Digitale Spiele',     icon: '🎮', bild: 'bilder/koepfe/mick.webp', farbe: 'tuerkis',    text: 'Spielspaß für Groß & Klein' },
+  // Eigene Kachel für Jotis Spiel (Dezember 2026, auf Jotis Wunsch)
+  { id: 'fotowerkstatt', titel: 'Jotis Fotowerkstatt', icon: '📷', bild: 'bilder/koepfe/joti.webp', farbe: 'minze', text: 'Mach aus deinem Foto ein Puzzle' },
   { id: 'wochenplaner', titel: 'Planer & Kalender',   icon: '📅', bild: 'bilder/koepfe/kiki.webp', farbe: 'flieder',    text: 'Deine Woche, zuckersüß sortiert' },
   { id: 'finanzplaner', titel: 'Finanzplaner',        icon: '💰', bild: 'bilder/koepfe/joti.webp', farbe: 'minze',   text: 'Den Überblick behalten' },
   // Ersetzt die Kachel „Genähte Beutel“ (Dezember 2026). Die Beutel kommen zurück, sobald es schöne Fotos gibt.
@@ -139,7 +141,7 @@ const PRODUKTE = [
   },
   {
     // Jotis eigene Idee. Kurzer Link zum Spiel: …/kiki-bros-bot/jotis-fotowerkstatt/
-    id: 'jotis-fotowerkstatt', kat: 'spiele', icon: '📷', kopf: 'joti',
+    id: 'jotis-fotowerkstatt', kat: 'fotowerkstatt', icon: '📷', kopf: 'joti',
     name: 'Jotis Fotowerkstatt',
     preis: 3.90,
     text: 'Jotis Idee: Mach aus deinem eigenen Foto ein Puzzle! Kind, Baby oder Hund: Foto aussuchen, Joti haut mit dem Hammer aufs Zahnrad, und los geht es. Kachelfeld, Teile drumherum oder echte Puzzleteile, 16 bis 64 Teile. Deine Fotos bleiben auf deinem Gerät.',
