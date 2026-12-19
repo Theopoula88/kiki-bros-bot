@@ -180,6 +180,13 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-kiki-figur-3.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
   },
   {
+    id: 'biskoti-figur-1', kat: 'basteln', icon: '🤖', kopfBild: 'bilder/biskoti-figur-1.webp',
+    name: 'Biskoti Figur 1',
+    preis: 2.90,
+    text: 'Biskoti zum Basteln: ein großer Roboter mit beweglichen Armen und Beinen, glänzenden Kopfhörern, Jeans-Latzhose mit leuchtendem Herz und blauen Schuhen. Fertig ca. 42 cm groß, auf 3 Seiten mit Anleitung. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-biskoti-figur-1.webp', // nur ein Muster, die echten PDFs liegen privat (druckvorlagen-privat/bastelbogen)
+  },
+  {
     id: 'biskoti-sucht', kat: 'basteln', icon: '🔍', kopf: 'biskoti',
     name: 'Biskoti sucht',
     preis: 3.90,
