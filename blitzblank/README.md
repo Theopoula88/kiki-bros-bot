@@ -20,9 +20,11 @@ Alles gibt es auf **Deutsch, Englisch und Griechisch**, zum Lesen und zum Vorles
 | `index.html` | Die ganze App in **einer** Datei: Aussehen (CSS), Texte und Ablauf (JavaScript). Sie braucht kein Internet und keine Programme. |
 | `bilder/kiki-biskoti.webp` | Bild 1: Kiki und Biskoti putzen Zähne (für den Putz-Timer) |
 | `bilder/mick-kiki-biskoti.webp` | Bild 2: Mick, Kiki und Biskoti putzen Zähne (für das Spiel) |
+| `bilder/mick.webp` | Bild 3: Mick putzt Zähne im blauen Kapuzenpulli |
+| `bilder/schlafanzug.webp` | Bild 4: ein Junge im gestreiften Schlafanzug putzt Zähne |
 | `vorschau-server.ps1` | Kleiner Webserver, um die App auf dem Laptop zu testen |
 
-Beide Bilder sind **1402 × 1122 Pixel** groß und werden immer ganz gezeigt, nie abgeschnitten.
+Bild 1 und 2 sind **1402 × 1122 Pixel** groß (Querformat), Bild 3 und 4 **1254 × 1254 Pixel** (quadratisch). Der Rahmen passt sich jedem Bild an, so wird nie etwas abgeschnitten. Die Liste der Bilder steht in `index.html` bei **`BILDER`**, mit Dateiname und echter Größe. Ein neues Bild kommt in den Ordner `bilder/` und als neue Zeile in `BILDER`, dazu ein kurzer Beschreibungstext (`bild5`) in allen drei Sprachen bei `TEXTE`.
 
 ## Auf dem Laptop starten
 
@@ -45,7 +47,7 @@ Dann im Browser öffnen: http://localhost:5197
 
 Einen Knopf „Zum Shop“ gibt es absichtlich **nicht**: Wer die App gekauft hat, dem gehört sie.
 
-**Startseite:** zwei große Karten mit Bild, Titel, kurzem Text und dem Knopf „▶ Los geht’s!“. Darunter die Tempo-Wahl fürs Spiel (🐢 Leicht, 🐇 Mittel, 🚀 Schnell) und die Zahl der gesammelten Putz-Sterne.
+**Startseite:** zwei große Karten mit Bild, Titel, kurzem Text und dem Knopf „▶ Los geht’s!“. Unter jedem großen Bild steht **„🖼️ Such dir dein Bild aus:“** mit 4 kleinen Bildern. Das Kind tippt sein Lieblingsbild an, das große Bild wechselt, und Timer bzw. Spiel starten mit genau diesem Bild. Timer und Spiel haben jeweils ihre eigene Auswahl (Standard: Bild 1 für den Timer, Bild 2 fürs Spiel), und die App merkt sich die Wahl. Darunter die Tempo-Wahl fürs Spiel (🐢 Leicht, 🐇 Mittel, 🚀 Schnell) und die Zahl der gesammelten Putz-Sterne.
 
 **Auf den Spielseiten** gibt es oben immer einen roten Knopf **✖ Beenden** (zurück zur Startseite) und **⏸ Pause**. Die Taste `Esc` beendet ebenfalls.
 
@@ -123,6 +125,7 @@ Alle Geräusche und die Melodie werden im Browser selbst erzeugt (Web Audio API)
 | `kikiTon` | Ton an/aus |
 | `kikiZahnMusik` | Musik an/aus |
 | `kikiZahnStufe` | gewähltes Tempo |
+| `kikiZahnBildTimer` / `kikiZahnBildSpiel` | ausgesuchtes Bild für Timer und Spiel |
 | `kikiPutzSterne` | Zahl der gesammelten Putz-Sterne |
 | `kikiZuckerRekord0/1/2` | Rekord je Tempo-Stufe |
 
@@ -137,7 +140,7 @@ Es werden keine persönlichen Daten gespeichert oder verschickt.
 ## Figuren (Schreibweise beachten!)
 
 - **Kiki**: Mädchen mit blau-blonden Locken
-- **Mick**: Junge mit Brille
+- **Mick**: Junge mit Brille (auch allein auf Bild 3)
 - **Biskoti**: der kleine Roboter mit weißem Gesicht und Kopfhörern (immer B-I-S-K-O-T-I schreiben, nie „Biscotti“, „Pico“ oder „Philo“)
 
 ## Texte ändern
@@ -149,7 +152,7 @@ Alle Texte stehen in `index.html` im Abschnitt **`TEXTE`**, getrennt nach `de`, 
 ## Kurzauftrag zum Nachbauen (für eine andere KI)
 
 > Baue eine Zahnputz-App für Kinder als **eine einzige HTML-Datei** (HTML, CSS und JavaScript, ohne Bibliotheken und ohne Internet). Sprachen: Deutsch, Englisch und Griechisch, umschaltbar oben und per `?sprache=`. Alle Sätze werden in einer Sprechblase angezeigt **und** mit `speechSynthesis` in der richtigen Sprache vorgelesen. Fehlt die Stimme, wird nicht vorgelesen, und ein Hinweis erklärt, wie man sie in Windows dazuholt. Oben immer sichtbar: Sprache, großer Knopf „Vorlesen an/aus“, „Ton an/aus“, „Musik an/aus“ (leise, selbst erzeugte Melodie mit Web Audio) und ein großer Knopf „❓ Hilfe“, der passende Erklärungen zeigt, vorliest und das Spiel solange anhält. Kein Shop-Knopf.
-> Startseite mit zwei großen Karten:
+> Startseite mit zwei großen Karten. Unter jedem großen Bild eine Reihe kleiner Bilder zum Aussuchen (4 Bilder, Querformat und quadratisch gemischt). Das gewählte Bild wird für Timer bzw. Spiel benutzt, und der Rahmen passt sich dem Bildformat an, ohne etwas abzuschneiden:
 > 1. **Putz-Timer** (Bild 1): 2 Minuten. Über dem Bild liegt ein beschlagener Spiegel (Canvas), der gleichmäßig in zufälliger Rasterreihenfolge freigewischt wird. Großer Countdown-Ring. Ein Mund mit nur 2 Feldern (linke Seite, rechte Seite, je 1 Minute), das aktive Feld leuchtet. Nach 1 Minute sagt Biskoti „Jetzt putzt du auf der rechten Seite!“, Tipps zwischendurch, „Noch 10 Sekunden“, Ende mit Fanfare, Konfetti und einem Putz-Stern.
 > 2. **Zuckermonster-Jagd** (Bild 2): 45 Sekunden. Monster 🦠 (1 Punkt) und 👾 (2 Wischer, 3 Punkte) flitzen über das Bild und werden mit Maus oder Finger **weggewischt** (Drüberfahren genügt, Zahnbürsten-Mauszeiger). Lolli 🍭 nicht berühren (−2). Goldene Zahnbürste 🪥 räumt alles ab. Combos, wachsendes Tempo, Endspurt, 3 Tempo-Stufen, Sterne und Rekord am Ende.
 > Auf jeder Spielseite große Knöpfe „✖ Beenden“ und „⏸ Pause“, am Ende „🔁 Nochmal“ und „🏠 Startseite“. Bilder immer ganz zeigen, nie abschneiden. Farben Flieder, Mint und Türkis. Figuren: Kiki, Mick und Biskoti (genau so geschrieben).

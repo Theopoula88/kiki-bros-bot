@@ -44,12 +44,17 @@
   .einstellungen b { color: var(--lila); }
   .hinweis { text-align: center; font-weight: 700; color: var(--lila); margin-bottom: 12px; font-size: 1.1rem; }
   .karten { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .karte { background: #fff; border: 3px solid transparent; border-radius: 22px; padding: 16px; text-align: left; box-shadow: 0 4px 18px rgba(112,73,184,.12); display: flex; flex-direction: column; gap: 10px; }
+  .karte { background: #fff; border: 3px solid transparent; border-radius: 22px; padding: 16px; box-shadow: 0 4px 18px rgba(112,73,184,.12); display: flex; flex-direction: column; gap: 10px; }
   .karte:hover { border-color: #7ad3c4; }
-  .karte img { width: 100%; aspect-ratio: 1402 / 1122; object-fit: cover; border-radius: 14px; display: block; }
+  .karte .kartenbild { width: 100%; aspect-ratio: 1402 / 1122; object-fit: contain; background: var(--lila-hell); border-radius: 14px; display: block; cursor: pointer; }
+  .bildwahl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .bildwahl b { color: var(--lila); width: 100%; }
+  .mini { width: 66px; height: 66px; border-radius: 12px; border: 3px solid #ddd0ea; padding: 0; background: var(--lila-hell); overflow: hidden; }
+  .mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .mini[aria-pressed="true"] { border-color: var(--tuerkis); box-shadow: 0 0 0 3px var(--mint); transform: scale(1.08); }
   .karte strong { display: block; font-size: 1.35rem; color: var(--lila); margin-bottom: 4px; }
   .karte span { color: var(--leise); line-height: 1.4; font-size: 1.05rem; }
-  .karte .los { display: block; width: fit-content; margin-top: 12px; background: var(--lila); color: #fff; font-style: normal; font-weight: 800; font-size: 1.3rem;
+  .karte .los { display: block; width: fit-content; margin-top: 12px; background: var(--lila); color: #fff; border: 0; font-style: normal; font-weight: 800; font-size: 1.3rem;
     border-radius: 999px; padding: 12px 28px; box-shadow: 0 4px 0 #4e2f8a; }
   .karte:hover .los { background: #5d3aa0; }
   .sternzahl { text-align: center; margin-top: 16px; font-weight: 700; color: var(--tuerkis); font-size: 1.1rem; }
@@ -174,8 +179,18 @@
   <section id="start">
     <p class="hinweis" data-t="hinweis"></p>
     <div class="karten">
-      <button type="button" class="karte" data-modus="timer"><img src="bilder/kiki-biskoti.webp" alt="" data-alt="bild1"><span><strong data-t="timerTitel"></strong><span data-t="timerText"></span><em class="los" data-t="los"></em></span></button>
-      <button type="button" class="karte" data-modus="spiel"><img src="bilder/mick-kiki-biskoti.webp" alt="" data-alt="bild2"><span><strong data-t="spielTitel"></strong><span data-t="spielText"></span><em class="los" data-t="los"></em></span></button>
+      <div class="karte">
+        <img class="kartenbild" id="kartenbildTimer" src="bilder/kiki-biskoti.webp" alt="" data-modus="timer">
+        <div class="bildwahl" data-fuer="timer"></div>
+        <div><strong data-t="timerTitel"></strong><span data-t="timerText"></span></div>
+        <button type="button" class="los" data-modus="timer" data-t="los"></button>
+      </div>
+      <div class="karte">
+        <img class="kartenbild" id="kartenbildSpiel" src="bilder/mick-kiki-biskoti.webp" alt="" data-modus="spiel">
+        <div class="bildwahl" data-fuer="spiel"></div>
+        <div><strong data-t="spielTitel"></strong><span data-t="spielText"></span></div>
+        <button type="button" class="los" data-modus="spiel" data-t="los"></button>
+      </div>
     </div>
     <div class="einstellungen">
       <b data-t="stufe"></b>
@@ -192,7 +207,7 @@
     </div>
     <div class="timergitter">
       <div class="bildbox" id="spiegel">
-        <img src="bilder/kiki-biskoti.webp" alt="" data-alt="bild1">
+        <img id="timerBild" src="bilder/kiki-biskoti.webp" alt="">
         <canvas id="nebel" aria-hidden="true"></canvas>
       </div>
       <div class="tafel">
@@ -220,7 +235,7 @@
     </div>
     <p class="anleitung" data-t="anleitung"></p>
     <div class="bildbox feld" id="feld">
-      <img src="bilder/mick-kiki-biskoti.webp" alt="" data-alt="bild2">
+      <img id="spielBild" src="bilder/mick-kiki-biskoti.webp" alt="">
       <div class="pausenschild">⏸</div>
     </div>
   </section>
@@ -252,6 +267,7 @@ const TEXTE = {
     titel: 'Blitzblank mit Kiki & Biskoti', untertitel: 'Zähneputzen mit Spaß und Action', hilfe: '❓ Hilfe',
     hinweis: '👇 Such dir aus: Putz-Timer oder Spiel!', los: '▶ Los geht’s!',
     bild1: 'Kiki und Biskoti putzen Zähne am Waschbecken', bild2: 'Mick, Kiki und Biskoti putzen zusammen Zähne',
+    bild3: 'Mick putzt Zähne im blauen Kapuzenpulli', bild4: 'Ein Junge im gestreiften Schlafanzug putzt Zähne', bildWaehlen: '🖼️ Such dir dein Bild aus:', bildNr: (n) => `Bild ${n}`,
     timerTitel: '🪥 Putz-Timer', timerText: '2 Minuten putzen mit Kiki und Biskoti. Der beschlagene Spiegel wird immer klarer. Biskoti sagt dir, wo du putzt!',
     spielTitel: '👾 Zuckermonster-Jagd', spielText: 'Mit Mick, Kiki und Biskoti: Wisch die Zuckermonster weg, bevor sie an die Zähne kommen!',
     stufe: '⭐ Tempo fürs Spiel:', vorleseAn: '🗣️ Vorlesen an', vorleseAus: '🤐 Vorlesen aus', stimmeFehlt: '🗣️ Auf diesem Gerät gibt es noch keine deutsche Vorlese-Stimme. So holst du sie in Windows dazu: Einstellungen → Zeit und Sprache → Sprache → Stimmen hinzufügen → Deutsch. Auf dem Handy ist sie meistens schon da.', tonAn: '🔊 Ton an', tonAus: '🔇 Ton aus', musikAn: '🎵 Musik an', musikAus: '🎵 Musik aus',
@@ -264,7 +280,7 @@ const TEXTE = {
     endeTimer: 'Zwei Minuten geschafft! Deine Zähne glänzen. Du hast einen Putz-Stern bekommen.', endeTimerTitel: '✨ Blitzblank! ✨',
     endeSpielTitel: '🦷 Zähne gerettet!', endeSpiel: (e, p, best) => `Du hast ${e} Zuckermonster weggeputzt und ${p} Punkte geholt.${best ? ' Neuer Rekord! 🏆' : ''}`,
     hilfeTitel: '❓ So geht’s', hilfeZu: '👍 Alles klar',
-    hilfeStart: ['🪥 Putz-Timer: Drück auf „Los geht’s“ und putz 2 Minuten lang. Der Spiegel wird dabei immer klarer.',
+    hilfeStart: ['🖼️ Unter jedem großen Bild kannst du dein Lieblingsbild antippen.', '🪥 Putz-Timer: Drück auf „Los geht’s“ und putz 2 Minuten lang. Der Spiegel wird dabei immer klarer.',
       '👾 Zuckermonster-Jagd: Wisch die Monster mit der Maus oder dem Finger schnell weg. Unten kannst du das Tempo aussuchen.',
       '🗣️ Vorlesen und 🔊 Ton machst du oben an oder aus. Die Sprache wählst du mit DE, EN oder ΕΛ.'],
     hilfeTimer: ['🦷 Biskoti sagt dir, wo du putzt: erst die linke Seite, dann die rechte Seite. Jede Seite 1 Minute.',
@@ -288,6 +304,7 @@ const TEXTE = {
     titel: 'Sparkly Clean with Kiki & Biskoti', untertitel: 'Brushing teeth with fun and action', hilfe: '❓ Help',
     hinweis: '👇 Pick one: brushing timer or game!', los: '▶ Let’s go!',
     bild1: 'Kiki and Biskoti brushing their teeth at the sink', bild2: 'Mick, Kiki and Biskoti brushing their teeth together',
+    bild3: 'Mick brushing his teeth in a blue hoodie', bild4: 'A boy in striped pyjamas brushing his teeth', bildWaehlen: '🖼️ Pick your picture:', bildNr: (n) => `Picture ${n}`,
     timerTitel: '🪥 Brushing Timer', timerText: 'Brush for 2 minutes with Kiki and Biskoti. The steamy mirror gets clearer and clearer. Biskoti tells you where to brush!',
     spielTitel: '👾 Sugar Monster Hunt', spielText: 'With Mick, Kiki and Biskoti: wipe the sugar monsters away before they reach the teeth!',
     stufe: '⭐ Game speed:', vorleseAn: '🗣️ Read aloud on', vorleseAus: '🤐 Read aloud off', stimmeFehlt: '🗣️ This device has no English reading voice yet. To add it on Windows: Settings → Time & language → Speech → Add voices → English. Phones usually have it already.', tonAn: '🔊 Sound on', tonAus: '🔇 Sound off', musikAn: '🎵 Music on', musikAus: '🎵 Music off',
@@ -300,7 +317,7 @@ const TEXTE = {
     endeTimer: 'Two minutes done! Your teeth are shining. You got a brushing star.', endeTimerTitel: '✨ Sparkly clean! ✨',
     endeSpielTitel: '🦷 Teeth saved!', endeSpiel: (e, p, best) => `You brushed away ${e} sugar monsters and scored ${p} points.${best ? ' New record! 🏆' : ''}`,
     hilfeTitel: '❓ How it works', hilfeZu: '👍 Got it',
-    hilfeStart: ['🪥 Brushing timer: press “Let’s go” and brush for 2 minutes. The mirror gets clearer while you brush.',
+    hilfeStart: ['🖼️ Below each big picture you can tap your favourite picture.', '🪥 Brushing timer: press “Let’s go” and brush for 2 minutes. The mirror gets clearer while you brush.',
       '👾 Sugar monster hunt: wipe the monsters away quickly with the mouse or your finger. You can pick the speed below.',
       '🗣️ Turn read aloud and 🔊 sound on or off at the top. Choose the language with DE, EN or ΕΛ.'],
     hilfeTimer: ['🦷 Biskoti tells you where to brush: first the left side, then the right side. One minute for each side.',
@@ -324,6 +341,7 @@ const TEXTE = {
     titel: 'Αστραφτερά δόντια με την Kiki και τον Biskoti', untertitel: 'Βούρτσισμα δοντιών με κέφι και δράση', hilfe: '❓ Βοήθεια',
     hinweis: '👇 Διάλεξε: χρονόμετρο ή παιχνίδι!', los: '▶ Ξεκινάμε!',
     bild1: 'Η Kiki και ο Biskoti βουρτσίζουν τα δόντια τους στον νιπτήρα', bild2: 'Ο Mick, η Kiki και ο Biskoti βουρτσίζουν μαζί τα δόντια τους',
+    bild3: 'Ο Mick βουρτσίζει τα δόντια του με μπλε φούτερ', bild4: 'Ένα αγόρι με ριγέ πιτζάμες βουρτσίζει τα δόντια του', bildWaehlen: '🖼️ Διάλεξε την εικόνα σου:', bildNr: (n) => `Εικόνα ${n}`,
     timerTitel: '🪥 Χρονόμετρο βουρτσίσματος', timerText: 'Βούρτσισε 2 λεπτά με την Kiki και τον Biskoti. Ο θολός καθρέφτης γίνεται όλο και πιο καθαρός. Ο Biskoti σου λέει πού να βουρτσίσεις!',
     spielTitel: '👾 Κυνήγι τερατακιών ζάχαρης', spielText: 'Με τον Mick, την Kiki και τον Biskoti: σκούπισε τα τερατάκια ζάχαρης πριν φτάσουν στα δόντια!',
     stufe: '⭐ Ταχύτητα παιχνιδιού:', vorleseAn: '🗣️ Ανάγνωση ανοιχτή', vorleseAus: '🤐 Ανάγνωση κλειστή', stimmeFehlt: '🗣️ Σε αυτή τη συσκευή δεν υπάρχει ακόμα ελληνική φωνή ανάγνωσης. Στα Windows: Ρυθμίσεις → Ώρα και γλώσσα → Ομιλία → Προσθήκη φωνών → Ελληνικά. Στα κινητά υπάρχει συνήθως ήδη.', tonAn: '🔊 Ήχος ανοιχτός', tonAus: '🔇 Ήχος κλειστός', musikAn: '🎵 Μουσική ανοιχτή', musikAus: '🎵 Μουσική κλειστή',
@@ -336,7 +354,7 @@ const TEXTE = {
     endeTimer: 'Τα κατάφερες, δύο λεπτά! Τα δόντια σου λάμπουν. Κέρδισες ένα αστέρι.', endeTimerTitel: '✨ Αστράφτουν! ✨',
     endeSpielTitel: '🦷 Τα δόντια σώθηκαν!', endeSpiel: (e, p, best) => `Καθάρισες ${e} τερατάκια ζάχαρης και πήρες ${p} πόντους.${best ? ' Νέο ρεκόρ! 🏆' : ''}`,
     hilfeTitel: '❓ Πώς λειτουργεί', hilfeZu: '👍 Εντάξει',
-    hilfeStart: ['🪥 Χρονόμετρο: Πάτησε «Ξεκινάμε!» και βούρτσισε 2 λεπτά. Ο καθρέφτης καθαρίζει όσο βουρτσίζεις.',
+    hilfeStart: ['🖼️ Κάτω από κάθε μεγάλη εικόνα μπορείς να πατήσεις την αγαπημένη σου εικόνα.', '🪥 Χρονόμετρο: Πάτησε «Ξεκινάμε!» και βούρτσισε 2 λεπτά. Ο καθρέφτης καθαρίζει όσο βουρτσίζεις.',
       '👾 Κυνήγι τερατακιών: Σκούπισε γρήγορα τα τερατάκια με το ποντίκι ή με το δάχτυλο. Κάτω διαλέγεις την ταχύτητα.',
       '🗣️ Την ανάγνωση και τον 🔊 ήχο τα ανοίγεις ή τα κλείνεις επάνω. Τη γλώσσα τη διαλέγεις με DE, EN ή ΕΛ.'],
     hilfeTimer: ['🦷 Ο Biskoti σου λέει πού να βουρτσίσεις: πρώτα την αριστερή πλευρά, μετά τη δεξιά. Ένα λεπτό για κάθε πλευρά.',
@@ -369,6 +387,13 @@ const STUFEN = [
   { de: '🚀 Schnell', en: '🚀 Fast', el: '🚀 Γρήγορο', leben: 1600, takt: 430 },
 ];
 const NAMEN = { kiki: 'Kiki', mick: 'Mick', biskoti: 'Biskoti' };
+// Bilder zum Aussuchen (w und h = echte Größe, damit der Rahmen passt und nichts abgeschnitten wird)
+const BILDER = [
+  { datei: 'kiki-biskoti.webp', w: 1402, h: 1122, alt: 'bild1' },
+  { datei: 'mick-kiki-biskoti.webp', w: 1402, h: 1122, alt: 'bild2' },
+  { datei: 'mick.webp', w: 1254, h: 1254, alt: 'bild3' },
+  { datei: 'schlafanzug.webp', w: 1254, h: 1254, alt: 'bild4' },
+];
 
 /* ---------- 3. Sprache, Ton, Vorlesen ---------- */
 let sprache = new URLSearchParams(location.search).get('sprache');
@@ -381,12 +406,31 @@ const zufall = (a, b) => a + Math.random() * (b - a);
 let stufe = +(localStorage.getItem('kikiZahnStufe') || 0) || 0;
 let ton = localStorage.getItem('kikiTon') !== 'aus', vorlesen = localStorage.getItem('kikiVorlesen') !== 'aus';
 let modus = null, laeuft = false, pausiert = false, raf = 0, letzte = 0;
+const gemerktesBild = (key, standard) => { const n = parseInt(localStorage.getItem(key), 10); return n >= 0 && n < BILDER.length ? n : standard; };
+const bildWahl = { timer: gemerktesBild('kikiZahnBildTimer', 0), spiel: gemerktesBild('kikiZahnBildSpiel', 1) };
+
+function bildSetzen(img, i, box) {
+  const b = BILDER[i];
+  img.src = 'bilder/' + b.datei; img.alt = T()[b.alt];
+  if (box) { box.style.aspectRatio = `${b.w} / ${b.h}`; box.style.width = `min(100%, calc(72vh * ${b.w} / ${b.h}))`; }
+}
+function bilderZeigen() {
+  document.querySelectorAll('.bildwahl').forEach((wahl) => {
+    const fuer = wahl.dataset.fuer;
+    wahl.innerHTML = `<b>${T().bildWaehlen}</b>` + BILDER.map((b, i) =>
+      `<button type="button" class="mini" data-bild="${i}" aria-pressed="${i === bildWahl[fuer]}" aria-label="${T().bildNr(i + 1)}: ${T()[b.alt]}"><img src="bilder/${b.datei}" alt=""></button>`).join('');
+  });
+  bildSetzen($('kartenbildTimer'), bildWahl.timer);
+  bildSetzen($('kartenbildSpiel'), bildWahl.spiel);
+  bildSetzen($('timerBild'), bildWahl.timer, $('spiegel'));
+  bildSetzen($('spielBild'), bildWahl.spiel, $('feld'));
+}
 
 function texteSetzen() {
   document.documentElement.lang = sprache;
   document.title = `${T().titel}, kiki.bros.bot`;
   document.querySelectorAll('[data-t]').forEach((e) => { const w = T()[e.dataset.t]; if (typeof w === 'string') e.textContent = w; });
-  document.querySelectorAll('[data-alt]').forEach((e) => { e.alt = T()[e.dataset.alt]; });
+  bilderZeigen();
   document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
   $('stufen').innerHTML = STUFEN.map((s, i) => `<button type="button" class="pille" data-stufe="${i}" aria-pressed="${i === stufe}">${s[sprache]}</button>`).join('');
   $('tonKnopf').textContent = ton ? T().tonAn : T().tonAus;
@@ -846,6 +890,14 @@ function schleife(t) {
 /* ---------- 7. Knöpfe ---------- */
 document.querySelectorAll('[data-modus]').forEach((b) => b.addEventListener('click', () => (b.dataset.modus === 'timer' ? timerStarten() : spielStarten())));
 document.querySelectorAll('.beenden').forEach((b) => b.addEventListener('click', beenden));
+document.querySelectorAll('.bildwahl').forEach((wahl) => wahl.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bild]');
+  if (!b) return;
+  const fuer = wahl.dataset.fuer;
+  bildWahl[fuer] = +b.dataset.bild;
+  localStorage.setItem(fuer === 'timer' ? 'kikiZahnBildTimer' : 'kikiZahnBildSpiel', bildWahl[fuer]);
+  klang('plopp'); bilderZeigen();
+}));
 $('timerPause').addEventListener('click', () => pauseSetzen(!pausiert));
 $('spielPause').addEventListener('click', () => pauseSetzen(!pausiert));
 $('nochmal').addEventListener('click', () => (modus === 'timer' ? timerStarten() : spielStarten()));
