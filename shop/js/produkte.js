@@ -245,6 +245,14 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-zahlenraetsel-heft2.webp', // nur ein Muster
   },
   {
+    // Spar-Paket auf Teas Wunsch: Heft 1 + Heft 2 zusammen (einzeln 9,80 €)
+    id: 'zahlenraetsel-sparpaket', kat: 'zahlenraetsel', icon: '🎁', kopf: 'kiki',
+    name: 'Kikis Zahlenrätsel: Spar-Paket mit beiden Heften',
+    preis: 7.90,
+    text: 'Rätselheft 1 und Rätselheft 2 zusammen: 56 verschiedene Sudokus zum Ausdrucken, 28 leichte und 28 mittlere, mit Kiki, Biskoti und ihren Freunden in der Ecke und allen Lösungen. Einzeln kosten die Hefte 9,80 €, im Paket sparst du 1,90 €. Auf Deutsch, Englisch und Griechisch, als PDF.',
+    vorschau: 'bilder/muster-zahlenraetsel-sparpaket.webp', // nur ein Muster
+  },
+  {
     // „Kikis Zahlenrätsel“ als Handy-Spiel. Liegt NICHT auf GitHub (kostet Geld), Ordner zahlenraetsel/ ist in .gitignore
     id: 'zahlenraetsel-spiel', kat: 'zahlenraetsel', icon: '📱', kopf: 'biskoti-kopfhoerer',
     name: 'Kikis Zahlenrätsel: das Handy-Spiel',
