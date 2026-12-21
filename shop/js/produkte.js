@@ -21,7 +21,7 @@ const SHOP = {
   versandfreiAb: 50,
 };
 
-/* Die 11 Kacheln auf der Startseite (Reihenfolge = Reihenfolge im Shop)
+/* Die 12 Kacheln auf der Startseite (Reihenfolge = Reihenfolge im Shop)
    bild = runder Kopf in der Kachel (ohne bild wird das icon gezeigt) */
 const KATEGORIEN = [
   { id: 'spiele',       titel: 'Digitale Spiele',     icon: '🎮', bild: 'bilder/koepfe/mick.webp', farbe: 'tuerkis',    text: 'Spielspaß für Groß & Klein' },
@@ -33,6 +33,7 @@ const KATEGORIEN = [
   { id: 'basteln',      titel: 'Basteln & Malen',     icon: '✂️', bild: 'bilder/koepfe/kiki-zwei-dutts.webp', farbe: 'aqua',     text: 'Basteln, suchen, malen und rätseln' },
   // Eigene Kachel für Teas Sprachkarten / Bildwörter (21.12.2026)
   { id: 'sprachkarten', titel: 'Sprachkarten',        icon: '🗣️', bild: 'bilder/koepfe/kiki-schmetterling.webp', farbe: 'tuerkis', text: 'Bildwörter auf Deutsch, Englisch & Griechisch' },
+  { id: 'zahlenraetsel', titel: 'Kikis Zahlenrätsel', icon: '🔢', bild: 'bilder/koepfe/kiki-zwinkern.webp', farbe: 'minze', text: 'Sudoku zum Ausdrucken und am Handy' },
   { id: 'printables',   titel: 'Printables',          icon: '🖨️', bild: 'bilder/koepfe/kiki-flieder.webp', farbe: 'lavendel',    text: 'Schönes zum Ausdrucken für jeden Tag' },
   { id: 'werkstatt',    titel: 'Kikis Spaßwerkstatt', icon: '🎲', bild: 'bilder/koepfe/kiki-mint.webp', farbe: 'flieder', text: 'Witz des Tages & Ausredengenerator', extra: 2 },
   { id: 'helfer',       titel: 'Kleine Helfer-Apps',  icon: '🤖', bild: 'bilder/koepfe/biskoti.webp', farbe: 'flieder',    text: 'Von Biskoti persönlich gebaut' },
@@ -226,6 +227,22 @@ const PRODUKTE = [
     preis: 3.90,
     text: 'Wo hat sich Biskoti versteckt? 6 Suchbilder für die ganze Familie, in jedem verstecken sich 5 Biskotis. Mit Lösungen, auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-suchbilder.webp', // nur ein Muster, das echte PDF liegt privat (druckvorlagen-privat)
+  },
+  {
+    // „Kikis Zahlenrätsel“ als Heft. PDFs privat (druckvorlagen-privat/zahlenraetsel), andere Rätsel als im Handy-Spiel
+    id: 'zahlenraetsel-heft', kat: 'zahlenraetsel', icon: '📖', kopf: 'kiki-zwinkern',
+    name: 'Kikis Zahlenrätsel: das Rätselheft',
+    preis: 4.90,
+    text: '28 Sudokus zum Ausdrucken: 14 leichte und 14 mittlere, jedes mit genau einer Lösung. Bei jedem zweiten Rätsel schaut eine unserer Figuren oben in der Ecke vorbei. Die Lösungen stehen hinten im Heft. 32 Seiten, auf Deutsch, Englisch und Griechisch, als PDF.',
+    vorschau: 'bilder/muster-zahlenraetsel-heft.webp', // nur ein Muster
+  },
+  {
+    // „Kikis Zahlenrätsel“ als Handy-Spiel. Liegt NICHT auf GitHub (kostet Geld), Ordner zahlenraetsel/ ist in .gitignore
+    id: 'zahlenraetsel-spiel', kat: 'zahlenraetsel', icon: '📱', kopf: 'biskoti-kopfhoerer',
+    name: 'Kikis Zahlenrätsel: das Handy-Spiel',
+    preis: 3.90,
+    text: '30 Sudokus zum Spielen am Handy oder Tablet, andere als im Heft: 15 leichte und 15 mittlere. Mit Notizen, Tipp-Knopf und Zurück-Knopf, falsche Zahlen werden auf Wunsch rot. Dein Spielstand wird gemerkt, so kannst du jederzeit weiterspielen. Auf Deutsch, Englisch und Griechisch.',
+    vorschau: 'bilder/muster-zahlenraetsel-spiel.webp', // nur ein Muster
   },
   {
     // Teas Sprachkarten, komplett (ohne die private Seite „Unsere Geschichte“). Die PDFs liegen privat (druckvorlagen-privat/sprachkarten)
