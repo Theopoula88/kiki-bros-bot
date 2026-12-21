@@ -284,7 +284,7 @@ function kategorieZeichnen() {
     if (p.bald) knopf = `<button class="knopf klein" disabled>${t('baldErhaeltlich')}</button>`;
     else if (gratis) knopf = p.vorschau ? (/\.pdf$/i.test(p.vorschau)   // PDF zum Ausdrucken: neuer Tab, Knopf sagt auch „herunterladen“
       ? `<a class="knopf klein" href="${p.vorschau}" target="_blank" rel="noopener">${t('kostenlosLaden')}</a>`
-      : `<a class="knopf klein" href="${p.vorschau}">${t('kostenlosOeffnen')}</a>`) : '';
+      : `<a class="knopf klein" href="${p.vorschau}">${t(p.herunterladen ? 'kostenlosLaden' : 'kostenlosOeffnen')}</a>`) : '';
     else knopf = `<button class="knopf klein" data-kaufen="${p.id}">${t('inDenKorb')}</button>`;
     const mot = motiveFuer(p);
     const motivKnoepfe = mot.length && !p.bald ? `

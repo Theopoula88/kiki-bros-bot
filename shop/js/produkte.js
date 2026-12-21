@@ -92,7 +92,7 @@ const PRODUKTE = [
   },
   {
     // ÜBERRASCHUNG: kleine Gratis-Geschenke
-    id: 'handy-hintergruende', kat: 'ueberraschung', icon: '📱', kopf: 'kiki-zwinkern',
+    id: 'handy-hintergruende', kat: 'ueberraschung', herunterladen: true, // Knopf: „Kostenlos öffnen & herunterladen“ (Tea, 21.12.) icon: '📱', kopf: 'kiki-zwinkern',
     name: 'Handy-Hintergründe',
     preis: 0,
     text: 'Unsere Figuren für dein Handy: sieben zuckersüße Hintergrundbilder zum Herunterladen, gratis!',
