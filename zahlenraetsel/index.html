@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kikis Zahlenrätsel kiki.bros.bot</title>
+<meta name="theme-color" content="#7049b8">
+<!--
+  „Kikis Zahlenrätsel“: Sudoku zum Spielen am Handy, von kiki.bros.bot (DE/EN/EL)
+  30 Rätsel (1–15 leicht, 16–30 mittel), jedes mit genau einer Lösung (raetsel.js, erzeugt vom
+  Rätsel-Generator im privaten Ordner). Es sind ANDERE Rätsel als im gedruckten Heft.
+  Bei jedem zweiten Rätsel steht oben ein Bild mit einer unserer Figuren.
+  Vorerst öffentlich, damit Familie und Freunde testen können (Tea, 21.12.2026). Vor dem Verkaufsstart aus GitHub nehmen.
+  Antippen: Feld wählen, dann Zahl unten. Notizen: kleine Merkzahlen. Tipp: füllt ein Feld richtig aus.
+  Der Spielstand jedes Rätsels wird im Browser gemerkt (man kann aufhören und später weitermachen).
+  Alles steckt in dieser Datei: oben Aussehen (CSS), dann Gerüst (HTML), unten Logik (JavaScript).
+-->
+<style>
+  :root { --lila: #7049b8; --lila-hell: #efe6fb; --mint: #2bb3b1; --text: #2b2340; --rot: #d63a5a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--text); min-height: 100vh;
+    background: radial-gradient(circle at 0 0, #e6d6f7 0, transparent 45%), radial-gradient(circle at 100% 0, #d4f1e8 0, transparent 45%), #f6f1fb; }
+  .seite { max-width: 560px; margin: 0 auto; padding: 12px 12px 40px; }
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  header img.kopf { width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--mint); }
+  h1 { margin: 0; font-size: 1.45rem; color: var(--lila); }
+  header p { margin: 2px 0 0; font-size: .9rem; }
+  .sprache { margin-left: auto; display: flex; gap: 4px; }
+  .sprache button { border: 1px solid #ddd0ea; background: #fff; border-radius: 999px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+  .sprache button[aria-pressed="true"] { background: var(--lila); color: #fff; border-color: var(--lila); }
+  .oben { display: flex; gap: 8px; width: 100%; justify-content: flex-end; }
+  .oben a, .oben button { font: inherit; font-weight: 700; font-size: .9rem; text-decoration: none; cursor: pointer; border: 0; border-radius: 999px; padding: 7px 14px; background: var(--lila); color: #fff; }
+  .oben .shop { background: var(--mint); }
+  [hidden] { display: none !important; }
+
+  /* ---------- Übersicht ---------- */
+  .karte { background: #fff; border-radius: 18px; padding: 16px 14px 20px; margin-top: 12px; box-shadow: 0 10px 26px rgba(112,73,184,.15); }
+  .karte h2 { margin: 0 0 6px; color: var(--lila); font-size: 1.2rem; }
+  .karte p { margin: 0 0 12px; }
+  .liste { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .liste button { aspect-ratio: 1; border: 2px solid #ddd0ea; border-radius: 14px; background: #fff; font: inherit; font-size: 1.15rem; font-weight: 800; color: var(--lila); cursor: pointer; position: relative; }
+  .liste button.angefangen { border-color: var(--lila); background: var(--lila-hell); }
+  .liste button.geloest { border-color: var(--mint); background: var(--mint); color: #fff; }
+  .liste button.geloest::after { content: "✓"; position: absolute; right: 4px; top: 1px; font-size: .8rem; }
+
+  /* ---------- Spiel ---------- */
+  .spielkopf { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+  .spielkopf .titel b { display: block; font-size: 1.1rem; color: var(--lila); }
+  .spielkopf .titel span { font-size: .85rem; }
+  .spielkopf .uhr { background: #fff; border-radius: 999px; padding: 5px 12px; font-weight: 700; box-shadow: 0 2px 6px rgba(112,73,184,.15); }
+  .spielkopf img.eck { margin-left: auto; height: 74px; width: auto; max-width: 120px; object-fit: contain; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--lila); }
+  .spielkopf .rechts { margin-left: auto; }
+  .brett { display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; aspect-ratio: 1; background: #fff; border: 3px solid var(--lila); border-radius: 8px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .feld { border: 0.5px solid #cbbde0; display: grid; place-items: center; font-size: clamp(1.1rem, 5.6vw, 1.8rem); font-weight: 600; color: var(--lila); cursor: pointer; position: relative; }
+  .feld.vorgabe { color: var(--text); font-weight: 800; }
+  .feld.r { border-right: 2px solid var(--lila); }
+  .feld.u { border-bottom: 2px solid var(--lila); }
+  .feld.bereich { background: #f4eefb; }
+  .feld.gleich { background: #ddcdf5; }
+  .feld.gewaehlt { background: #c6b0ef; }
+  .feld.falsch { color: var(--rot); }
+  .feld.falsch::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 12%; height: 2px; background: var(--rot); border-radius: 2px; }
+  .feld.tipp { color: var(--mint); }
+  .notizen { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; padding: 1px; }
+  .notizen span { font-size: clamp(.5rem, 2.3vw, .75rem); color: #8a7aa6; display: grid; place-items: center; font-weight: 600; }
+
+  .zahlen { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; margin-top: 12px; }
+  .zahlen button { font: inherit; font-size: 1.5rem; font-weight: 700; padding: 10px 0; border: 0; border-radius: 12px; background: #fff; color: var(--lila); box-shadow: 0 2px 6px rgba(112,73,184,.18); cursor: pointer; }
+  .zahlen button.fertig { opacity: .3; }
+  .werkzeuge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .werkzeuge button { font: inherit; font-size: .85rem; font-weight: 700; padding: 9px 4px; border: 0; border-radius: 12px; background: var(--lila-hell); color: var(--lila); cursor: pointer; }
+  .werkzeuge button[aria-pressed="true"] { background: var(--lila); color: #fff; }
+  .schalter { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 12px; font-size: .9rem; }
+  .meldung { min-height: 1.5em; text-align: center; font-weight: 600; margin-top: 8px; }
+  .zurueck { border: 0; background: none; color: var(--lila); font: inherit; font-weight: 700; cursor: pointer; margin-top: 12px; }
+
+  /* ---------- Geschafft ---------- */
+  .huelle { position: fixed; inset: 0; background: rgba(43,35,64,.55); display: grid; place-items: center; padding: 16px; z-index: 10; }
+  .geschafft { background: #fff; border-radius: 22px; padding: 22px 18px; text-align: center; max-width: 360px; width: 100%; }
+  .geschafft img { width: 90px; height: 90px; border-radius: 50%; border: 4px solid var(--mint); }
+  .geschafft h2 { color: var(--lila); margin: 8px 0 4px; }
+  .geschafft .knoepfe { display: grid; gap: 8px; margin-top: 14px; }
+  .knopf { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 11px 18px; cursor: pointer; background: var(--lila); color: #fff; }
+  .knopf.hell { background: var(--lila-hell); color: var(--lila); }
+</style>
+</head>
+<body>
+<div class="seite">
+  <header>
+    <img class="kopf" src="../shop/bilder/koepfe/kiki.webp" alt="">
+    <div><h1 data-t="titel"></h1><p data-t="untertitel"></p></div>
+    <div class="sprache" role="group" aria-label="Sprache">
+      <button data-sprache="de">DE</button><button data-sprache="en">EN</button><button data-sprache="el">ΕΛ</button>
+    </div>
+    <nav class="oben"><a class="shop" href="../shop/" data-t="zumShop"></a></nav>
+  </header>
+
+  <!-- 1. Übersicht: Rätsel wählen -->
+  <section id="wahl">
+    <div class="karte"><h2 data-t="leicht"></h2><p data-t="leichtText"></p><div class="liste" id="listeLeicht"></div></div>
+    <div class="karte"><h2 data-t="mittel"></h2><p data-t="mittelText"></p><div class="liste" id="listeMittel"></div></div>
+    <div class="karte"><h2 data-t="regelTitel"></h2><p data-t="regel"></p></div>
+  </section>
+
+  <!-- 2. Spiel -->
+  <section id="spiel" hidden>
+    <div class="spielkopf">
+      <div class="titel"><b id="spielName"></b><span id="spielStufe"></span></div>
+      <span class="uhr" id="uhr">0:00</span>
+      <img class="eck" id="eckbild" alt="" hidden>
+    </div>
+    <div class="brett" id="brett"></div>
+    <div class="zahlen" id="zahlen"></div>
+    <div class="werkzeuge">
+      <button id="notizKnopf" aria-pressed="false" data-t="notizen"></button>
+      <button id="loeschKnopf" data-t="loeschen"></button>
+      <button id="zurueckKnopf" data-t="rueckgaengig"></button>
+      <button id="tippKnopf" data-t="tipp"></button>
+    </div>
+    <label class="schalter"><input type="checkbox" id="fehlerZeigen" checked> <span data-t="fehlerZeigen"></span></label>
+    <p class="meldung" id="meldung"></p>
+    <button class="zurueck" data-zu="wahl" data-t="alleRaetsel"></button>
+  </section>
+</div>
+
+<!-- 3. Geschafft -->
+<div class="huelle" id="geschafft" hidden>
+  <div class="geschafft">
+    <img src="../shop/bilder/koepfe/kiki.webp" alt="">
+    <h2 data-t="geschafftTitel"></h2>
+    <p id="geschafftText"></p>
+    <div class="knoepfe">
+      <button class="knopf" id="naechsterKnopf" data-t="naechstes"></button>
+      <button class="knopf hell" data-zu="wahl" data-t="alleRaetsel"></button>
+    </div>
+  </div>
+</div>
+
+<script src="raetsel.js"></script>
+<script>
+/* ---------- 1. Texte in drei Sprachen ---------- */
+const TEXTE = {
+  de: { titel: 'Kikis Zahlenrätsel', untertitel: 'Sudoku zum Spielen am Handy', zumShop: 'Zum Shop',
+        leicht: 'Leicht', leichtText: 'Zum Warmwerden: Rätsel 1 bis 15.', mittel: 'Mittel', mittelText: 'Für Knobelfans: Rätsel 16 bis 30.',
+        regelTitel: 'So geht’s', regel: 'Tipp ein leeres Feld an und dann unten eine Zahl. In jeder Reihe, jeder Spalte und jedem dicken 3×3-Kästchen kommt jede Zahl von 1 bis 9 genau einmal vor. Mit „Notizen“ schreibst du dir kleine Merkzahlen auf. Dein Spielstand wird gemerkt.',
+        raetsel: (n) => `Rätsel ${n}`, stufe: ['leicht', 'mittel'],
+        notizen: 'Notizen', loeschen: 'Löschen', rueckgaengig: 'Zurück', tipp: 'Tipp',
+        fehlerZeigen: 'Falsche Zahlen anzeigen', alleRaetsel: '← Alle Rätsel',
+        waehlen: 'Tipp zuerst ein leeres Feld an.', keinTipp: 'Hier ist schon alles richtig.',
+        geschafftTitel: 'Geschafft!', geschafftText: (z) => `Du hast das Rätsel in ${z} gelöst.`, naechstes: 'Nächstes Rätsel', allesFertig: 'Du hast alle 30 Rätsel gelöst!' },
+  en: { titel: 'Kiki’s Number Puzzles', untertitel: 'Sudoku to play on your phone', zumShop: 'To the shop',
+        leicht: 'Easy', leichtText: 'To warm up: puzzles 1 to 15.', mittel: 'Medium', mittelText: 'For puzzle fans: puzzles 16 to 30.',
+        regelTitel: 'How to play', regel: 'Tap an empty square, then a number below. Every number from 1 to 9 appears exactly once in each row, each column and each thick 3×3 box. Use “Notes” to jot down small reminder numbers. Your progress is saved.',
+        raetsel: (n) => `Puzzle ${n}`, stufe: ['easy', 'medium'],
+        notizen: 'Notes', loeschen: 'Erase', rueckgaengig: 'Undo', tipp: 'Hint',
+        fehlerZeigen: 'Show wrong numbers', alleRaetsel: '← All puzzles',
+        waehlen: 'First tap an empty square.', keinTipp: 'Everything here is already correct.',
+        geschafftTitel: 'Well done!', geschafftText: (z) => `You solved the puzzle in ${z}.`, naechstes: 'Next puzzle', allesFertig: 'You have solved all 30 puzzles!' },
+  el: { titel: 'Οι αριθμογρίφοι της Kiki', untertitel: 'Sudoku για να παίζεις στο κινητό', zumShop: 'Στο κατάστημα',
+        leicht: 'Εύκολα', leichtText: 'Για ζέσταμα: γρίφοι 1 έως 15.', mittel: 'Μέτρια', mittelText: 'Για λάτρεις των γρίφων: γρίφοι 16 έως 30.',
+        regelTitel: 'Πώς παίζεται', regel: 'Πάτησε ένα άδειο κουτάκι και μετά έναν αριθμό από κάτω. Σε κάθε γραμμή, κάθε στήλη και κάθε χοντρό κουτί 3×3 κάθε αριθμός από το 1 έως το 9 υπάρχει μόνο μία φορά. Με τις «Σημειώσεις» γράφεις μικρούς βοηθητικούς αριθμούς. Η πρόοδός σου αποθηκεύεται.',
+        raetsel: (n) => `Γρίφος ${n}`, stufe: ['εύκολο', 'μέτριο'],
+        notizen: 'Σημειώσεις', loeschen: 'Σβήσιμο', rueckgaengig: 'Πίσω', tipp: 'Βοήθεια',
+        fehlerZeigen: 'Δείξε τους λάθος αριθμούς', alleRaetsel: '← Όλοι οι γρίφοι',
+        waehlen: 'Πάτησε πρώτα ένα άδειο κουτάκι.', keinTipp: 'Εδώ όλα είναι ήδη σωστά.',
+        geschafftTitel: 'Τα κατάφερες!', geschafftText: (z) => `Έλυσες τον γρίφο σε ${z}.`, naechstes: 'Επόμενος γρίφος', allesFertig: 'Έλυσες και τους 30 γρίφους!' },
+};
+let sprache = localStorage.getItem('zahlenraetsel-sprache') || 'de';
+const t = (k, ...a) => { const v = TEXTE[sprache][k]; return typeof v === 'function' ? v(...a) : v; };
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 2. Spielstand ---------- */
+// Pro Rätsel gemerkt: eintraege (81 Zahlen, 0 = leer), notizen (81 Listen), tipps (Felder per Tipp), zeit (Sekunden), geloest
+let nr = 0, stand = null, gewaehlt = -1, notizModus = false, verlauf = [], uhrTimer = null, startZeit = 0;
+const R = () => RAETSEL[nr];
+const merkKey = (i) => `zahlenraetsel-${i}`;
+const laden = (i) => { try { return JSON.parse(localStorage.getItem(merkKey(i))); } catch (e) { return null; } };
+const speichern = () => { stand.zeit = sekunden(); try { localStorage.setItem(merkKey(nr), JSON.stringify(stand)); } catch (e) {} };
+const sekunden = () => stand.geloest ? stand.zeit : stand.zeit0 + Math.floor((Date.now() - startZeit) / 1000);
+const zeitText = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const bildPfad = (b) => b ? `bilder/fruehling-${b.slice(-2)}.webp` : '';
+
+/* ---------- 3. Übersicht ---------- */
+function listeZeichnen() {
+  ['listeLeicht', 'listeMittel'].forEach((id, stufe) => {
+    $(id).innerHTML = RAETSEL.map((r, i) => {
+      if (r.stufe !== stufe) return '';
+      const s = laden(i);
+      const klasse = s?.geloest ? 'geloest' : (s ? 'angefangen' : '');
+      return `<button class="${klasse}" data-nr="${i}" aria-label="${t('raetsel', i + 1)}">${i + 1}</button>`;
+    }).join('');
+  });
+}
+function zeige(was) {
+  $('wahl').hidden = was !== 'wahl';
+  $('spiel').hidden = was !== 'spiel';
+  $('geschafft').hidden = true;
+  if (was === 'wahl') { clearInterval(uhrTimer); if (stand && !stand.geloest) speichern(); listeZeichnen(); }
+  scrollTo(0, 0);
+}
+
+/* ---------- 4. Ein Rätsel starten ---------- */
+function starten(i) {
+  nr = i;
+  stand = laden(i) || { eintraege: R().raetsel.slice(), notizen: Array.from({ length: 81 }, () => []), tipps: [], zeit: 0, geloest: false };
+  stand.zeit0 = stand.zeit; startZeit = Date.now();
+  gewaehlt = -1; verlauf = []; notizModus = false;
+  $('notizKnopf').setAttribute('aria-pressed', 'false');
+  $('spielName').textContent = t('raetsel', i + 1);
+  $('spielStufe').textContent = ' · ' + t('stufe')[R().stufe];
+  const eck = $('eckbild');
+  eck.hidden = !R().bild; if (R().bild) eck.src = bildPfad(R().bild);
+  $('meldung').textContent = '';
+  zeige('spiel');
+  zeichnen();
+  clearInterval(uhrTimer);
+  uhrTimer = setInterval(() => { $('uhr').textContent = zeitText(sekunden()); }, 1000);
+  $('uhr').textContent = zeitText(sekunden());
+}
+
+/* ---------- 5. Brett zeichnen ---------- */
+const reihe = (i) => Math.floor(i / 9), spalte = (i) => i % 9, kasten = (i) => Math.floor(reihe(i) / 3) * 3 + Math.floor(spalte(i) / 3);
+function zeichnen() {
+  const e = stand.eintraege, wert = gewaehlt >= 0 ? e[gewaehlt] : 0;
+  const zeigFehler = $('fehlerZeigen').checked;
+  $('brett').innerHTML = e.map((v, i) => {
+    let k = 'feld';
+    if (spalte(i) === 2 || spalte(i) === 5) k += ' r';
+    if (reihe(i) === 2 || reihe(i) === 5) k += ' u';
+    if (R().raetsel[i]) k += ' vorgabe';
+    if (gewaehlt >= 0 && (reihe(i) === reihe(gewaehlt) || spalte(i) === spalte(gewaehlt) || kasten(i) === kasten(gewaehlt))) k += ' bereich';
+    if (wert && v === wert) k += ' gleich';
+    if (i === gewaehlt) k += ' gewaehlt';
+    if (stand.tipps.includes(i)) k += ' tipp';
+    if (zeigFehler && v && !R().raetsel[i] && v !== R().loesung[i]) k += ' falsch';
+    const inhalt = v ? v : (stand.notizen[i].length ? `<div class="notizen">${[1,2,3,4,5,6,7,8,9].map((z) => `<span>${stand.notizen[i].includes(z) ? z : ''}</span>`).join('')}</div>` : '');
+    return `<div class="${k}" data-feld="${i}">${inhalt}</div>`;
+  }).join('');
+  // Zahlenknöpfe: blass, wenn die Zahl schon 9-mal richtig steht
+  $('zahlen').innerHTML = [1,2,3,4,5,6,7,8,9].map((z) => {
+    const fertig = e.filter((v, i) => v === z && v === R().loesung[i]).length === 9;
+    return `<button data-zahl="${z}" class="${fertig ? 'fertig' : ''}">${z}</button>`;
+  }).join('');
+}
+
+/* ---------- 6. Eingaben ---------- */
+function setzen(z) {
+  if (stand.geloest) return;
+  if (gewaehlt < 0 || R().raetsel[gewaehlt]) { $('meldung').textContent = t('waehlen'); return; }
+  $('meldung').textContent = '';
+  verlauf.push({ i: gewaehlt, v: stand.eintraege[gewaehlt], n: stand.notizen[gewaehlt].slice() });
+  if (notizModus && z) {
+    if (stand.eintraege[gewaehlt]) return;
+    const n = stand.notizen[gewaehlt];
+    stand.notizen[gewaehlt] = n.includes(z) ? n.filter((x) => x !== z) : [...n, z];
+  } else {
+    stand.eintraege[gewaehlt] = stand.eintraege[gewaehlt] === z ? 0 : z;
+    if (!z) stand.notizen[gewaehlt] = [];
+    if (z) {   // passende Notizen in Reihe, Spalte und Kästchen wegräumen
+      stand.notizen.forEach((n, i) => { if (reihe(i) === reihe(gewaehlt) || spalte(i) === spalte(gewaehlt) || kasten(i) === kasten(gewaehlt)) stand.notizen[i] = n.filter((x) => x !== z); });
+    }
+    stand.tipps = stand.tipps.filter((x) => x !== gewaehlt);
+  }
+  zeichnen(); speichern(); pruefen();
+}
+function tipp() {
+  if (stand.geloest) return;
+  let i = gewaehlt;
+  if (i < 0 || R().raetsel[i] || stand.eintraege[i] === R().loesung[i]) {
+    i = stand.eintraege.findIndex((v, k) => v !== R().loesung[k]);   // sonst das erste noch offene Feld
+  }
+  if (i < 0) { $('meldung').textContent = t('keinTipp'); return; }
+  verlauf.push({ i, v: stand.eintraege[i], n: stand.notizen[i].slice() });
+  stand.eintraege[i] = R().loesung[i]; stand.notizen[i] = []; stand.tipps.push(i); gewaehlt = i;
+  zeichnen(); speichern(); pruefen();
+}
+function rueckgaengig() {
+  const s = verlauf.pop();
+  if (!s || stand.geloest) return;
+  stand.eintraege[s.i] = s.v; stand.notizen[s.i] = s.n; gewaehlt = s.i;
+  zeichnen(); speichern();
+}
+function pruefen() {
+  if (!stand.eintraege.every((v, i) => v === R().loesung[i])) return;
+  stand.zeit = sekunden(); stand.geloest = true; speichern(); clearInterval(uhrTimer);
+  const allesGeloest = RAETSEL.every((r, i) => laden(i)?.geloest);
+  $('geschafftText').textContent = t('geschafftText', zeitText(stand.zeit)) + (allesGeloest ? ' ' + t('allesFertig') : '');
+  $('naechsterKnopf').hidden = nr >= RAETSEL.length - 1;
+  setTimeout(() => { $('geschafft').hidden = false; }, 350);
+}
+
+$('brett').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-feld]');
+  if (!f) return;
+  gewaehlt = +f.dataset.feld; $('meldung').textContent = ''; zeichnen();
+});
+$('zahlen').addEventListener('click', (e) => { const b = e.target.closest('[data-zahl]'); if (b) setzen(+b.dataset.zahl); });
+$('loeschKnopf').addEventListener('click', () => setzen(0));
+$('zurueckKnopf').addEventListener('click', rueckgaengig);
+$('tippKnopf').addEventListener('click', tipp);
+$('notizKnopf').addEventListener('click', () => { notizModus = !notizModus; $('notizKnopf').setAttribute('aria-pressed', notizModus); });
+$('fehlerZeigen').addEventListener('change', () => { localStorage.setItem('zahlenraetsel-fehler', $('fehlerZeigen').checked ? '1' : '0'); zeichnen(); });
+$('fehlerZeigen').checked = localStorage.getItem('zahlenraetsel-fehler') !== '0';
+$('naechsterKnopf').addEventListener('click', () => starten(nr + 1));
+document.addEventListener('click', (e) => {
+  const l = e.target.closest('[data-nr]');
+  if (l) { starten(+l.dataset.nr); return; }
+  if (e.target.closest('[data-zu="wahl"]')) zeige('wahl');
+});
+// Tastatur am Computer: Zahlen, Löschen, Pfeiltasten
+document.addEventListener('keydown', (e) => {
+  if ($('spiel').hidden) return;
+  if (/^[1-9]$/.test(e.key)) setzen(+e.key);
+  else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') setzen(0);
+  else if (e.key.startsWith('Arrow')) {
+    if (gewaehlt < 0) gewaehlt = 0;
+    else { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key]; gewaehlt = (gewaehlt + d + 81) % 81; }
+    e.preventDefault(); zeichnen();
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && stand && !$('spiel').hidden && !stand.geloest) speichern(); });
+
+/* ---------- 7. Sprache umschalten ---------- */
+function texteSetzen() {
+  document.documentElement.lang = sprache;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-sprache]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sprache === sprache));
+  document.title = t('titel') + ' kiki.bros.bot';
+  if (!$('wahl').hidden) listeZeichnen();
+  if (!$('spiel').hidden) { $('spielName').textContent = t('raetsel', nr + 1); $('spielStufe').textContent = ' · ' + t('stufe')[R().stufe]; }
+}
+document.querySelector('.sprache').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sprache]');
+  if (!b) return;
+  sprache = b.dataset.sprache; localStorage.setItem('zahlenraetsel-sprache', sprache); texteSetzen();
+});
+
+texteSetzen();
+zeige('wahl');
+// ?raetsel=5 öffnet direkt Rätsel 5
+const direkt = parseInt(new URLSearchParams(location.search).get('raetsel'), 10);
+if (direkt >= 1 && direkt <= RAETSEL.length) starten(direkt - 1);
+</script>
+</body>
+</html>
