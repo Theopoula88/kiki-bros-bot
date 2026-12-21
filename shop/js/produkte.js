@@ -21,7 +21,7 @@ const SHOP = {
   versandfreiAb: 50,
 };
 
-/* Die 10 Kacheln auf der Startseite (Reihenfolge = Reihenfolge im Shop)
+/* Die 11 Kacheln auf der Startseite (Reihenfolge = Reihenfolge im Shop)
    bild = runder Kopf in der Kachel (ohne bild wird das icon gezeigt) */
 const KATEGORIEN = [
   { id: 'spiele',       titel: 'Digitale Spiele',     icon: '🎮', bild: 'bilder/koepfe/mick.webp', farbe: 'tuerkis',    text: 'Spielspaß für Groß & Klein' },
@@ -31,6 +31,8 @@ const KATEGORIEN = [
   { id: 'finanzplaner', titel: 'Finanzplaner',        icon: '💰', bild: 'bilder/koepfe/joti.webp', farbe: 'minze',   text: 'Den Überblick behalten' },
   // Ersetzt die Kachel „Genähte Beutel“ (Dezember 2026). Die Beutel kommen zurück, sobald es schöne Fotos gibt.
   { id: 'basteln',      titel: 'Basteln & Malen',     icon: '✂️', bild: 'bilder/koepfe/kiki-zwei-dutts.webp', farbe: 'aqua',     text: 'Basteln, suchen, malen und rätseln' },
+  // Eigene Kachel für Teas Sprachkarten / Bildwörter (21.12.2026)
+  { id: 'sprachkarten', titel: 'Sprachkarten',        icon: '🗣️', bild: 'bilder/koepfe/kiki-schmetterling.webp', farbe: 'tuerkis', text: 'Bildwörter auf Deutsch, Englisch & Griechisch' },
   { id: 'printables',   titel: 'Printables',          icon: '🖨️', bild: 'bilder/koepfe/kiki-flieder.webp', farbe: 'lavendel',    text: 'Schönes zum Ausdrucken für jeden Tag' },
   { id: 'werkstatt',    titel: 'Kikis Spaßwerkstatt', icon: '🎲', bild: 'bilder/koepfe/kiki-mint.webp', farbe: 'flieder', text: 'Witz des Tages & Ausredengenerator', extra: 2 },
   { id: 'helfer',       titel: 'Kleine Helfer-Apps',  icon: '🤖', bild: 'bilder/koepfe/biskoti.webp', farbe: 'flieder',    text: 'Von Biskoti persönlich gebaut' },
@@ -224,6 +226,29 @@ const PRODUKTE = [
     preis: 3.90,
     text: 'Wo hat sich Biskoti versteckt? 6 Suchbilder für die ganze Familie, in jedem verstecken sich 5 Biskotis. Mit Lösungen, auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
     vorschau: 'bilder/muster-suchbilder.webp', // nur ein Muster, das echte PDF liegt privat (druckvorlagen-privat)
+  },
+  {
+    // Teas Sprachkarten, komplett (ohne die private Seite „Unsere Geschichte“). Die PDFs liegen privat (druckvorlagen-privat/sprachkarten)
+    id: 'sprachkarten-komplett', kat: 'sprachkarten', icon: '🗣️', kopf: 'kiki-zopf',
+    name: 'Meine Bildwörter: das große Sprachpaket',
+    preis: 11.90,
+    text: '36 Seiten zum Ausdrucken mit Kiki, Biskoti und der ganzen Familie: 24 Bildwörter-Blätter, auf denen eine Linie vom Wort zur Sache im Bild führt, dazu die vier Jahreszeiten, Gefühle, Rote-Folie-Karten und ein Suchspiel. Jedes Wort auf Deutsch, Englisch und Griechisch, mit kleinen Sätzen. Als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-sprachkarten.webp', // nur ein Muster
+  },
+  {
+    id: 'sprachkarten-jahreszeiten', kat: 'sprachkarten', icon: '🌷', kopf: 'kiki-schmetterling',
+    name: 'Probepaket: Die vier Jahreszeiten',
+    preis: 2.90,
+    text: 'Frühling, Sommer, Herbst und Winter: 4 Blätter mit je 10 bis 12 Bildern, zu jedem Bild ein Wort und ein kleiner Satz auf Deutsch, Englisch und Griechisch. Als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-sprachkarten-jahreszeiten.webp', // nur ein Muster
+  },
+  {
+    // Kostprobe zum Gratis-Herunterladen, kurzer Link: …/shop/gratis/bildwoerter-eislaufen.pdf
+    id: 'sprachkarten-gratis', kat: 'sprachkarten', icon: '⛸️', kopf: 'biskoti',
+    name: 'Kostprobe: Wir laufen Schlittschuh',
+    preis: 0,
+    text: 'Zum Ausprobieren geschenkt: ein ganzes Bildwörter-Blatt mit 24 Wörtern rund ums Eislaufen, auf Deutsch, Englisch und Griechisch. Einfach öffnen und ausdrucken.',
+    vorschau: 'gratis/bildwoerter-eislaufen.pdf',
   },
   {
     id: 'briefpapier', kat: 'printables', icon: '✉️', kopf: 'joanna',

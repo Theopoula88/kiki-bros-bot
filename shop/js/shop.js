@@ -282,7 +282,7 @@ function kategorieZeichnen() {
     const gratis = p.preis === 0;
     let knopf;
     if (p.bald) knopf = `<button class="knopf klein" disabled>${t('baldErhaeltlich')}</button>`;
-    else if (gratis) knopf = p.vorschau ? `<a class="knopf klein" href="${p.vorschau}">${t('kostenlosOeffnen')}</a>` : '';
+    else if (gratis) knopf = p.vorschau ? `<a class="knopf klein" href="${p.vorschau}"${/\.pdf$/i.test(p.vorschau) ? ' target="_blank" rel="noopener"' : ''}>${t('kostenlosOeffnen')}</a>` : '';
     else knopf = `<button class="knopf klein" data-kaufen="${p.id}">${t('inDenKorb')}</button>`;
     const mot = motiveFuer(p);
     const motivKnoepfe = mot.length && !p.bald ? `
