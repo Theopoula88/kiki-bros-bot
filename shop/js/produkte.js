@@ -243,6 +243,14 @@ const PRODUKTE = [
     vorschau: 'bilder/muster-sprachkarten-jahreszeiten.webp', // nur ein Muster
   },
   {
+    // Kleines Angebot auf Teas Wunsch: zeigt, wie man Rote-Folie-Karten daheim selbst macht. PDFs privat (druckvorlagen-privat/sprachkarten)
+    id: 'sprachkarten-rote-folie', kat: 'sprachkarten', icon: '🟥', kopf: 'tea',
+    name: 'Rote Folie Lernkarten',
+    preis: 1.90,
+    text: 'Lernen mit Trick: 6 fertige Lernkarten mit je 3 Wörtern, das Wort in deiner Sprache schwarz, die anderen rot. Rote Folie drauflegen, raten, nachschauen! Dazu 2 leere Karten und eine Testseite, damit du daheim ganz leicht eigene Karten machst. Auf Deutsch, Englisch und Griechisch, als PDF zum Ausdrucken.',
+    vorschau: 'bilder/muster-rote-folie.webp', // nur ein Muster
+  },
+  {
     // Kostprobe zum Gratis-Herunterladen, kurzer Link: …/shop/gratis/bildwoerter-eislaufen.pdf
     id: 'sprachkarten-gratis', kat: 'sprachkarten', icon: '⛸️', kopf: 'biskoti',
     name: 'Kostprobe: Wir laufen Schlittschuh',
