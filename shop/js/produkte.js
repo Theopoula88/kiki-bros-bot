@@ -231,10 +231,18 @@ const PRODUKTE = [
   {
     // „Kikis Zahlenrätsel“ als Heft. PDFs privat (druckvorlagen-privat/zahlenraetsel), andere Rätsel als im Handy-Spiel
     id: 'zahlenraetsel-heft', kat: 'zahlenraetsel', icon: '📖', kopf: 'kiki-zwinkern',
-    name: 'Kikis Zahlenrätsel: das Rätselheft',
+    name: 'Kikis Zahlenrätsel: Rätselheft 1',
     preis: 4.90,
     text: '28 Sudokus zum Ausdrucken: 14 leichte und 14 mittlere, jedes mit genau einer Lösung. Bei jedem zweiten Rätsel schaut eine unserer Figuren oben in der Ecke vorbei. Die Lösungen stehen hinten im Heft. 32 Seiten, auf Deutsch, Englisch und Griechisch, als PDF.',
     vorschau: 'bilder/muster-zahlenraetsel-heft.webp', // nur ein Muster
+  },
+  {
+    // Heft 2: andere Rätsel und neue Bilder. PDFs privat (druckvorlagen-privat/zahlenraetsel, zahlenraetsel-2.html)
+    id: 'zahlenraetsel-heft2', kat: 'zahlenraetsel', icon: '📖', kopf: 'biskoti-kopfhoerer',
+    name: 'Kikis Zahlenrätsel: Rätselheft 2',
+    preis: 4.90,
+    text: '28 neue Sudokus zum Ausdrucken, ganz andere als in Heft 1: 14 leichte und 14 mittlere, jedes mit genau einer Lösung. Bei jedem zweiten Rätsel schauen Kiki, Biskoti oder unser weißer Hund oben in der Ecke vorbei. Die Lösungen stehen hinten im Heft. 32 Seiten, auf Deutsch, Englisch und Griechisch, als PDF.',
+    vorschau: 'bilder/muster-zahlenraetsel-heft2.webp', // nur ein Muster
   },
   {
     // „Kikis Zahlenrätsel“ als Handy-Spiel. Liegt NICHT auf GitHub (kostet Geld), Ordner zahlenraetsel/ ist in .gitignore
