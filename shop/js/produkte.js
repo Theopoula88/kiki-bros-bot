@@ -12,7 +12,7 @@ const SHOP = {
   instagram: 'https://www.instagram.com/kiki.bros.bot/',
   // true  = Kleinunternehmerin nach § 19 UStG (keine Umsatzsteuer ausweisen)
   // false = Preise enthalten Umsatzsteuer
-  kleinunternehmer: true,
+  kleinunternehmer: false,
   // Solange true, wird NICHTS bezahlt und NICHTS verschickt (Test-Kasse).
   testmodus: true,
   // Versand für genähte Sachen (nur wenn Genähtes im Korb liegt), Beispielwert
