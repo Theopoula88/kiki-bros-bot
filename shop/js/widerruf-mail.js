@@ -9,7 +9,9 @@ const WIDERRUF_TEXT = {
     nr: 'Bestellnummer', artikel: 'Artikel', name: 'Name', mail: 'E-Mail-Adresse', zeit: 'Datum und Uhrzeit',
     titel: 'Dein Widerruf ist noch nicht abgeschickt. Es fehlen nur noch zwei Schritte:',
     eins: 'Drück auf diesen Knopf:', knopf: '✉️ Fertige E-Mail öffnen',
-    einsDazu: 'Es geht eine E-Mail an uns auf. Darin steht schon alles, du musst nichts mehr schreiben.',
+    einsDazu: 'Es geht eine E-Mail an uns auf. Darin steht alles, was du eingetragen hast. Du kannst dort auch noch etwas dazuschreiben.',
+    nachricht: 'Möchtest du uns noch etwas schreiben? (freiwillig)', nachrichtHilfe: 'Hier musst du nichts reinschreiben, wenn du das nicht möchtest.',
+    meine: 'Meine Nachricht', drin: 'Das steht in deiner E-Mail:',
     zwei: 'Drück in der E-Mail auf „Senden“.', zweiDazu: 'Geschafft! Erst jetzt ist dein Widerruf auf dem Weg zu uns.',
     hilfe: 'Es ist keine E-Mail aufgegangen? Dann drück hier.',
     h1: 'Kopiere den fertigen Text:', kopieren: 'Text kopieren', kopiert: 'Kopiert ✓',
@@ -23,7 +25,9 @@ const WIDERRUF_TEXT = {
     nr: 'Order number', artikel: 'Items', name: 'Name', mail: 'Email address', zeit: 'Date and time',
     titel: 'Your withdrawal has not been sent yet. Only two steps left:',
     eins: 'Press this button:', knopf: '✉️ Open the ready-made email',
-    einsDazu: 'An email to us will open. Everything is already in it, you do not need to write anything.',
+    einsDazu: 'An email to us will open with everything you entered. You can still add something there.',
+    nachricht: 'Would you like to tell us anything else? (optional)', nachrichtHilfe: 'You do not have to write anything here if you do not want to.',
+    meine: 'My message', drin: 'This is what your email says:',
     zwei: 'Press "Send" in the email.', zweiDazu: 'Done! Only now is your withdrawal on its way to us.',
     hilfe: 'No email opened? Then press here.',
     h1: 'Copy the ready-made text:', kopieren: 'Copy text', kopiert: 'Copied ✓',
@@ -37,7 +41,9 @@ const WIDERRUF_TEXT = {
     nr: 'Αριθμός παραγγελίας', artikel: 'Προϊόντα', name: 'Όνομα', mail: 'Διεύθυνση email', zeit: 'Ημερομηνία και ώρα',
     titel: 'Η υπαναχώρησή σου δεν έχει σταλεί ακόμα. Μένουν μόνο δύο βήματα:',
     eins: 'Πάτησε αυτό το κουμπί:', knopf: '✉️ Άνοιγμα έτοιμου email',
-    einsDazu: 'Θα ανοίξει ένα email προς εμάς. Είναι ήδη συμπληρωμένο, δεν χρειάζεται να γράψεις τίποτα.',
+    einsDazu: 'Θα ανοίξει ένα email προς εμάς με όλα όσα συμπλήρωσες. Μπορείς εκεί να προσθέσεις κάτι ακόμα.',
+    nachricht: 'Θέλεις να μας γράψεις κάτι ακόμα; (προαιρετικά)', nachrichtHilfe: 'Δεν χρειάζεται να γράψεις κάτι εδώ, αν δεν θέλεις.',
+    meine: 'Το μήνυμά μου', drin: 'Αυτό γράφει το email σου:',
     zwei: 'Πάτησε «Αποστολή» στο email.', zweiDazu: 'Έτοιμο! Μόνο τώρα η υπαναχώρησή σου στέλνεται σε εμάς.',
     hilfe: 'Δεν άνοιξε κανένα email; Τότε πάτησε εδώ.',
     h1: 'Αντίγραψε το έτοιμο κείμενο:', kopieren: 'Αντιγραφή κειμένου', kopiert: 'Αντιγράφηκε ✓',
@@ -60,30 +66,37 @@ function widerrufEinrichten() {
   .w-weg details { border-top: 1px solid #e2d6f5; padding-top: 14px; }
   .w-weg summary { cursor: pointer; font-weight: 700; }
   .w-weg details ol { padding-left: 22px; } .w-weg details li { margin: 12px 0; }
-  .w-weg textarea { width: 100%; margin-top: 8px; }
+  .w-drin { margin: 0; } .w-weg textarea { width: 100%; margin: 8px 0 22px; background: #f8f4fe; font: inherit; padding: 12px; border: 1px solid #ddd0ea; border-radius: 12px; }
+  #w-nachricht::placeholder { color: #8d86a0; opacity: 1; }
   .w-klein { border: 0; background: none; padding: 8px 0; font: inherit; color: #7049b8; text-decoration: underline; cursor: pointer; }`;
   document.head.append(stil);
 
   const w = () => WIDERRUF_TEXT[document.documentElement.lang] || WIDERRUF_TEXT.de;
   const hinweis = form.querySelector('[data-t="w-test"]'), vorab = document.querySelector('[data-t="w-p"]');
   let weg = null;
+  // Eigenes Feld für eine Nachricht an uns. Bewusst freiwillig und ohne Frage nach dem Grund (den darf man beim Widerruf nicht abfragen)
+  const nachricht = document.createElement('textarea'), schild = document.createElement('label');
+  nachricht.id = 'w-nachricht'; nachricht.rows = 6; schild.htmlFor = 'w-nachricht';
+  document.getElementById('w-text').after(schild, nachricht);
   const setzen = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
-  const texte = () => { hinweis.hidden = !SHOP.testmodus; setzen(hinweis, w().test); setzen(vorab, w().vorab); if (weg) zeigen(); };
+  const texte = () => { hinweis.hidden = !SHOP.testmodus; setzen(hinweis, w().test); setzen(vorab, w().vorab); setzen(schild, w().nachricht); nachricht.placeholder = w().nachrichtHilfe; if (weg) zeigen(); };
 
   function zeigen() {
     const x = w(), wert = (id) => document.getElementById(id).value.trim();
     const zeilen = [x.hiermit, '', `${x.nr}: ${wert('w-nr')}`];
     if (wert('w-text')) zeilen.push(`${x.artikel}: ${wert('w-text')}`);
     zeilen.push(`${x.name}: ${wert('w-name')}`, `${x.mail}: ${wert('w-mail')}`, `${x.zeit}: ${new Date().toLocaleString(document.documentElement.lang || 'de')}`);
+    if (nachricht.value.trim()) zeilen.push('', `${x.meine}:`, nachricht.value.trim());
     const text = zeilen.join('\n');
     if (weg) weg.remove();
     weg = document.createElement('div');
     weg.className = 'w-weg';
     weg.innerHTML = `<h3>${x.titel}</h3>
+      <p class="w-drin"><strong>${x.drin}</strong></p><textarea readonly></textarea>
       <div class="w-schritt"><span class="w-zahl">1</span><div><strong>${x.eins}</strong><a class="knopf" id="w-oeffnen">${x.knopf}</a><p>${x.einsDazu}</p></div></div>
       <div class="w-schritt"><span class="w-zahl">2</span><div><strong>${x.zwei}</strong><p>${x.zweiDazu}</p></div></div>
       <details><summary>${x.hilfe}</summary><ol>
-        <li>${x.h1} <button type="button" class="w-klein" id="w-kopieren">${x.kopieren}</button><textarea rows="7" readonly></textarea></li>
+        <li>${x.h1} <button type="button" class="knopf" id="w-kopieren">${x.kopieren}</button></li>
         <li>${x.h2}<br><strong>${WIDERRUF_AN}</strong></li><li>${x.h3}</li></ol></details>
       <button type="button" class="w-klein" id="w-zurueck">${x.zurueck}</button>`;
     weg.querySelector('#w-oeffnen').href = `mailto:${WIDERRUF_AN}?subject=${encodeURIComponent(`${x.betreff} ${wert('w-nr')}`)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
@@ -98,7 +111,7 @@ function widerrufEinrichten() {
         if (!weggegangen && !document.hidden) { hilfe.open = true; hilfe.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       }, 2500);
     };
-    feld.value = text;
+    feld.value = text; feld.rows = Math.min(14, zeilen.join('\n').split('\n').length + 1);
     weg.querySelector('#w-kopieren').onclick = async (k) => {
       try { await navigator.clipboard.writeText(text); } catch (f) { feld.select(); document.execCommand('copy'); }
       k.target.textContent = x.kopiert;
