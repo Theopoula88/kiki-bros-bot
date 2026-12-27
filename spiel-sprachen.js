@@ -69,6 +69,7 @@
     return w;
   }
   function start() {
+    document.querySelectorAll('img.titelbild.ganz').forEach(function (b) { var p = document.createElement('p'); p.className = 'bildtext'; p.textContent = b.alt; b.after(p); });   // Schrift im Bild ist deutsch: darunter übersetzt
     var stil = document.createElement('style');
     stil.textContent = '[data-sprachwahl]{display:flex;gap:6px;margin:0 0 10px}'
       + '[data-sprachwahl] button{min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;border:2px solid #6a3fd8;background:#fff;color:#4a2aa8;font:700 15px/1 system-ui,sans-serif;cursor:pointer}'
@@ -81,7 +82,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   var PLAETZE = ['header', '#start .inhalt', 'body:not(:has(header))'];
-  var STIL = 'header [data-sprachwahl]{margin:0}#start [data-sprachwahl]{justify-content:center}';
+  var STIL = 'html[lang=de] .bildtext{display:none}.bildtext{margin:0;padding:12px 20px 0;font-size:16px;line-height:1.45;text-align:center}header [data-sprachwahl]{margin:0}#start [data-sprachwahl]{justify-content:center}';
   var WOERTER = {
     // Solitär
     'Solitär kiki.bros.bot': ['Solitaire kiki.bros.bot', 'Πασιέντζα kiki.bros.bot'], '🃏 Solitär kiki.bros.bot': ['🃏 Solitaire kiki.bros.bot', '🃏 Πασιέντζα kiki.bros.bot'],
