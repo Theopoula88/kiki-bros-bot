@@ -6,12 +6,12 @@
 <title>kiki.bros.bot – Seite nicht gefunden</title>
 <script>
   // GitHub Pages zeigt diese Seite, wenn eine Adresse nicht existiert (Fehler 404).
-  // Häufige Gründe: Großbuchstaben ("Wetter-app"), mitkopierte Zeichen ("**", ")") am Ende.
-  // 1. Versuch: Adresse "reparieren" (alles klein, Sonderzeichen am Ende weg).
-  // 2. Klappt das nicht (wir landen wieder hier), geht es direkt zur Wetter-App.
-  // 3. Erkennt am Namen, welche App gemeint war (z. B. "solitär" → Solitär-Spiel).
+  // 1. Kleine Tippfehler reparieren (Großbuchstaben, mitkopierte Zeichen am Ende).
+  // 2. Steckt der Name einer App in der Adresse, geht es direkt dorthin.
+  // 3. Sonst bleibt diese Seite stehen: Kikis Hinweis mit Knopf zum Shop.
   var basis = "/kiki-bros-bot/";
-  var pfad = decodeURIComponent(location.pathname);
+  var pfad = location.pathname;
+  try { pfad = decodeURIComponent(pfad); } catch (e) {}
   var repariert = pfad.toLowerCase().replace(/[*)\]>.,;:!"'\s]+$/, "")
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
   var apps = [
@@ -22,22 +22,48 @@
   for (var i = 0; i < apps.length; i++) {
     if (repariert.indexOf(apps[i][0]) !== -1) { ziel = basis + apps[i][1]; break; }
   }
-  if (repariert !== pfad && repariert.indexOf(basis) === 0 && !ziel) {
-    location.replace(repariert + location.hash);
-  } else if (ziel && pfad !== ziel) {
-    location.replace(ziel + location.hash);       // gemeinte App gefunden
-  } else if (ziel) {
-    // App-Ordner ist noch nicht online (gerade hochgeladen) – in 15 Sekunden neu versuchen
-    document.addEventListener("DOMContentLoaded", function () {
-      document.body.innerHTML = "<p>Gleich geht's los … die Seite wird gerade hochgeladen. ⏳</p>";
-    });
-    setTimeout(function () { location.reload(); }, 15000);
-  } else {
-    location.replace(basis + "wetter-app/" + location.hash);
+  if (ziel && pfad !== ziel) location.replace(ziel + location.hash);
+  else if (!ziel && repariert !== pfad && repariert.indexOf(basis) === 0) location.replace(repariert + location.hash);
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+    color: #45386a; line-height: 1.6; text-align: center;
+    background: linear-gradient(180deg, #f6f0ff, #e4fbf3); }
+  main { width: min(480px, 100%); background: #fff; border-radius: 26px; padding: 30px 26px 36px;
+    box-shadow: 0 10px 30px rgba(124, 85, 196, .16); }
+  img { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; border: 5px solid #cdb4f5; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 18px 0 8px; }
+  p { font-size: 1.12rem; margin: 0 0 24px; }
+  a { display: inline-block; padding: .85rem 1.8rem; border-radius: 999px; font-weight: 800; font-size: 1.1rem;
+    text-decoration: none; color: #fff; background: linear-gradient(135deg, #7049b8, #0a6f6f); box-shadow: 0 6px 0 #573893; }
+  a:focus-visible { outline: 4px solid #2fc6c6; outline-offset: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/kiki-bros-bot/shop/bilder/kiki.webp" alt="Kiki" width="200" height="200">
+  <h1 id="t">Huch, diese Seite gibt es nicht!</h1>
+  <p id="p">Hallo, ich bin Kiki. Vielleicht ist die Adresse vertippt oder die Seite ist umgezogen. Im Shop findest du alles von uns.</p>
+  <a id="k" href="/kiki-bros-bot/shop/">Zum Shop</a>
+</main>
+<script>
+  // Sprache: wie im Shop gewählt, sonst die Sprache des Browsers
+  var texte = {
+    en: ["Oops, this page doesn't exist!", "Hi, I'm Kiki. Maybe there is a typo in the address, or the page has moved. You'll find everything we make in the shop.", "Go to the shop"],
+    el: ["Ωχ, αυτή η σελίδα δεν υπάρχει!", "Γεια σου, είμαι η Kiki. Ίσως η διεύθυνση έχει κάποιο λάθος ή η σελίδα μεταφέρθηκε. Στο κατάστημα θα βρεις ό,τι φτιάχνουμε.", "Στο κατάστημα"]
+  };
+  var s = null;
+  try { s = localStorage.getItem("kikiSprache"); } catch (e) {}
+  s = s || (navigator.language || "de").slice(0, 2);
+  if (s !== "de" && !texte[s]) s = "en";
+  if (texte[s]) {
+    document.documentElement.lang = s;
+    document.getElementById("t").textContent = texte[s][0];
+    document.getElementById("p").textContent = texte[s][1];
+    document.getElementById("k").textContent = texte[s][2];
   }
 </script>
-</head>
-<body style="font-family: system-ui, sans-serif; text-align: center; padding: 40px;">
-  <p>Diese Seite gibt es nicht. Weiter zur <a href="/kiki-bros-bot/wetter-app/">kiki.bros.bot Wetter-App</a> …</p>
 </body>
 </html>
