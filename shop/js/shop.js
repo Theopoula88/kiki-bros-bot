@@ -110,7 +110,7 @@ function rahmenEinbauen() {
     ${SHOP.testmodus ? `<div class="testband">${t('testband')}</div>` : ''}
     <header class="kopf">
       <div class="innen">
-        <a class="logo" href="index.html"><span>🍭</span> kiki.bros.bot</a>
+        <a class="logo" href="../index.html"><span>🍭</span> kiki.bros.bot</a>
         <nav class="navi" aria-label="${t('hauptmenue')}">
           <a href="index.html#shop"${aktiv('start')}>${t('shop')}</a>
           <a class="nur-gross" href="index.html#familie">${t('ueberUns')}</a>
@@ -521,3 +521,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // Korb-Zahl aktualisieren, wenn in einem anderen Tab etwas geändert wurde
 addEventListener('storage', () => korbZahlZeigen(false));
+
+/* ---------- Kiki als Helferin unten rechts (nur im Shop) ---------- */
+{
+  const hilfe = document.createElement('script');
+  hilfe.src = new URL('../../kiki-hilfe/kiki-hilfe.js?v=8', document.currentScript.src).href;
+  document.head.appendChild(hilfe);
+}

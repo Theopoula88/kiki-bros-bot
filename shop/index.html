@@ -9,7 +9,7 @@
 <meta property="og:description" content="Digitale Spiele, Planer und kleine Glücksmomente.">
 <meta property="og:image" content="bilder/kiki.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍭</text></svg>">
-<link rel="stylesheet" href="css/stil.css?v=20261221h">
+<link rel="stylesheet" href="css/stil.css?v=20261227a">
 </head>
 <body data-seite="start">
 
@@ -82,17 +82,24 @@
         <h2 data-t="familie-h2">Das sind wir! 💜</h2>
         <p data-t="familie-p">kiki.bros.bot ist ein echter Familienbetrieb, und bei uns ist immer was los: Wir nähen, planen und tüfteln gemeinsam. Kiki hat die Ideen, Joti und Mick testen jedes Spiel (gründlich!),
            Biskoti programmiert, und Alfi und Percy sorgen für Kuschelpausen.</p>
-        <!-- Namen in den gelben Feldern bitte ersetzen -->
-        <div class="figuren">
-          <div class="figur"><img src="bilder/koepfe/kiki-zopf.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Kiki</strong><span data-t="f-kiki">Ideen & Lollis</span></div></div>
-          <div class="figur"><img src="bilder/koepfe/joti.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Joti</strong><span data-t="f-joti">der Große · Spieletester</span></div></div>
-          <div class="figur"><img src="bilder/koepfe/mick-2.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Mick</strong><span data-t="f-mick">Rätselprofi</span></div></div>
-          <div class="figur"><img src="bilder/koepfe/joanna-zopf.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Joanna</strong><span data-t="f-joanna">Herz der Familie</span></div></div>
-          <div class="figur"><img src="bilder/koepfe/biskoti-kopfhoerer.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Biskoti</strong><span data-t="f-biskoti">programmiert alles</span></div></div>
-          <div class="figur"><img src="bilder/koepfe/alfi.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Alfi</strong><span data-t="f-alfi">Chefkuschler</span></div></div>
-          <div class="figur"><img src="bilder/koepfe/percy.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Percy</strong><span data-t="f-percy">Teas Seelenhund, 11 Jahre</span></div></div>
-          <div class="figur"><img src="bilder/koepfe/tea.webp" alt="" width="64" height="64" loading="lazy"><div><strong>Tea</strong><span data-t="f-tea">hat kiki.bros.bot gegründet</span></div></div>
-        </div>
+        <style>
+          .gruppe { --g: 84px; list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem .3rem; text-align: center; }
+          .gruppe .paar { position: relative; width: calc(var(--g) * 1.4); height: calc(var(--g) * 1.25); margin: 0 auto .3rem; }
+          .gruppe .paar.allein { width: var(--g); }
+          .gruppe img { width: var(--g); height: var(--g); border-radius: 50%; object-fit: cover; transform: none; border: 3px solid #fff; box-shadow: 0 5px 16px rgba(93, 58, 166, .3); }
+          .gruppe img + img { position: absolute; left: calc(var(--g) * .8); top: calc(var(--g) * .65); width: calc(var(--g) * .6); height: calc(var(--g) * .6); }
+          .gruppe strong, .gruppe span { display: block; line-height: 1.3; }
+          .gruppe span { font-size: .88rem; color: var(--text-leise); }
+          @media (max-width: 480px) { .gruppe { --g: 70px; } .gruppe strong { font-size: .92rem; } }
+        </style>
+        <ul class="gruppe">
+          <li><div class="paar"><img src="bilder/koepfe/joanna.webp" alt="" width="84" height="84" loading="lazy"><img src="../startseite/alfi.webp" alt="" width="50" height="50" loading="lazy"></div><strong>Joanna &amp; Alfi</strong><span data-t="f-joanna">Herz und Chefkuschler</span></li>
+          <li><div class="paar allein"><img src="bilder/koepfe/joti.webp" alt="" width="84" height="84" loading="lazy"></div><strong>Joti</strong><span data-t="f-joti">Spieletester</span></li>
+          <li><div class="paar"><img src="bilder/koepfe/kiki.webp" alt="" width="84" height="84" loading="lazy"><img src="../startseite/biskoti.webp" alt="" width="50" height="50" loading="lazy"></div><strong>Kiki &amp; Biskoti</strong><span data-t="f-kiki">Ideen und Technik</span></li>
+          <li><div class="paar"><img src="bilder/koepfe/tea.webp" alt="" width="84" height="84" loading="lazy"><img src="../startseite/percy.webp" alt="" width="50" height="50" loading="lazy"></div><strong>Tea &amp; Percy</strong><span data-t="f-tea">Gründerin und Seelenhund</span></li>
+          <li><div class="paar"><img src="bilder/koepfe/mick.webp" alt="" width="84" height="84" loading="lazy"><img src="../startseite/rio.webp" alt="" width="50" height="50" loading="lazy"></div><strong>Mick &amp; Rio</strong><span data-t="f-mick">Rätselprofi und Papagei</span></li>
+          <li><div class="paar"><img src="../startseite/savas.webp" alt="" width="84" height="84" loading="lazy"><img src="../startseite/nala.webp" alt="" width="50" height="50" loading="lazy"></div><strong>Savas &amp; Nala</strong><span data-t="f-savas">Garten und weiße Katze</span></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -101,8 +108,7 @@
   <section class="abschnitt" id="ki">
     <div class="innen comic">
       <div>
-        <p data-t="ki-p">Biskoti, unser kleiner Bot, ist neugierig auf alles, und Kiki erklärt ihm die Welt der
-           Künstlichen Intelligenz. Ganz einfach, ganz ohne Fachchinesisch.</p>
+        <p data-t="ki-p">Biskoti hat immer tausend Fragen, und Kiki hat immer Zeit für ihn. Hier kannst du den beiden beim Plaudern zuhören.</p>
         <div class="sprech" data-t="sprech1">🤖 <strong>Biskoti:</strong> „Kiki, wie benutze ich die KI?“</div>
         <div class="sprech" data-t="sprech2">🌸 <strong>Kiki:</strong> „Ganz einfach! Du stellst eine Frage, sagst, was du brauchst, und die KI hilft dir.“</div>
         <p data-t="ki-mehr">Mehr Comics gibt es auf Instagram, und bald vielleicht auch hier im Shop. ✨</p>
@@ -172,8 +178,8 @@
   </section>
 </main>
 
-<script src="js/produkte.js?v=20261221h"></script>
-<script src="js/sprache.js?v=20261221h"></script>
-<script src="js/shop.js?v=20261221h"></script>
+<script src="js/produkte.js?v=20261227a"></script>
+<script src="js/sprache.js?v=20261227a"></script>
+<script src="js/shop.js?v=20261227a"></script>
 </body>
 </html>

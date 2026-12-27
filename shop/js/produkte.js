@@ -123,7 +123,7 @@ const PRODUKTE = [
   },
   {
     id: 'memory', kat: 'spiele', icon: '🧠', kopf: 'alfi',
-    name: 'Memory',
+    name: 'Kikis Pärchenspiel',
     preis: 3.90,
     text: 'Finde die Paare mit Kiki, Mick, Joti, Biskoti, Joanna und Alfi. Drei Stufen bis 24 Paare, allein oder zu zweit, mit leiser Musik.',
     vorschau: 'https://theopoula88.github.io/memory-kiki-bros-bot/', // Teas GitHub-Projekt „memory-kiki-bros-bot“, zum Testen noch öffentlich

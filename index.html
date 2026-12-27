@@ -3,17 +3,171 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>kiki.bros.bot</title>
-<!-- Hauptadresse: leitet zum Shop weiter, bis Kikis eigene Startseite fertig ist. -->
-<meta http-equiv="refresh" content="0; url=shop/">
-<link rel="canonical" href="https://theopoula88.github.io/kiki-bros-bot/shop/">
-<meta property="og:title" content="kiki.bros.bot">
-<meta property="og:description" content="Digitale Spiele, Planer und kleine Glücksmomente.">
-<meta property="og:image" content="https://theopoula88.github.io/kiki-bros-bot/shop/bilder/kiki.webp">
-<meta property="og:url" content="https://theopoula88.github.io/kiki-bros-bot/shop/">
-<script>location.replace("shop/");</script>
+<title>kiki.bros.bot, Kiki und ihre Familie</title>
+<!-- Kikis Startseite. Alle Texte in drei Sprachen stehen ganz unten in TEXTE. -->
+<meta name="description" content="Kiki stellt ihre Familie vor und erzählt, warum Deutsch, Englisch und Griechisch dazugehören.">
+<link rel="canonical" href="https://theopoula88.github.io/kiki-bros-bot/">
+<meta property="og:title" content="Hallo, ich bin Kiki!">
+<meta property="og:description" content="Und das ist meine Familie. Komm uns besuchen!">
+<meta property="og:image" content="https://theopoula88.github.io/kiki-bros-bot/startseite/musikfestival.webp">
+<meta property="og:url" content="https://theopoula88.github.io/kiki-bros-bot/">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:#45386a;line-height:1.65;font-size:1.1rem;background:#fcfbff;font-family:ui-rounded,"SF Pro Rounded","Segoe UI","Trebuchet MS",system-ui,sans-serif}
+img{display:block;max-width:100%;height:auto}h1,h2,h3{line-height:1.15;margin:0 0 .5em;text-wrap:balance}p{margin:0 0 1em;max-width:62ch}
+.innen{width:min(1080px,90%);margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:#ecdffc}header .innen{display:flex;align-items:center;gap:.8rem;padding:.6rem 0}header .marke{margin-right:auto}header .knopf{margin:0;padding:.6rem 1.3rem;white-space:nowrap}#geschichte{scroll-margin-top:60px}
+.marke{font-weight:900;font-size:1.3rem;color:#7049b8;text-decoration:none}
+.wahl{display:flex;gap:.35rem}.wahl button{width:52px;height:44px;padding:7px;border:3px solid transparent;border-radius:14px;background:#fff;cursor:pointer}.wahl button[aria-pressed=true]{border-color:#2fc6c6}.wahl svg{display:block;width:100%;height:100%;border-radius:3px}
+.hallo{background:linear-gradient(160deg,#ecdffc,#dcf6f4);padding:3rem 0 4rem}
+.hallo .innen{display:grid;grid-template-columns:.85fr 1.15fr;gap:3rem;align-items:center}
+h1{font-size:clamp(2.5rem,6vw,4.3rem);font-weight:900;color:#5d3aa6}
+.hallo p{font-size:1.2rem}.hallo img{border-radius:34px;border:8px solid #fff;box-shadow:0 18px 44px rgba(93,58,166,.28)}
+.knopf{display:inline-block;margin:.3rem .5rem .3rem 0;padding:.8rem 1.6rem;border-radius:999px;font-weight:800;text-decoration:none;background:#7049b8;color:#fff}.knopf:hover{background:#5d3aa6}
+.knopf.hell{background:#fff;color:#5d3aa6}a:focus-visible,button:focus-visible{outline:4px solid #0a6f6f;outline-offset:3px}
+section{padding:4.5rem 0}h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:900}
+.weg{list-style:none;margin:2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2.2rem}
+.weg li{border-top:5px solid #cdb4f5;padding-top:1.3rem;position:relative}
+.weg svg{display:block;width:66px;height:44px;border-radius:7px;box-shadow:0 3px 10px rgba(69,56,106,.25);margin-bottom:.9rem}.weg h3{font-size:1.4rem}
+.reden{background:#e2f8f4}.reden .innen{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:center}.reden img{border-radius:28px}figure{margin:0}figcaption{font-size:.95rem;margin-top:.6rem;color:#4d5f6a}
+.wir{list-style:none;margin:2.2rem auto 0;padding:0;display:flex;justify-content:center;text-align:center}.wir li{width:180px}.wir li:nth-child(even){margin-top:2.6rem}
+.wir{--g:120px}.paar{position:relative;width:calc(var(--g)*1.4);height:calc(var(--g)*1.25);margin:0 auto .4rem}.paar.allein{width:var(--g);height:calc(var(--g)*1.06)}
+.paar img{width:var(--g);height:var(--g);border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 5px 16px rgba(93,58,166,.3)}.paar img+img{position:absolute;left:calc(var(--g)*.8);top:calc(var(--g)*.65);width:calc(var(--g)*.6);height:calc(var(--g)*.6)}
+.wir strong,.wir span{display:block;line-height:1.3}.wir span{font-size:.95rem;padding:0 .4rem}
+.schluss{background:#5d3aa6;color:#fff}.schluss .knopf{background:#fff;color:#5d3aa6}
+footer{padding:1.6rem 0;font-size:.98rem}footer .innen{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem}footer a{color:#5d3aa6;padding:.5rem 0}
+@media(max-width:1180px){.wir{flex-wrap:wrap;gap:1.4rem 0;max-width:640px}.wir li{width:33.33%}.wir li:nth-child(even){margin-top:0}.wir li:nth-child(3n+2){position:relative;top:14px}}
+@media(max-width:820px){.hallo{padding:2rem 0 3rem}.hallo .innen,.reden .innen,.weg{grid-template-columns:1fr;gap:2rem}.hallo img{border-width:5px;border-radius:26px}section{padding:3.2rem 0}.wir{flex-wrap:wrap;gap:1.1rem 0}.wir li{width:33.33%}.wir li:nth-child(even){margin-top:0}.wir li:nth-child(3n+2){position:relative;top:14px}.wir{--g:72px}.paar img{border-width:3px}.wir strong{font-size:.95rem}.wir span{font-size:.85rem}}
+@media(max-width:560px){header .marke{display:none}header .innen{justify-content:space-between}header .knopf{padding:.6rem 1rem;font-size:1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
-<body style="font-family: system-ui, sans-serif; text-align: center; padding: 40px;">
-  <p>Weiter zum <a href="shop/">Shop von kiki.bros.bot</a> …</p>
+<body>
+<header><div class="innen"><a class="marke" href="./">kiki.bros.bot</a><a class="knopf" href="shop/" data-t="shop">Zum Shop</a>
+<div class="wahl" role="group" aria-label="Deutsch, English, Ελληνικά"><button type="button" data-s="de" aria-label="Deutsch"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30v6.7H0z"/><path fill="#d00" d="M0 6.7h30v6.6H0z"/><path fill="#ffce00" d="M0 13.3h30V20H0z"/></svg></button><button type="button" data-s="en" aria-label="English"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" stroke-width="3.5" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/></svg></button><button type="button" data-s="el" aria-label="Ελληνικά"><svg viewBox="0 0 27 18" aria-hidden="true"><path fill="#0d5eaf" d="M0 0h27v18H0z"/><path stroke="#fff" stroke-width="2" d="M0 3h27M0 7h27M0 11h27M0 15h27"/><path fill="#0d5eaf" d="M0 0h10v10H0z"/><path stroke="#fff" stroke-width="2" d="M5 0v10M0 5h10"/></svg></button></div></div></header>
+<main>
+<div class="hallo"><div class="innen"><div><h1 data-t="h1">Hallo, ich bin Kiki!</h1><p data-t="p1">Und das ist meine Familie. Auf dem Bild umarmen wir uns gerade mitten auf dem Musikfestival: meine Brüder Joti und Mick, unser Bot Biskoti und ich. Schön, dass du da bist!</p><a class="knopf" href="shop/" data-t="shop">Zum Shop</a><a class="knopf hell" href="#geschichte" data-t="lesen">Unsere Geschichte</a></div>
+<img id="bild" src="startseite/musikfestival.webp" alt="Kiki umarmt ihre Brüder Joti und Mick und den Bot Biskoti auf einem Musikfestival" width="1312" height="1199"></div></div>
+<section id="geschichte"><div class="innen"><h2 data-t="h2">Warum wir drei Sprachen sprechen</h2><p data-t="p2">Weil jede davon ein Stück von unserem Weg ist.</p>
+<ol class="weg"><li><svg viewBox="0 0 27 18" aria-hidden="true"><path fill="#0d5eaf" d="M0 0h27v18H0z"/><path stroke="#fff" stroke-width="2" d="M0 3h27M0 7h27M0 11h27M0 15h27"/><path fill="#0d5eaf" d="M0 0h10v10H0z"/><path stroke="#fff" stroke-width="2" d="M5 0v10M0 5h10"/></svg><h3 data-t="l1">Griechisch</h3><p data-t="g1">Meine Brüder und ich sind in Griechenland geboren und dort groß geworden. Griechisch ist die Sprache unserer Kindheit, mit Sonne, Meer und ganz viel Familie.</p></li><li><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0h30v6.7H0z"/><path fill="#d00" d="M0 6.7h30v6.6H0z"/><path fill="#ffce00" d="M0 13.3h30V20H0z"/></svg><h3 data-t="l2">Deutsch</h3><p data-t="g2">Dann sind wir alle zusammen nach Deutschland gekommen. Wir haben neue Freunde gefunden, und irgendwann ist hier kiki.bros.bot entstanden.</p></li><li><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" stroke-width="3.5" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/></svg><h3 data-t="l3">Englisch</h3><p data-t="g3">Später habe ich eine Zeit lang in Großbritannien gelebt und gearbeitet. Seitdem gehört auch Englisch fest zu uns.</p></li></ol></div></section>
+<section class="reden"><div class="innen"><figure><img src="shop/bilder/schaukel.webp" alt="" width="1672" height="941" loading="lazy"><figcaption data-t="bild">Kiki, Mick, Joanna und Alfi in Griechenland</figcaption></figure><div><h2 data-t="h3">Und außerdem reden wir einfach gern</h2><p data-t="p3">Wir reisen gern, wir lernen gern Menschen kennen, und wir verstehen uns am liebsten mit allen. Egal, woher du kommst: Such dir eine Sprache aus und fühl dich wie zu Hause.</p></div></div></section>
+<section><div class="innen"><h2 data-t="h4">Das sind wir</h2><p data-t="p4">Ein kleiner Familienbetrieb mit vielen Ideen, zwei Hunden, einer Katze, einem Papagei und einem Bot.</p><ul class="wir"><li><div class="paar"><img src="shop/bilder/koepfe/joanna.webp" alt="" width="132" height="132" loading="lazy"><img src="startseite/alfi.webp" alt="" width="78" height="78" loading="lazy"></div><strong>Joanna &amp; Alfi</strong><span data-t="fJoanna">Herz und Chefkuschler</span></li><li><div class="paar allein"><img src="shop/bilder/koepfe/joti.webp" alt="" width="132" height="132" loading="lazy"></div><strong>Joti</strong><span data-t="fJoti">Spieletester</span></li><li><div class="paar"><img src="shop/bilder/koepfe/kiki.webp" alt="" width="132" height="132" loading="lazy"><img src="startseite/biskoti.webp" alt="" width="78" height="78" loading="lazy"></div><strong>Kiki &amp; Biskoti</strong><span data-t="fKiki">Ideen und Technik</span></li><li><div class="paar"><img src="shop/bilder/koepfe/tea.webp" alt="" width="132" height="132" loading="lazy"><img src="startseite/percy.webp" alt="" width="78" height="78" loading="lazy"></div><strong>Tea &amp; Percy</strong><span data-t="fTea">Gründerin und Seelenhund</span></li><li><div class="paar"><img src="shop/bilder/koepfe/mick.webp" alt="" width="132" height="132" loading="lazy"><img src="startseite/rio.webp" alt="" width="78" height="78" loading="lazy"></div><strong>Mick &amp; Rio</strong><span data-t="fMick">Rätselprofi und Papagei</span></li><li><div class="paar"><img src="startseite/savas.webp" alt="" width="132" height="132" loading="lazy"><img src="startseite/nala.webp" alt="" width="78" height="78" loading="lazy"></div><strong>Savas &amp; Nala</strong><span data-t="fSavas">Garten und weiße Katze</span></li></ul></div></section>
+<section class="schluss"><div class="innen"><h2 data-t="h5">Schau dich bei uns um</h2><p data-t="p5">Im Shop findest du unsere Spiele, Planer und Sachen zum Basteln und Ausdrucken.</p><a class="knopf" href="shop/" data-t="shop">Zum Shop</a></div></section>
+</main>
+<footer><div class="innen"><a href="shop/impressum.html" data-t="imp">Impressum</a><a href="shop/datenschutz.html" data-t="dat">Datenschutz</a><a href="shop/agb.html" data-t="agb">AGB</a><a href="shop/widerruf.html" data-t="wid">Widerruf</a></div></footer>
+<script>
+const TEXTE = {
+ "de": {
+  "titel": "kiki.bros.bot, Kiki und ihre Familie",
+  "h1": "Hallo, ich bin Kiki!",
+  "p1": "Und das ist meine Familie. Auf dem Bild umarmen wir uns gerade mitten auf dem Musikfestival: meine Brüder Joti und Mick, unser Bot Biskoti und ich. Schön, dass du da bist!",
+  "shop": "Zum Shop",
+  "lesen": "Unsere Geschichte",
+  "h2": "Warum wir drei Sprachen sprechen",
+  "p2": "Weil jede davon ein Stück von unserem Weg ist.",
+  "l1": "Griechisch",
+  "g1": "Meine Brüder und ich sind in Griechenland geboren und dort groß geworden. Griechisch ist die Sprache unserer Kindheit, mit Sonne, Meer und ganz viel Familie.",
+  "l2": "Deutsch",
+  "g2": "Dann sind wir alle zusammen nach Deutschland gekommen. Wir haben neue Freunde gefunden, und irgendwann ist hier kiki.bros.bot entstanden.",
+  "l3": "Englisch",
+  "g3": "Später habe ich eine Zeit lang in Großbritannien gelebt und gearbeitet. Seitdem gehört auch Englisch fest zu uns.",
+  "h3": "Und außerdem reden wir einfach gern",
+  "p3": "Wir reisen gern, wir lernen gern Menschen kennen, und wir verstehen uns am liebsten mit allen. Egal, woher du kommst: Such dir eine Sprache aus und fühl dich wie zu Hause.",
+  "bild": "Kiki, Mick, Joanna und Alfi in Griechenland",
+  "h4": "Das sind wir",
+  "p4": "Ein kleiner Familienbetrieb mit vielen Ideen, zwei Hunden, einer Katze, einem Papagei und einem Bot.",
+  "h5": "Schau dich bei uns um",
+  "p5": "Im Shop findest du unsere Spiele, Planer und Sachen zum Basteln und Ausdrucken.",
+  "imp": "Impressum",
+  "dat": "Datenschutz",
+  "agb": "AGB",
+  "wid": "Widerruf",
+  "alt": "Kiki umarmt ihre Brüder Joti und Mick und den Bot Biskoti auf einem Musikfestival",
+  "fKiki": "Ideen und Technik",
+  "fJoti": "Spieletester",
+  "fMick": "Rätselprofi und Papagei",
+  "fJoanna": "Herz und Chefkuschler",
+  "fSavas": "Garten und weiße Katze",
+  "fTea": "Gründerin und Seelenhund"
+ },
+ "en": {
+  "titel": "kiki.bros.bot, Kiki and her family",
+  "h1": "Hi, I'm Kiki!",
+  "p1": "And this is my family. Here you can see my brothers Joti and Mick, our bot Biskoti and me in one big hug, right in the middle of a music festival. So nice to have you here!",
+  "shop": "Go to the shop",
+  "lesen": "Our story",
+  "h2": "Why we speak three languages",
+  "p2": "Because each one is a piece of our journey.",
+  "l1": "Greek",
+  "g1": "My brothers and I were born in Greece and grew up there. Greek is the language of our childhood, with sunshine, the sea and lots of family.",
+  "l2": "German",
+  "g2": "Then we all came to Germany together. We made new friends, and one day kiki.bros.bot was born here.",
+  "l3": "English",
+  "g3": "Later I lived and worked in Great Britain for a while. Since then, English has been part of us too.",
+  "h3": "And we simply love to talk",
+  "p3": "We love to travel, we love meeting people, and we like getting along with everyone. Wherever you come from: pick a language and make yourself at home.",
+  "bild": "Kiki, Mick, Joanna and Alfi in Greece",
+  "h4": "This is us",
+  "p4": "A small family business with lots of ideas, two dogs, a cat, a parrot and a bot.",
+  "h5": "Have a look around",
+  "p5": "In the shop you'll find our games, planners and things to craft and print.",
+  "imp": "Legal notice",
+  "dat": "Privacy policy",
+  "agb": "Terms and conditions",
+  "wid": "Right of withdrawal",
+  "alt": "Kiki hugging her brothers Joti and Mick and the bot Biskoti at a music festival",
+  "fKiki": "ideas and tech",
+  "fJoti": "game tester",
+  "fMick": "puzzle pro and parrot",
+  "fJoanna": "heart and chief cuddler",
+  "fSavas": "garden and white cat",
+  "fTea": "founder and soul dog"
+ },
+ "el": {
+  "titel": "kiki.bros.bot, η Kiki και η οικογένειά της",
+  "h1": "Γεια σου, είμαι η Kiki!",
+  "p1": "Κι αυτή είναι η οικογένειά μου. Εδώ βλέπεις τα αδέρφια μου, τον Joti και τον Mick, το ρομπότ μας τον Biskoti κι εμένα σε μια μεγάλη αγκαλιά, στη μέση ενός μουσικού φεστιβάλ. Χαίρομαι που είσαι εδώ!",
+  "shop": "Στο κατάστημα",
+  "lesen": "Η ιστορία μας",
+  "h2": "Γιατί μιλάμε τρεις γλώσσες",
+  "p2": "Γιατί η καθεμιά είναι ένα κομμάτι από τη διαδρομή μας.",
+  "l1": "Ελληνικά",
+  "g1": "Τα αδέρφια μου κι εγώ γεννηθήκαμε στην Ελλάδα και εκεί μεγαλώσαμε. Τα ελληνικά είναι η γλώσσα των παιδικών μας χρόνων, με ήλιο, θάλασσα και πολλή οικογένεια.",
+  "l2": "Γερμανικά",
+  "g2": "Μετά ήρθαμε όλοι μαζί στη Γερμανία. Κάναμε καινούριους φίλους, και κάποια στιγμή γεννήθηκε εδώ το kiki.bros.bot.",
+  "l3": "Αγγλικά",
+  "g3": "Αργότερα έζησα και δούλεψα για ένα διάστημα στη Μεγάλη Βρετανία. Από τότε και τα αγγλικά είναι κομμάτι μας.",
+  "h3": "Κι εκτός αυτού, μας αρέσει να μιλάμε",
+  "p3": "Μας αρέσει να ταξιδεύουμε, να γνωρίζουμε ανθρώπους και να τα πηγαίνουμε καλά με όλους. Απ’ όπου κι αν είσαι, διάλεξε μια γλώσσα και νιώσε σαν στο σπίτι σου.",
+  "bild": "Η Kiki, ο Mick, η Joanna και ο Alfi στην Ελλάδα",
+  "h4": "Αυτοί είμαστε εμείς",
+  "p4": "Μια μικρή οικογενειακή επιχείρηση με πολλές ιδέες, δύο σκύλους, μια γάτα, έναν παπαγάλο κι ένα ρομπότ.",
+  "h5": "Ρίξε μια ματιά",
+  "p5": "Στο κατάστημα θα βρεις τα παιχνίδια μας, πλάνα και πράγματα για χειροτεχνίες και εκτύπωση.",
+  "imp": "Στοιχεία ταυτότητας",
+  "dat": "Προστασία δεδομένων",
+  "agb": "Όροι πώλησης",
+  "wid": "Δικαίωμα υπαναχώρησης",
+  "alt": "Η Kiki αγκαλιάζει τα αδέρφια της, τον Joti και τον Mick, και το ρομπότ Biskoti σε ένα μουσικό φεστιβάλ",
+  "fKiki": "ιδέες και τεχνολογία",
+  "fJoti": "δοκιμαστής παιχνιδιών",
+  "fMick": "γρίφοι και παπαγάλος",
+  "fJoanna": "καρδιά και αγκαλιές",
+  "fSavas": "κήπος και άσπρη γάτα",
+  "fTea": "ιδρύτρια και πιστός σκύλος"
+ }
+};
+// Die Sprache gilt auch im Shop (derselbe Merkzettel im Browser)
+function sprache(s, merken) {
+  const t = TEXTE[s];
+  document.documentElement.lang = s; document.title = t.titel; document.getElementById('bild').alt = t.alt;
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; });
+  document.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === s));
+  if (merken) try { localStorage.setItem('kikiSprache', s); } catch (e) {}
+}
+let s = null; try { s = localStorage.getItem('kikiSprache'); } catch (e) {}
+sprache(TEXTE[s] ? s : 'de');
+document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => sprache(b.dataset.s, true)));
+</script>
 </body>
 </html>
