@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Komm vorbei … wenn du dich traust</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Nunito+Sans:wght@400;600;700&display=swap">
 <style>
 /* Dunkle Fantasy-Version der Kräuter-Einladung:
    schwarzer Nachthimmel mit Mond, Tannenwald-Silhouette, Nebel,
@@ -14,7 +12,7 @@
 :root{color-scheme:dark;--bg:#0a0809;--ink:#ece4d6;--bone:#d9cfb8;--blood:#7a2848;--ember:#e889b0;--moss:#4f6b3a;--card:rgba(18,14,16,.84);--line:#3d2f2e;--muted:#a89d8f;--field:#120e10}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;position:relative}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip;position:relative}
 /* Nachthimmel mit Mond (oben rechts) und rotem Schimmer */
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:
   radial-gradient(circle at 84% 11%,#f1ead6 0 46px,#d8cfb6 47px,rgba(233,226,207,.28) 50px,rgba(233,226,207,.08) 140px,transparent 260px),
@@ -24,7 +22,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;background:
 #forest svg{width:100%;height:100%;display:block}
 .fog{position:fixed;left:-20%;right:-20%;bottom:0;height:30vh;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 30% 100%,rgba(150,140,155,.18),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(150,140,155,.14),transparent 55%);animation:drift 24s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
-h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.1;margin:0;color:#e8dcc0;letter-spacing:.02em}
+h1,h2{font-family:Georgia,serif;font-weight:700;line-height:1.1;margin:0;color:#e8dcc0;letter-spacing:.02em}
 .wrap{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,52px) max(5vw,16px) 0}
 .head{text-align:center;margin:0 auto clamp(22px,3vw,36px);max-width:38em;background:rgba(14,10,12,.78);border:1px solid var(--line);border-radius:22px;padding:18px clamp(16px,3vw,32px) 22px;backdrop-filter:blur(3px)}
 .bear{width:clamp(170px,26vw,240px);margin:-4px auto 6px;animation:breathe 5s ease-in-out infinite}
@@ -66,7 +64,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .guests{margin-top:clamp(20px,3vw,36px)}
 .sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 18px}
 .sum div{font-size:14px;color:var(--muted)}
-.sum b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:46px;line-height:1;color:var(--ink)}
+.sum b{display:block;font-family:Georgia,serif;font-weight:700;font-size:46px;line-height:1;color:var(--ink)}
 .sum .big b{color:var(--ember);text-shadow:0 0 16px rgba(232,137,176,.45)}
 .add{display:flex;gap:10px;margin-bottom:12px}
 .add input{flex:1}
@@ -100,7 +98,7 @@ footer svg{width:min(720px,96vw);height:auto;display:block}
 .steps{margin:0 0 6px;padding-left:20px}
 .steps li{display:list-item;border:0;padding:4px 0}
 @media(max-width:700px){.cardsec{grid-template-columns:minmax(0,1fr)}.cardsec img{max-width:340px;justify-self:center;grid-row:2}}
-footer p{margin:6px 0 0;background:rgba(14,10,12,.85);border:1px solid var(--line);border-radius:999px;padding:4px 18px;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;color:#e8dcc0}
+footer p{margin:6px 0 0;background:rgba(14,10,12,.85);border:1px solid var(--line);border-radius:999px;padding:4px 18px;font-family:Georgia,serif;font-size:19px;color:#e8dcc0}
 .bubbles circle{animation:rise 4s ease-in infinite}
 .bubbles circle:nth-child(2){animation-delay:1.3s}.bubbles circle:nth-child(3){animation-delay:2.6s}
 @keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
@@ -261,7 +259,7 @@ main,footer{position:relative;z-index:1}
       <path d="M-13 -108 L-13 -130 Q-13 -146 0 -146 Q13 -146 13 -130 L13 -108 Z" fill="#120e10" stroke="#3d2f2e"/>
       <rect x="-15" y="-112" width="30" height="7" rx="2" fill="#c9b48a"/>
       <rect x="-24" y="-68" width="48" height="40" rx="3" fill="#ecdcd8"/>
-      <text x="0" y="-38" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="12" fill="#5a1a38">Aroma</text>
+      <text x="0" y="-38" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="12" fill="#5a1a38">Aroma</text>
       <path d="M0 -50 C -3 -56 -10 -56 -10 -51 C -10 -47 -4 -44 0 -41 C 4 -44 10 -47 10 -51 C 10 -56 3 -56 0 -50 Z" fill="#a8325e"/>
     </g>
     <g class="scent" fill="none" stroke="#d6b0f0" stroke-width="2.5" stroke-linecap="round">
@@ -533,7 +531,7 @@ function drawBackground(c) {
   c.fillStyle = g; c.fillRect(0, 0, 1024, 1536);
 }
 async function drawCard() {
-  try { await Promise.all([document.fonts.load('italic 700 84px "Cormorant Garamond"'), document.fonts.load('italic 600 54px "Cormorant Garamond"'), document.fonts.load('700 40px "Nunito Sans"')]); } catch (e) {}
+  try { await Promise.all([document.fonts.load('italic 700 84px Georgia'), document.fonts.load('italic 600 54px Georgia'), document.fonts.load('700 40px Georgia')]); } catch (e) {}
   if (!bearImg.complete || !bearImg.naturalWidth) return;
   const c = cv.getContext("2d"), X = 512;
   drawBackground(c);
@@ -545,22 +543,22 @@ async function drawCard() {
     c.fillStyle = color; c.fillText(txt, X, y); c.shadowBlur = 0;
   };
   let y = 670;
-  put("Komm vorbei …", y, 'italic 700 84px "Cormorant Garamond", Georgia, serif', "#e8dcc0", true);
-  y += 76; put("wenn du dich traust", y, 'italic 700 72px "Cormorant Garamond", Georgia, serif', "#e8dcc0", true);
-  c.font = 'italic 600 54px "Cormorant Garamond", Georgia, serif';
+  put("Komm vorbei …", y, 'italic 700 84px Georgia, serif', "#e8dcc0", true);
+  y += 76; put("wenn du dich traust", y, 'italic 700 72px Georgia, serif', "#e8dcc0", true);
+  c.font = 'italic 600 54px Georgia, serif';
   const ks = chosen();
   const renamed = state.labels && state.labels[ks[0].id];
   const cardLine = ks.length === 1 ? (renamed ? "zu " + lab(ks[0]) : CARD[ks[0].id]) : "zu " + andList(ks.map(lab));
-  for (const l of wrap(c, cardLine, 820)) { y += 62; put(l, y, 'italic 600 54px "Cormorant Garamond", Georgia, serif', "#f0a6c4"); }
+  for (const l of wrap(c, cardLine, 820)) { y += 62; put(l, y, 'italic 600 54px Georgia, serif', "#f0a6c4"); }
   y += 40; c.strokeStyle = "#b8457a"; c.lineWidth = 2; c.beginPath(); c.moveTo(X - 110, y); c.lineTo(X + 110, y); c.stroke();
   y += 20;
   const d = fmtDate(state.date);
-  if (d) { y += 60; put(d, y, '700 50px "Nunito Sans", system-ui, sans-serif', "#ece4d6"); }
-  if (state.time) { y += 58; put("um " + state.time + " Uhr", y, '600 44px "Nunito Sans", system-ui, sans-serif', "#ece4d6"); }
-  if (state.place.trim()) { c.font = '600 40px "Nunito Sans", system-ui, sans-serif'; for (const l of wrap(c, state.place.trim(), 800)) { y += 54; put(l, y, c.font, "#cbbfae"); } }
+  if (d) { y += 60; put(d, y, '700 50px system-ui, sans-serif', "#ece4d6"); }
+  if (state.time) { y += 58; put("um " + state.time + " Uhr", y, '600 44px system-ui, sans-serif', "#ece4d6"); }
+  if (state.place.trim()) { c.font = '600 40px system-ui, sans-serif'; for (const l of wrap(c, state.place.trim(), 800)) { y += 54; put(l, y, c.font, "#cbbfae"); } }
   y = Math.max(y + 80, 1180);
-  put("Gib mir kurz Bescheid:", y, '700 36px "Nunito Sans", system-ui, sans-serif', "#cbbfae");
-  for (const l of ["1 = ich komme allein", "2 = wir kommen zu zweit", "0 = leider nicht"]) { y += 48; put(l, y, '600 34px "Nunito Sans", system-ui, sans-serif', "#cbbfae"); }
+  put("Gib mir kurz Bescheid:", y, '700 36px system-ui, sans-serif', "#cbbfae");
+  for (const l of ["1 = ich komme allein", "2 = wir kommen zu zweit", "0 = leider nicht"]) { y += 48; put(l, y, '600 34px system-ui, sans-serif', "#cbbfae"); }
   try { $("cardimg").src = cv.toDataURL("image/jpeg", 0.9); }
   catch (e) { $("cstatus").textContent = "Die Karte konnte nicht als Bild erzeugt werden."; }
 }

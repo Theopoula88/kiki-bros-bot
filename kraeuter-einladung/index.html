@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kräuter &amp; Duft Einladung</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:wght@400;600;700&display=swap">
 <style>
 /* VOICE everyday, warm and calm: I invite you, friend to friend
    IDEA a watercolour herb card with a gold ring; the WhatsApp message and guest list sit on it like notes
@@ -16,9 +14,9 @@
 :root{color-scheme:light;--bg:#efe5d3;--ink:#2e3328;--sage:#5f6f4a;--sage2:#7d8a62;--lav:#7a62a3;--gold:#b8923a;--juice:#e27a2a;--card:rgba(255,251,243,.86);--line:#d6c8aa;--muted:#5f6455;--chat:#efe6d6;--bub:#dcf5d1}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;position:relative}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip;position:relative}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("hintergrund.webp") center/cover no-repeat}
-h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0;color:#3d4a2e}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.05;margin:0;color:#3d4a2e}
 .wrap{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 0}
 .head{text-align:center;margin:0 auto clamp(22px,3vw,36px);max-width:36em;background:rgba(247,240,227,.82);border-radius:22px;padding:20px clamp(16px,3vw,32px)}
 .head h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
@@ -53,7 +51,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .guests{margin-top:clamp(20px,3vw,36px)}
 .sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:6px 0 18px}
 .sum div{font-size:14px;color:var(--muted)}
-.sum b{display:block;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;color:var(--ink)}
+.sum b{display:block;font-family:Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;color:var(--ink)}
 .sum .big b{color:var(--juice)}
 .add{display:flex;gap:10px;margin-bottom:12px}
 .add input{flex:1}
@@ -78,7 +76,7 @@ footer svg{width:min(560px,94vw);height:auto;display:block}
 .steps{margin:0 0 6px;padding-left:20px}
 .steps li{display:list-item;border:0;padding:4px 0}
 @media(max-width:700px){.cardsec{grid-template-columns:minmax(0,1fr)}.cardsec img{max-width:340px;justify-self:center;grid-row:2}}
-footer p{margin:6px 0 0;background:rgba(247,240,227,.85);border-radius:999px;padding:4px 18px;font-family:Marcellus,Georgia,serif;font-size:20px;color:#3d4a2e}
+footer p{margin:6px 0 0;background:rgba(247,240,227,.85);border-radius:999px;padding:4px 18px;font-family:Georgia,serif;font-size:20px;color:#3d4a2e}
 .bubbles circle{animation:rise 4s ease-in infinite}
 .bubbles circle:nth-child(2){animation-delay:1.3s}.bubbles circle:nth-child(3){animation-delay:2.6s}
 @keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-60px);opacity:0}}
@@ -354,27 +352,27 @@ function wrap(ctx, text, maxW) {
   if (line) out.push(line); return out;
 }
 async function drawCard() {
-  try { await Promise.all([document.fonts.load('80px Marcellus'), document.fonts.load('700 40px "Nunito Sans"')]); } catch (e) {}
+  try { await Promise.all([document.fonts.load('80px Georgia'), document.fonts.load('700 40px Georgia')]); } catch (e) {}
   if (!bg.complete || !bg.naturalWidth) return;
   const c = cv.getContext("2d"), X = 470;
   c.drawImage(bg, 0, 0, 1024, 1536);
   c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
   const put = (txt, y, font, color, x = X) => { c.font = font; c.strokeStyle = "rgba(245,236,220,.9)"; c.lineWidth = 10; c.strokeText(txt, x, y); c.fillStyle = color; c.fillText(txt, x, y); };
   let y = 470;
-  put("Ich lade dich ein", y, '86px Marcellus, Georgia, serif', "#3d4a2e");
-  c.font = '50px Marcellus, Georgia, serif';
+  put("Ich lade dich ein", y, '86px Georgia, serif', "#3d4a2e");
+  c.font = '50px Georgia, serif';
   const ks = chosen();
   const cardLine = ks.length === 1 ? CARD[ks[0].id] : "zu " + andList(ks.map(k => k.label));
-  for (const l of wrap(c, cardLine, 600)) { y += 66; put(l, y, '50px Marcellus, Georgia, serif', "#6a5294"); }
+  for (const l of wrap(c, cardLine, 600)) { y += 66; put(l, y, '50px Georgia, serif', "#6a5294"); }
   y += 44; c.strokeStyle = "#b8923a"; c.lineWidth = 2; c.beginPath(); c.moveTo(X - 90, y); c.lineTo(X + 90, y); c.stroke();
   y += 26;
   const d = fmtDate(state.date);
-  if (d) { y += 60; put(d, y, '700 50px "Nunito Sans", system-ui, sans-serif', "#2e3328"); }
-  if (state.time) { y += 58; put("um " + state.time + " Uhr", y, '600 44px "Nunito Sans", system-ui, sans-serif', "#2e3328"); }
-  if (state.place.trim()) { c.font = '600 40px "Nunito Sans", system-ui, sans-serif'; for (const l of wrap(c, state.place.trim(), 660)) { y += 54; put(l, y, c.font, "#4a5240"); } }
+  if (d) { y += 60; put(d, y, '700 50px system-ui, sans-serif', "#2e3328"); }
+  if (state.time) { y += 58; put("um " + state.time + " Uhr", y, '600 44px system-ui, sans-serif', "#2e3328"); }
+  if (state.place.trim()) { c.font = '600 40px system-ui, sans-serif'; for (const l of wrap(c, state.place.trim(), 660)) { y += 54; put(l, y, c.font, "#4a5240"); } }
   y = Math.max(y + 80, 900);
-  put("Gib mir kurz Bescheid:", y, '700 36px "Nunito Sans", system-ui, sans-serif', "#4a5240", 370);
-  for (const l of ["1 = ich komme allein", "2 = wir kommen zu zweit", "0 = leider nicht"]) { y += 48; put(l, y, '600 34px "Nunito Sans", system-ui, sans-serif', "#4a5240", 370); }
+  put("Gib mir kurz Bescheid:", y, '700 36px system-ui, sans-serif', "#4a5240", 370);
+  for (const l of ["1 = ich komme allein", "2 = wir kommen zu zweit", "0 = leider nicht"]) { y += 48; put(l, y, '600 34px system-ui, sans-serif', "#4a5240", 370); }
   try { $("cardimg").src = cv.toDataURL("image/jpeg", 0.9); }
   catch (e) { $("cstatus").textContent = "Die Karte konnte nicht als Bild erzeugt werden."; }
 }
